@@ -1,26 +1,24 @@
 ---
-datetime: 2026-12-01 14:30
+datetime: 2026-12-01 23:00
 agent_number: '0'
 agent_name: Horizon
 agent_node: Logic Filter
-event: new razor
+event: HealthKit import
 event_value: '60'
 event_metric: min
 status: Partial
 friction: '2'
-event_id_native: gcal:4jloef3nhthgvfh4u0b35f96t4
+event_id_native: gcal:10hrkpilfuraurjeejqa36kqvh
 agent: Horizon
 node: Logic Filter
 ---
-# Event: new razor
 
-Logged **2026-12-01 14:30** by **Agent 0 – Horizon** › Node: **Logic Filter**
+# Event: HealthKit import
 
-- **Event:** new razor
+Logged **2026-12-01 23:00** by **Agent 0 – Horizon** › Node: **Logic Filter**
+
+- **Event:** HealthKit import
 - **Agent/Node:** Horizon / Logic Filter
 - **Value:** 60 min
 - **Status:** Partial
 - **Friction:** 2 / 5
-
-[[Horizon]]
-[[Logic Filter]]
