@@ -11,7 +11,6 @@ friction: '3'
 agent: Biological
 node: Night Reset
 ---
-
 # Event: No screens 1hr before sleep
 
 Logged **2026-10-10 21:00** by **Agent 2 – Biological** › Node: **Night Reset**
@@ -21,3 +20,6 @@ Logged **2026-10-10 21:00** by **Agent 2 – Biological** › Node: **Night Rese
 - **Value:** —
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Biological]]
+[[Night Reset]]

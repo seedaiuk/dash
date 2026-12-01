@@ -11,7 +11,6 @@ friction: '3'
 agent: Pending
 node: Queue
 ---
-
 # Event: Passport fast track app
 
 Logged **2026-10-14 10:45** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-14 10:45** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** —
 - **Status:** Partial
 - **Friction:** 3 / 5
+
+[[Pending]]
+[[Queue]]

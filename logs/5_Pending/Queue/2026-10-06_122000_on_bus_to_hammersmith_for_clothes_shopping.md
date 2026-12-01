@@ -11,7 +11,6 @@ friction: '3'
 agent: Pending
 node: Queue
 ---
-
 # Event: On bus to Hammersmith for clothes shopping
 
 Logged **2026-10-06 12:20** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-06 12:20** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Pending]]
+[[Queue]]

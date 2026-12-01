@@ -11,7 +11,6 @@ friction: '1'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: AI.ps1: Moved to Gemma Cloud
 
 Logged **2026-10-12 07:17** by **Agent 3 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-12 07:17** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** 1 hour
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[7Agent]]

@@ -11,7 +11,6 @@ friction: '1'
 agent: Pending
 node: Queue
 ---
-
 # Event: Lauren: Warm Home Discount
 
 Logged **2026-10-30 03:30** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-30 03:30** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** 10 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Pending]]
+[[Queue]]

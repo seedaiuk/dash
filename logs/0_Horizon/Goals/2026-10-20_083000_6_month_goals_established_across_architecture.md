@@ -11,7 +11,6 @@ friction: '3'
 agent: Horizon
 node: Goals
 ---
-
 # Event: 6-month goals established across architecture
 
 Logged **2026-10-20 08:30** by **Agent 0 – Horizon** › Node: **Goals**
@@ -21,3 +20,6 @@ Logged **2026-10-20 08:30** by **Agent 0 – Horizon** › Node: **Goals**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Horizon]]
+[[Goals]]

@@ -11,7 +11,6 @@ friction: '2'
 agent: Biological
 node: Hygiene
 ---
-
 # Event: Nivea Moisturiser to negate itchiness
 
 Logged **2026-10-30 07:20** by **Agent 2 – Biological** › Node: **Hygiene**
@@ -21,3 +20,6 @@ Logged **2026-10-30 07:20** by **Agent 2 – Biological** › Node: **Hygiene**
 - **Value:** 9 £
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Biological]]
+[[Hygiene]]

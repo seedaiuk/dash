@@ -11,7 +11,6 @@ friction: '1'
 agent: Biological
 node: Telemetry
 ---
-
 # Event: DistanceWalkingRunning (D)
 
 Logged **2026-10-13 23:59** by **Agent 2 – Biological** › Node: **Telemetry**
@@ -21,3 +20,6 @@ Logged **2026-10-13 23:59** by **Agent 2 – Biological** › Node: **Telemetry*
 - **Value:** 4.5 mil
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Telemetry]]

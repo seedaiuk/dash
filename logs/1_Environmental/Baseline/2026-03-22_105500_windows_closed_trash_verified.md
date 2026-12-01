@@ -11,7 +11,6 @@ friction: '2'
 agent: Environmental
 node: Baseline
 ---
-
 # Event: Windows Closed/Trash Verified
 
 Logged **2026-03-22 10:55** by **Agent 1 – Environmental** › Node: **Baseline**
@@ -21,3 +20,6 @@ Logged **2026-03-22 10:55** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** —
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Environmental]]
+[[Baseline]]

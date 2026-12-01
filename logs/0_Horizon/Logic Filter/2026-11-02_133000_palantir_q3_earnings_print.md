@@ -11,7 +11,6 @@ friction: '1'
 agent: Horizon
 node: Logic Filter
 ---
-
 # Event: Palantir Q3 earnings print
 
 Logged **2026-11-02 13:30** by **Agent 0 – Horizon** › Node: **Logic Filter**
@@ -21,3 +20,6 @@ Logged **2026-11-02 13:30** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Horizon]]
+[[Logic Filter]]

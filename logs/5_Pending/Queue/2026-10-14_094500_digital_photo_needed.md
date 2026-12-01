@@ -11,7 +11,6 @@ friction: '1'
 agent: Pending
 node: Queue
 ---
-
 # Event: Digital photo needed
 
 Logged **2026-10-14 09:45** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-14 09:45** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Pending]]
+[[Queue]]

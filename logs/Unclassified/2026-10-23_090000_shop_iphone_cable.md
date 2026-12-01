@@ -11,7 +11,6 @@ friction: '1'
 agent: Financial
 node: Revenue
 ---
-
 # Event: £Shop iPhone cable
 
 Logged **2026-10-23 09:00** by **Agent 4 – Financial** › Node: **Revenue**
@@ -21,3 +20,6 @@ Logged **2026-10-23 09:00** by **Agent 4 – Financial** › Node: **Revenue**
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Revenue]]

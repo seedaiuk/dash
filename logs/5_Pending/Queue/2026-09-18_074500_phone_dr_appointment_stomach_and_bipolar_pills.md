@@ -11,7 +11,6 @@ friction: '1'
 agent: Pending
 node: Queue
 ---
-
 # Event: Phone dr appointment & stomach and bipolar pills
 
 Logged **2026-09-18 07:45** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-09-18 07:45** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Pending]]
+[[Queue]]

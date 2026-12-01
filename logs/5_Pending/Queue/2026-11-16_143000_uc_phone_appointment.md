@@ -11,7 +11,6 @@ friction: '2'
 agent: Pending
 node: Queue
 ---
-
 # Event: UC phone appointment
 
 Logged **2026-11-16 14:30** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-11-16 14:30** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** 60 min
 - **Status:** Partial
 - **Friction:** 2 / 5
+
+[[Pending]]
+[[Queue]]

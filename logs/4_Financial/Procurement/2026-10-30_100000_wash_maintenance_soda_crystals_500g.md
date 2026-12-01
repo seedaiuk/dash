@@ -11,7 +11,6 @@ friction: '1'
 agent: Financial
 node: Procurement
 ---
-
 # Event: Wash Maintenance: Soda Crystals 500g
 
 Logged **2026-10-30 10:00** by **Agent 4 – Financial** › Node: **Procurement**
@@ -21,3 +20,6 @@ Logged **2026-10-30 10:00** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** 2 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Procurement]]

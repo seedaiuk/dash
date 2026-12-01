@@ -11,7 +11,6 @@ friction: '1'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: Tech commentary (Fireship PrimeTime)
 
 Logged **2026-10-23 07:26** by **Agent 3 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-23 07:26** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** 15 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[7Agent]]

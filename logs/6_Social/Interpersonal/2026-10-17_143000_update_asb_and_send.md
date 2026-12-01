@@ -11,7 +11,6 @@ friction: '1'
 agent: Social
 node: Interpersonal
 ---
-
 # Event: Update ASB and send
 
 Logged **2026-10-17 14:30** by **Agent 6 – Social** › Node: **Interpersonal**
@@ -21,3 +20,6 @@ Logged **2026-10-17 14:30** by **Agent 6 – Social** › Node: **Interpersonal*
 - **Value:** 90 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Social]]
+[[Interpersonal]]

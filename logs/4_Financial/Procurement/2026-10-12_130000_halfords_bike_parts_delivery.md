@@ -11,7 +11,6 @@ friction: '2'
 agent: Financial
 node: Procurement
 ---
-
 # Event: Halfords bike parts delivery
 
 Logged **2026-10-12 13:00** by **Agent 4 – Financial** › Node: **Procurement**
@@ -21,3 +20,6 @@ Logged **2026-10-12 13:00** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** —
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Financial]]
+[[Procurement]]

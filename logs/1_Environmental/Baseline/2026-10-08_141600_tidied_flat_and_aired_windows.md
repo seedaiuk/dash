@@ -11,7 +11,6 @@ friction: '1'
 agent: Environmental
 node: Baseline
 ---
-
 # Event: Tidied flat and aired windows
 
 Logged **2026-10-08 14:16** by **Agent 1 – Environmental** › Node: **Baseline**
@@ -21,3 +20,6 @@ Logged **2026-10-08 14:16** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Environmental]]
+[[Baseline]]

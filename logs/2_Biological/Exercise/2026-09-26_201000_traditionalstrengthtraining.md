@@ -11,7 +11,6 @@ friction: '3'
 agent: Biological
 node: Exercise
 ---
-
 # Event: TraditionalStrengthTraining
 
 Logged **2026-09-26 20:10** by **Agent 2 – Biological** › Node: **Exercise**
@@ -21,3 +20,6 @@ Logged **2026-09-26 20:10** by **Agent 2 – Biological** › Node: **Exercise**
 - **Value:** 9.3 min
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Biological]]
+[[Exercise]]

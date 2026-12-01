@@ -11,7 +11,6 @@ friction: '1'
 agent: Social
 node: Interpersonal
 ---
-
 # Event: Solicitors against police
 
 Logged **2025-05-30 14:15** by **Agent 6 – Social** › Node: **Interpersonal**
@@ -21,3 +20,6 @@ Logged **2025-05-30 14:15** by **Agent 6 – Social** › Node: **Interpersonal*
 - **Value:** 120 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Social]]
+[[Interpersonal]]

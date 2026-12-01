@@ -11,7 +11,6 @@ friction: '3'
 agent: Financial
 node: TradingAI
 ---
-
 # Event: Plutus installed
 
 Logged **2026-10-07 10:36** by **Agent 4 – Financial** › Node: **TradingAI**
@@ -21,3 +20,6 @@ Logged **2026-10-07 10:36** by **Agent 4 – Financial** › Node: **TradingAI**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Financial]]
+[[TradingAI]]

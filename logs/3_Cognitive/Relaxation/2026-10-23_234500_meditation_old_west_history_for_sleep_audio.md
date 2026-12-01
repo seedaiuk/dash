@@ -11,7 +11,6 @@ friction: '2'
 agent: Cognitive
 node: Relaxation
 ---
-
 # Event: Meditation: Old West history for sleep audio
 
 Logged **2026-10-23 23:45** by **Agent 3 – Cognitive** › Node: **Relaxation**
@@ -21,3 +20,6 @@ Logged **2026-10-23 23:45** by **Agent 3 – Cognitive** › Node: **Relaxation*
 - **Value:** 35 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[Relaxation]]

@@ -11,7 +11,6 @@ friction: '2'
 agent: Social
 node: Institutional
 ---
-
 # Event: Update ASB and send
 
 Logged **2026-10-17 14:30** by **Agent 6 – Social** › Node: **Institutional**
@@ -21,3 +20,6 @@ Logged **2026-10-17 14:30** by **Agent 6 – Social** › Node: **Institutional*
 - **Value:** 90 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Social]]
+[[Institutional]]

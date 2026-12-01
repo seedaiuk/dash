@@ -11,7 +11,6 @@ friction: '2'
 agent: Environmental
 node: Baseline Maintenance
 ---
-
 # Event: Carpet machine-washed bedroom floor
 
 Logged **2026-10-24 12:22** by **Agent 1 – Environmental** › Node: **Baseline Maintenance**
@@ -21,3 +20,6 @@ Logged **2026-10-24 12:22** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** 30 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Environmental]]
+[[Baseline Maintenance]]

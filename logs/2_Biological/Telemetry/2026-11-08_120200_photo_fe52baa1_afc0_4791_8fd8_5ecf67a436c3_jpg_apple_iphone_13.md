@@ -11,7 +11,6 @@ friction: '1'
 agent: Biological
 node: Telemetry
 ---
-
 # Event: Photo: FE52BAA1-AFC0-4791-8FD8-5ECF67A436C3.jpg (Apple iPhone 13)
 
 Logged **2026-11-08 12:02** by **Agent 2 – Biological** › Node: **Telemetry**
@@ -21,3 +20,6 @@ Logged **2026-11-08 12:02** by **Agent 2 – Biological** › Node: **Telemetry*
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Telemetry]]

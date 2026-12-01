@@ -11,7 +11,6 @@ friction: '4'
 agent: Pending
 node: Queue
 ---
-
 # Event: Engaged mental health solicitor
 
 Logged **2026-10-30 10:03** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-30 10:03** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** 30 min
 - **Status:** Partial
 - **Friction:** 4 / 5
+
+[[Pending]]
+[[Queue]]

@@ -11,7 +11,6 @@ friction: '2'
 agent: Environmental
 node: Baseline
 ---
-
 # Event: Fully cleaned bedroom
 
 Logged **2026-10-01 12:16** by **Agent 1 – Environmental** › Node: **Baseline**
@@ -21,3 +20,6 @@ Logged **2026-10-01 12:16** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** —
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Environmental]]
+[[Baseline]]

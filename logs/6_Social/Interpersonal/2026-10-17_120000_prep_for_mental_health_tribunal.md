@@ -11,7 +11,6 @@ friction: '1'
 agent: Social
 node: Interpersonal
 ---
-
 # Event: Prep for mental health tribunal
 
 Logged **2026-10-17 12:00** by **Agent 6 – Social** › Node: **Interpersonal**
@@ -21,3 +20,6 @@ Logged **2026-10-17 12:00** by **Agent 6 – Social** › Node: **Interpersonal*
 - **Value:** 135 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Social]]
+[[Interpersonal]]

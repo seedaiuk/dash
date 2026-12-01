@@ -11,7 +11,6 @@ friction: '1'
 agent: Biological
 node: Telemetry
 ---
-
 # Event: Doctors stomach check
 
 Logged **2026-10-01 08:30** by **Agent 2 – Biological** › Node: **Telemetry**
@@ -21,3 +20,6 @@ Logged **2026-10-01 08:30** by **Agent 2 – Biological** › Node: **Telemetry*
 - **Value:** 90 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Telemetry]]

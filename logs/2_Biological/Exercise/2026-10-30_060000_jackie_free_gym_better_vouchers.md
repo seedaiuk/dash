@@ -11,7 +11,6 @@ friction: '5'
 agent: Biological
 node: Exercise
 ---
-
 # Event: Jackie: Free gym (Better vouchers)
 
 Logged **2026-10-30 06:00** by **Agent 2 – Biological** › Node: **Exercise**
@@ -21,3 +20,6 @@ Logged **2026-10-30 06:00** by **Agent 2 – Biological** › Node: **Exercise**
 - **Value:** 10 min
 - **Status:** Fail
 - **Friction:** 5 / 5
+
+[[Biological]]
+[[Exercise]]

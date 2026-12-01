@@ -11,7 +11,6 @@ friction: '1'
 agent: Financial
 node: Revenue
 ---
-
 # Event: Philips Heater ROI 6 Months
 
 Logged **2026-10-26 00:05** by **Agent 4 – Financial** › Node: **Revenue**
@@ -21,3 +20,6 @@ Logged **2026-10-26 00:05** by **Agent 4 – Financial** › Node: **Revenue**
 - **Value:** 500 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Revenue]]

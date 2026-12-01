@@ -11,7 +11,6 @@ friction: '2'
 agent: Cognitive
 node: Relaxation
 ---
-
 # Event: Meditation: Overstimulated brain reset
 
 Logged **2026-10-23 21:00** by **Agent 3 – Cognitive** › Node: **Relaxation**
@@ -21,3 +20,6 @@ Logged **2026-10-23 21:00** by **Agent 3 – Cognitive** › Node: **Relaxation*
 - **Value:** 40 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[Relaxation]]

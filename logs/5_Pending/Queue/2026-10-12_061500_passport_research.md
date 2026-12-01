@@ -11,7 +11,6 @@ friction: '1'
 agent: Pending
 node: Queue
 ---
-
 # Event: Passport research
 
 Logged **2026-10-12 06:15** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-12 06:15** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** —
 - **Status:** Partial
 - **Friction:** 1 / 5
+
+[[Pending]]
+[[Queue]]

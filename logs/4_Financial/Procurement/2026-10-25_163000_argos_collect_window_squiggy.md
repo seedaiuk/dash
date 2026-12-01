@@ -11,7 +11,6 @@ friction: '1'
 agent: Financial
 node: Procurement
 ---
-
 # Event: Argos: Collect window squiggy
 
 Logged **2026-10-25 16:30** by **Agent 4 – Financial** › Node: **Procurement**
@@ -21,3 +20,6 @@ Logged **2026-10-25 16:30** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** 7 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Procurement]]

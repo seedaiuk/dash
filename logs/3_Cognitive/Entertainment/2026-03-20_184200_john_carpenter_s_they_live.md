@@ -11,7 +11,6 @@ friction: '1'
 agent: Cognitive
 node: Entertainment
 ---
-
 # Event: John Carpenter's "They Live"
 
 Logged **2026-03-20 18:42** by **Agent 3 – Cognitive** › Node: **Entertainment**
@@ -21,3 +20,6 @@ Logged **2026-03-20 18:42** by **Agent 3 – Cognitive** › Node: **Entertainme
 - **Value:** 2 hours
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Entertainment]]

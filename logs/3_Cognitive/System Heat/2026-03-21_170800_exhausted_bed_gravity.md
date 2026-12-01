@@ -11,7 +11,6 @@ friction: '5'
 agent: Cognitive
 node: System Heat
 ---
-
 # Event: Exhausted/Bed Gravity
 
 Logged **2026-03-21 17:08** by **Agent 3 – Cognitive** › Node: **System Heat**
@@ -21,3 +20,6 @@ Logged **2026-03-21 17:08** by **Agent 3 – Cognitive** › Node: **System Heat
 - **Value:** —
 - **Status:** Warning
 - **Friction:** 5 / 5
+
+[[Cognitive]]
+[[System Heat]]

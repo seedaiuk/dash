@@ -11,7 +11,6 @@ friction: '1'
 agent: Biological
 node: Telemetry
 ---
-
 # Event: Jackie: Free gym (Better vouchers)
 
 Logged **2026-10-30 06:00** by **Agent 2 – Biological** › Node: **Telemetry**
@@ -21,3 +20,6 @@ Logged **2026-10-30 06:00** by **Agent 2 – Biological** › Node: **Telemetry*
 - **Value:** 45 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Telemetry]]

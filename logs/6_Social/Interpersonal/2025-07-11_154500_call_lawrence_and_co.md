@@ -11,7 +11,6 @@ friction: '1'
 agent: Social
 node: Interpersonal
 ---
-
 # Event: Call Lawrence and co
 
 Logged **2025-07-11 15:45** by **Agent 6 – Social** › Node: **Interpersonal**
@@ -21,3 +20,6 @@ Logged **2025-07-11 15:45** by **Agent 6 – Social** › Node: **Interpersonal*
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Social]]
+[[Interpersonal]]

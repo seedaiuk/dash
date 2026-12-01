@@ -11,7 +11,6 @@ friction: '2'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: Exported HealthKit then imported HRV/HR/Workout
 
 Logged **2026-10-14 16:17** by **Agent 2 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-14 16:17** by **Agent 2 – Cognitive** › Node: **7Agent**
 - **Value:** 3 hour
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[7Agent]]

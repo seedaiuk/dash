@@ -11,7 +11,6 @@ friction: '2'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: Added Baseline node to social agent
 
 Logged **2026-10-12 11:32** by **Agent 3 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-12 11:32** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[7Agent]]

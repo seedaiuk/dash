@@ -11,7 +11,6 @@ friction: '2'
 agent: Financial
 node: TradingAI
 ---
-
 # Event: Trading bot video
 
 Logged **2026-10-09 05:20** by **Agent 4 – Financial** › Node: **TradingAI**
@@ -21,3 +20,6 @@ Logged **2026-10-09 05:20** by **Agent 4 – Financial** › Node: **TradingAI**
 - **Value:** 30 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Financial]]
+[[TradingAI]]

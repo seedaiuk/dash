@@ -11,7 +11,6 @@ friction: '2'
 agent: Cognitive
 node: System Heat
 ---
-
 # Event: Prep for mental health tribunal
 
 Logged **2026-10-17 12:00** by **Agent 3 – Cognitive** › Node: **System Heat**
@@ -21,3 +20,6 @@ Logged **2026-10-17 12:00** by **Agent 3 – Cognitive** › Node: **System Heat
 - **Value:** 135 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[System Heat]]

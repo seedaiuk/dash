@@ -11,7 +11,6 @@ friction: '3'
 agent: Pending
 node: Queue
 ---
-
 # Event: Living Room Heater
 
 Logged **2026-03-21 08:49** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-03-21 08:49** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Pending]]
+[[Queue]]

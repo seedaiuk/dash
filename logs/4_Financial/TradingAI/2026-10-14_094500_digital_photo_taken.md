@@ -11,7 +11,6 @@ friction: '2'
 agent: Financial
 node: TradingAI
 ---
-
 # Event: Digital photo taken
 
 Logged **2026-10-14 09:45** by **Agent 4 – Financial** › Node: **TradingAI**
@@ -21,3 +20,6 @@ Logged **2026-10-14 09:45** by **Agent 4 – Financial** › Node: **TradingAI**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Financial]]
+[[TradingAI]]

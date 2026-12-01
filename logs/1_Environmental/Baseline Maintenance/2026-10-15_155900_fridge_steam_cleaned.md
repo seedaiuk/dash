@@ -11,7 +11,6 @@ friction: '2'
 agent: Environmental
 node: Baseline Maintenance
 ---
-
 # Event: Fridge steam-cleaned
 
 Logged **2026-10-15 15:59** by **Agent 1 – Environmental** › Node: **Baseline Maintenance**
@@ -21,3 +20,6 @@ Logged **2026-10-15 15:59** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** 2 hours
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Environmental]]
+[[Baseline Maintenance]]

@@ -11,7 +11,6 @@ friction: '4'
 agent: Financial
 node: Procurement
 ---
-
 # Event: Belt & T-shirt (TK Maxx)
 
 Logged **2026-03-20 15:45** by **Agent 4 – Financial** › Node: **Procurement**
@@ -21,3 +20,6 @@ Logged **2026-03-20 15:45** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** 50 £
 - **Status:** Success
 - **Friction:** 4 / 5
+
+[[Financial]]
+[[Procurement]]

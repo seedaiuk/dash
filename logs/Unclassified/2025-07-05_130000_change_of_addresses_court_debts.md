@@ -11,7 +11,6 @@ friction: '1'
 agent: Financial
 node: Revenue
 ---
-
 # Event: change of addresses, court, debts
 
 Logged **2025-07-05 13:00** by **Agent 4 – Financial** › Node: **Revenue**
@@ -21,3 +20,6 @@ Logged **2025-07-05 13:00** by **Agent 4 – Financial** › Node: **Revenue**
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Revenue]]

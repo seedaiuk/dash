@@ -11,7 +11,6 @@ friction: '1'
 agent: Pending
 node: Queue
 ---
-
 # Event: Buy HealthKit weight scales
 
 Logged **2026-10-15 08:38** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-15 08:38** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** 29 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Pending]]
+[[Queue]]

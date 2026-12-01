@@ -11,7 +11,6 @@ friction: '2'
 agent: Environmental
 node: Baseline
 ---
-
 # Event: Bed Made/Window Closed/Trash Emptied
 
 Logged **2026-03-21 08:47** by **Agent 1 – Environmental** › Node: **Baseline**
@@ -21,3 +20,6 @@ Logged **2026-03-21 08:47** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** —
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Environmental]]
+[[Baseline]]

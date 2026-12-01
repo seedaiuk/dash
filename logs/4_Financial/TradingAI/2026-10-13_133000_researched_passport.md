@@ -11,7 +11,6 @@ friction: '2'
 agent: Financial
 node: TradingAI
 ---
-
 # Event: Researched passport
 
 Logged **2026-10-13 13:30** by **Agent 5 – Financial** › Node: **TradingAI**
@@ -21,3 +20,6 @@ Logged **2026-10-13 13:30** by **Agent 5 – Financial** › Node: **TradingAI**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Financial]]
+[[TradingAI]]

@@ -11,7 +11,6 @@ friction: '1'
 agent: Environmental
 node: Baseline Maintenance
 ---
-
 # Event: Daily cleaned whole flat
 
 Logged **2026-10-06 11:50** by **Agent 1 – Environmental** › Node: **Baseline Maintenance**
@@ -21,3 +20,6 @@ Logged **2026-10-06 11:50** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Environmental]]
+[[Baseline Maintenance]]

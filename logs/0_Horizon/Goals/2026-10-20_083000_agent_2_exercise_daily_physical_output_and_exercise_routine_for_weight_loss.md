@@ -11,7 +11,6 @@ friction: '3'
 agent: Horizon
 node: Goals
 ---
-
 # Event: Agent 2/Exercise: Daily physical output and exercise routine for weight loss
 
 Logged **2026-10-20 08:30** by **Agent 0 – Horizon** › Node: **Goals**
@@ -21,3 +20,6 @@ Logged **2026-10-20 08:30** by **Agent 0 – Horizon** › Node: **Goals**
 - **Value:** —
 - **Status:** Partial
 - **Friction:** 3 / 5
+
+[[Horizon]]
+[[Goals]]

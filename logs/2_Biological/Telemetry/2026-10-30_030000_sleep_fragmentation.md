@@ -11,7 +11,6 @@ friction: '3'
 agent: Biological
 node: Telemetry
 ---
-
 # Event: Sleep Fragmentation
 
 Logged **2026-10-30 03:00** by **Agent 2 – Biological** › Node: **Telemetry**
@@ -21,3 +20,6 @@ Logged **2026-10-30 03:00** by **Agent 2 – Biological** › Node: **Telemetry*
 - **Value:** 1 hours
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Biological]]
+[[Telemetry]]

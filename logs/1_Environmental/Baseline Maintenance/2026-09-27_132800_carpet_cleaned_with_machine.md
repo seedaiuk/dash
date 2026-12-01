@@ -11,7 +11,6 @@ friction: '3'
 agent: Environmental
 node: Baseline Maintenance
 ---
-
 # Event: Carpet cleaned with machine
 
 Logged **2026-09-27 13:28** by **Agent 1 – Environmental** › Node: **Baseline Maintenance**
@@ -21,3 +20,6 @@ Logged **2026-09-27 13:28** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** —
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Environmental]]
+[[Baseline Maintenance]]

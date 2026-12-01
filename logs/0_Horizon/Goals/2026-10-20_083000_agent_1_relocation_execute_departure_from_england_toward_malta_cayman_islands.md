@@ -11,7 +11,6 @@ friction: '4'
 agent: Horizon
 node: Goals
 ---
-
 # Event: Agent 1/Relocation: Execute departure from England toward Malta/Cayman Islands
 
 Logged **2026-10-20 08:30** by **Agent 0 – Horizon** › Node: **Goals**
@@ -21,3 +20,6 @@ Logged **2026-10-20 08:30** by **Agent 0 – Horizon** › Node: **Goals**
 - **Value:** —
 - **Status:** Partial
 - **Friction:** 4 / 5
+
+[[Horizon]]
+[[Goals]]

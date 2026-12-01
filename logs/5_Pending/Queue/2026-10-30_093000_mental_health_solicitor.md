@@ -11,7 +11,6 @@ friction: '4'
 agent: Pending
 node: Queue
 ---
-
 # Event: mental health solicitor
 
 Logged **2026-10-30 09:30** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-30 09:30** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** —
 - **Status:** Partial
 - **Friction:** 4 / 5
+
+[[Pending]]
+[[Queue]]

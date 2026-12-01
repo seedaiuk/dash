@@ -11,7 +11,6 @@ friction: '1'
 agent: Biological
 node: Telemetry
 ---
-
 # Event: Photo: IMG_1222.JPG (Apple iPhone 13)
 
 Logged **2026-11-10 10:11** by **Agent 2 – Biological** › Node: **Telemetry**
@@ -21,3 +20,6 @@ Logged **2026-11-10 10:11** by **Agent 2 – Biological** › Node: **Telemetry*
 - **Value:** 51.484631,-0.189533,10.8 gps_alt
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Telemetry]]

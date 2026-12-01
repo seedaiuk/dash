@@ -11,7 +11,6 @@ friction: '2'
 agent: Biological
 node: Hydration
 ---
-
 # Event: Coffee outside at Pret
 
 Logged **2026-10-06 13:20** by **Agent 2 – Biological** › Node: **Hydration**
@@ -21,3 +20,6 @@ Logged **2026-10-06 13:20** by **Agent 2 – Biological** › Node: **Hydration*
 - **Value:** 1 cup
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Biological]]
+[[Hydration]]

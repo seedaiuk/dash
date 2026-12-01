@@ -11,7 +11,6 @@ friction: '1'
 agent: Financial
 node: Procurement
 ---
-
 # Event: Halfords lights delivered
 
 Logged **2026-10-13 10:30** by **Agent 4 – Financial** › Node: **Procurement**
@@ -21,3 +20,6 @@ Logged **2026-10-13 10:30** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Procurement]]

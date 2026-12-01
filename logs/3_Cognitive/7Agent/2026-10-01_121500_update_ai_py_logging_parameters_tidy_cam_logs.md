@@ -11,7 +11,6 @@ friction: '2'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: Update AI.py logging parameters (tidy cam logs
 
 Logged **2026-10-01 12:15** by **Agent 3 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-01 12:15** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** 1 hour
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[7Agent]]

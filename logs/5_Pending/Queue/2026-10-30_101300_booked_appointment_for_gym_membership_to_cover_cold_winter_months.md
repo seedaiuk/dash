@@ -11,7 +11,6 @@ friction: '2'
 agent: Pending
 node: Queue
 ---
-
 # Event: Booked appointment for gym membership to cover cold winter months
 
 Logged **2026-10-30 10:13** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-30 10:13** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** 10 min
 - **Status:** Partial
 - **Friction:** 2 / 5
+
+[[Pending]]
+[[Queue]]

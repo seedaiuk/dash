@@ -11,7 +11,6 @@ friction: '2'
 agent: Pending
 node: Queue
 ---
-
 # Event: Passport fast track apply photo reference form covering letter
 
 Logged **2026-10-26 10:15** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-26 10:15** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** 175 £
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Pending]]
+[[Queue]]

@@ -11,7 +11,6 @@ friction: '1'
 agent: Cognitive
 node: Entertainment
 ---
-
 # Event: Watching dogs in the park
 
 Logged **2026-03-22 11:11** by **Agent 3 – Cognitive** › Node: **Entertainment**
@@ -21,3 +20,6 @@ Logged **2026-03-22 11:11** by **Agent 3 – Cognitive** › Node: **Entertainme
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Entertainment]]

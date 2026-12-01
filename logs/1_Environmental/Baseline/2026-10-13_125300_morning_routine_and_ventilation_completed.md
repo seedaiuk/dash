@@ -11,7 +11,6 @@ friction: '1'
 agent: Environmental
 node: Baseline
 ---
-
 # Event: Morning routine and ventilation completed
 
 Logged **2026-10-13 12:53** by **Agent 1 – Environmental** › Node: **Baseline**
@@ -21,3 +20,6 @@ Logged **2026-10-13 12:53** by **Agent 1 – Environmental** › Node: **Baselin
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Environmental]]
+[[Baseline]]

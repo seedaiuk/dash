@@ -11,7 +11,6 @@ friction: '2'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: Updated csv.md log entry format
 
 Logged **2026-10-15 12:01** by **Agent Agent 7 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-15 12:01** by **Agent Agent 7 – Cognitive** › Node: **7Agen
 - **Value:** 30 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[7Agent]]

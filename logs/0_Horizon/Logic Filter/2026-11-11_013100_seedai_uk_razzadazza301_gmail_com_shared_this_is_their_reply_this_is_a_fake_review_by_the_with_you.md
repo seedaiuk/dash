@@ -12,7 +12,6 @@ friction: '4'
 agent: Horizon
 node: Logic Filter
 ---
-
 # Event: SeedAI UK (razzadazza301@gmail.com) shared this is their reply This is a fake review by the... with you
 
 Logged **2026-11-11 01:31** by **Agent 0 – Horizon** › Node: **Logic Filter**
@@ -22,3 +21,6 @@ Logged **2026-11-11 01:31** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Value:** —
 - **Status:** Success
 - **Friction:** 4 / 5
+
+[[Horizon]]
+[[Logic Filter]]

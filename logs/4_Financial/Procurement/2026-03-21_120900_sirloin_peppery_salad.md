@@ -11,7 +11,6 @@ friction: '3'
 agent: Financial
 node: Procurement
 ---
-
 # Event: Sirloin/Peppery Salad
 
 Logged **2026-03-21 12:09** by **Agent 4 – Financial** › Node: **Procurement**
@@ -21,3 +20,6 @@ Logged **2026-03-21 12:09** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** —
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Financial]]
+[[Procurement]]

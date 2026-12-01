@@ -11,7 +11,6 @@ friction: '1'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: Gemini: CSV from daily calendar entries
 
 Logged **2026-10-11 09:24** by **Agent 3 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-11 09:24** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[7Agent]]

@@ -11,7 +11,6 @@ friction: '4'
 agent: Horizon
 node: Goals
 ---
-
 # Event: 32" Waistline and Environmental Stability now primary.
 
 Logged **2026-03-20 18:27** by **Agent 0 – Horizon** › Node: **Goals**
@@ -21,3 +20,6 @@ Logged **2026-03-20 18:27** by **Agent 0 – Horizon** › Node: **Goals**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 4 / 5
+
+[[Horizon]]
+[[Goals]]

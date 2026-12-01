@@ -11,7 +11,6 @@ friction: '3'
 agent: Financial
 node: Procurement
 ---
-
 # Event: Bought HealthKit weight scales
 
 Logged **2026-10-15 11:20** by **Agent 4 – Financial** › Node: **Procurement**
@@ -21,3 +20,6 @@ Logged **2026-10-15 11:20** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** 29 £
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Financial]]
+[[Procurement]]

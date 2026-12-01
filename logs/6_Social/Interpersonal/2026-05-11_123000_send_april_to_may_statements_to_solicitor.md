@@ -11,7 +11,6 @@ friction: '1'
 agent: Social
 node: Interpersonal
 ---
-
 # Event: Send April to May statements to solicitor
 
 Logged **2026-05-11 12:30** by **Agent 6 – Social** › Node: **Interpersonal**
@@ -21,3 +20,6 @@ Logged **2026-05-11 12:30** by **Agent 6 – Social** › Node: **Interpersonal*
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Social]]
+[[Interpersonal]]

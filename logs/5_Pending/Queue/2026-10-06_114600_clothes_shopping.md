@@ -11,7 +11,6 @@ friction: '4'
 agent: Pending
 node: Queue
 ---
-
 # Event: Clothes Shopping
 
 Logged **2026-10-06 11:46** by **Agent 5 – Pending** › Node: **Queue**
@@ -21,3 +20,6 @@ Logged **2026-10-06 11:46** by **Agent 5 – Pending** › Node: **Queue**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 4 / 5
+
+[[Pending]]
+[[Queue]]

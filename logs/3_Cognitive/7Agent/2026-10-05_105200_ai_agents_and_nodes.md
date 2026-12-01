@@ -11,7 +11,6 @@ friction: '3'
 agent: Cognitive
 node: 7Agent
 ---
-
 # Event: AI agents and nodes
 
 Logged **2026-10-05 10:52** by **Agent 3 – Cognitive** › Node: **7Agent**
@@ -21,3 +20,6 @@ Logged **2026-10-05 10:52** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** 2 hours
 - **Status:** Success
 - **Friction:** 3 / 5
+
+[[Cognitive]]
+[[7Agent]]
