@@ -11,6 +11,7 @@ friction: '1'
 agent: Financial
 node: Revenue
 ---
+
 # Event: Carbon Bike Asset ROI Projected 15 Months
 
 Logged **2026-10-26 00:27** by **Agent 4 – Financial** › Node: **Revenue**
@@ -20,6 +21,3 @@ Logged **2026-10-26 00:27** by **Agent 4 – Financial** › Node: **Revenue**
 - **Value:** 600 £
 - **Status:** Success
 - **Friction:** 1 / 5
-
-[[Financial]]
-[[Revenue]]

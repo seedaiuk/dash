@@ -11,6 +11,7 @@ friction: '1'
 agent: Financial
 node: Revenue
 ---
+
 # Event: mobile phone repaired & new case for MagSafe £15
 
 Logged **2026-10-24 10:00** by **Agent 4 – Financial** › Node: **Revenue**
@@ -20,6 +21,3 @@ Logged **2026-10-24 10:00** by **Agent 4 – Financial** › Node: **Revenue**
 - **Value:** 15 £
 - **Status:** Success
 - **Friction:** 1 / 5
-
-[[Financial]]
-[[Revenue]]

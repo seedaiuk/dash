@@ -36,7 +36,7 @@ Source of truth: `scripts/seven_agent.py` (mirrors
 | `1_Environmental` | Baseline, Baseline Maintenance, Relocation |
 | `2_Biological` | Exercise, Hydration, Food, Telemetry, Hygiene, Night Reset |
 | `3_Cognitive` | System Heat, Decision Fatigue, Safe Mode, 7Agent, Relaxation, Entertainment |
-| `4_Financial` | TradingAI, Procurement, Grocery Management |
+| `4_Financial` | TradingAI, Procurement, Grocery Management, Revenue |
 | `5_Pending` | Task Sequencing, Scheduling, Queue |
 | `6_Social` | Interpersonal, Institutional |
 | `7_Temporal` | Epochs, Momentum |

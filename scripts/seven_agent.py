@@ -22,7 +22,7 @@ AGENT_NODES: dict[str, tuple[str, list[str]]] = {
     "Environmental": ("1_Environmental", ["Baseline", "Baseline Maintenance", "Relocation"]),
     "Biological": ("2_Biological", ["Exercise", "Hydration", "Food", "Telemetry", "Hygiene", "Night Reset"]),
     "Cognitive": ("3_Cognitive", ["System Heat", "Decision Fatigue", "Safe Mode", "7Agent", "Relaxation", "Entertainment"]),
-    "Financial": ("4_Financial", ["TradingAI", "Procurement", "Grocery Management"]),
+    "Financial": ("4_Financial", ["TradingAI", "Procurement", "Grocery Management", "Revenue"]),
     "Pending": ("5_Pending", ["Task Sequencing", "Scheduling", "Queue"]),
     "Social": ("6_Social", ["Interpersonal", "Institutional"]),
     "Temporal": ("7_Temporal", ["Epochs", "Momentum"]),
