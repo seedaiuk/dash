@@ -132,6 +132,9 @@ def body(row: dict) -> str:
         "- **Status:** {status}".format(status=row["status"] or "—"),
         "- **Friction:** {friction} / 5".format(friction=row["friction"] or "—"),
         "",
+        f"[[{row['agent_name']}]]",
+        f"[[{row['agent_node'] or '(none)'}]]",
+        "",
     ]
     return "\n".join(lines)
 

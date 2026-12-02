@@ -21,3 +21,6 @@ Logged **2026-10-26 15:15** by **Agent 5 – Pending** › Node: **Task Sequenci
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Pending]]
+[[Task Sequencing]]

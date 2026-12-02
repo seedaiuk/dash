@@ -22,3 +22,6 @@ Logged **2026-11-15 15:00** by **Agent 2 – Biological** › Node: **Exercise**
 - **Value:** 51.481219,-0.197828 gps
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Exercise]]

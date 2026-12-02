@@ -21,3 +21,6 @@ Logged **2026-11-29 14:30** by **Agent 3 – Cognitive** › Node: **Relaxation*
 - **Value:** 90 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Relaxation]]

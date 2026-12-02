@@ -22,3 +22,6 @@ Logged **2026-11-07 00:11** by **Agent 4 – Financial** › Node: **TradingAI**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[TradingAI]]

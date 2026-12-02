@@ -22,3 +22,6 @@ Logged **2026-12-02 10:15** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** 45 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[7Agent]]

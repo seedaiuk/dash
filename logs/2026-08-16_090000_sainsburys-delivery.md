@@ -22,3 +22,6 @@ Logged **2026-08-16 09:00** by **Agent 2 – Biological** › Node: **Food**
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Food]]

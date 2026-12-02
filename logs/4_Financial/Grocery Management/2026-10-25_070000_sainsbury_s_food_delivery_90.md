@@ -21,3 +21,6 @@ Logged **2026-10-25 07:00** by **Agent 4 – Financial** › Node: **Grocery Man
 - **Value:** 90 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Grocery Management]]

@@ -22,3 +22,6 @@ Logged **2026-11-08 12:55** by **Agent 3 – Cognitive** › Node: **Decision Fa
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Decision Fatigue]]

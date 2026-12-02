@@ -22,3 +22,6 @@ Logged **2026-12-02 15:00** by **Agent 2 – Biological** › Node: **Telemetry*
 - **Value:** 135 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Telemetry]]

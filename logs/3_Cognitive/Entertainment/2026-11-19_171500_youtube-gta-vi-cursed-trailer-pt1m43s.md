@@ -21,3 +21,6 @@ Logged **2026-11-19 17:15** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Value:** 2 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Entertainment]]

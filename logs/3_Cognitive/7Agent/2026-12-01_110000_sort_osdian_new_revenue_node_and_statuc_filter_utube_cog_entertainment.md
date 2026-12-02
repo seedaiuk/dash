@@ -21,3 +21,6 @@ Logged **2026-12-01 11:00** by **Agent 3 – Cognitive** › Node: **7Agent**
 - **Value:** —
 - **Status:** Partial
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[7Agent]]

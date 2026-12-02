@@ -21,3 +21,6 @@ Logged **2026-10-23 11:22** by **Agent 3 – Cognitive** › Node: **Entertainme
 - **Value:** 50 min
 - **Status:** Success
 - **Friction:** 2 / 5
+
+[[Cognitive]]
+[[Entertainment]]

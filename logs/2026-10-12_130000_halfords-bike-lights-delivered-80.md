@@ -22,3 +22,6 @@ Logged **2026-10-12 13:00** by **Agent 2 – Biological** › Node: **Exercise**
 - **Value:** 80 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Exercise]]

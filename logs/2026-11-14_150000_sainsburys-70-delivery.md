@@ -22,3 +22,6 @@ Logged **2026-11-14 15:00** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Value:** 70 £
 - **Status:** Partial
 - **Friction:** 2 / 5
+
+[[Horizon]]
+[[Logic Filter]]

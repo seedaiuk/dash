@@ -21,3 +21,6 @@ Logged **2026-09-06 10:00** by **Agent 4 – Financial** › Node: **Grocery Man
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Grocery Management]]

@@ -22,3 +22,6 @@ Logged **2026-08-05 10:00** by **Agent 6 – Social** › Node: **Interpersonal*
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 4 / 5
+
+[[Social]]
+[[Interpersonal]]

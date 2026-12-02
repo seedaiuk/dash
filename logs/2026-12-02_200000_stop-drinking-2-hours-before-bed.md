@@ -22,3 +22,6 @@ Logged **2026-12-02 20:00** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Value:** 2 hour
 - **Status:** Partial
 - **Friction:** 2 / 5
+
+[[Horizon]]
+[[Logic Filter]]

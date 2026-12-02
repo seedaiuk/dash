@@ -21,3 +21,6 @@ Logged **2026-10-23 09:00** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** 60 min
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Procurement]]

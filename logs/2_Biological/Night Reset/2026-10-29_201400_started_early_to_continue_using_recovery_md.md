@@ -21,3 +21,6 @@ Logged **2026-10-29 20:14** by **Agent 2 – Biological** › Node: **Night Rese
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Night Reset]]

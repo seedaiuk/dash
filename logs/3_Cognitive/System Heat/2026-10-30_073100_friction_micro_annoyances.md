@@ -21,3 +21,6 @@ Logged **2026-10-30 07:31** by **Agent 3 – Cognitive** › Node: **System Heat
 - **Value:** —
 - **Status:** Fail
 - **Friction:** 4 / 5
+
+[[Cognitive]]
+[[System Heat]]

@@ -21,3 +21,6 @@ Logged **2026-10-12 09:30** by **Agent 6 – Social** › Node: **Institutional*
 - **Value:** 90 min
 - **Status:** Success
 - **Friction:** 4 / 5
+
+[[Social]]
+[[Institutional]]

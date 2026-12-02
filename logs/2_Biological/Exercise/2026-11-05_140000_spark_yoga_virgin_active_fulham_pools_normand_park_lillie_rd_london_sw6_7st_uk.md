@@ -22,3 +22,6 @@ Logged **2026-11-05 14:00** by **Agent 2 – Biological** › Node: **Exercise**
 - **Value:** 60 min
 - **Status:** Partial
 - **Friction:** 2 / 5
+
+[[Biological]]
+[[Exercise]]

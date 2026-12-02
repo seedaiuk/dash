@@ -21,3 +21,6 @@ Logged **2026-12-02 20:00** by **Agent 2 – Biological** › Node: **Hydration*
 - **Value:** —
 - **Status:** Partial
 - **Friction:** 2 / 5
+
+[[Biological]]
+[[Hydration]]

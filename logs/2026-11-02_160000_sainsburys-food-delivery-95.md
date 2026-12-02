@@ -22,3 +22,6 @@ Logged **2026-11-02 16:00** by **Agent 2 – Biological** › Node: **Food**
 - **Value:** 95 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Food]]

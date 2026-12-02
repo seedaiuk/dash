@@ -21,3 +21,6 @@ Logged **2026-10-26 00:27** by **Agent 4 – Financial** › Node: **Revenue**
 - **Value:** 600 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Revenue]]

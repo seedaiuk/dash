@@ -21,3 +21,6 @@ Logged **2026-10-12 13:00** by **Agent 4 – Financial** › Node: **Procurement
 - **Value:** 80 £
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Financial]]
+[[Procurement]]

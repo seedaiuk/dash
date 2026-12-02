@@ -22,3 +22,6 @@ Logged **2026-11-09 10:26** by **Agent 2 – Biological** › Node: **Hygiene**
 - **Value:** —
 - **Status:** Success
 - **Friction:** 1 / 5
+
+[[Biological]]
+[[Hygiene]]
