@@ -408,19 +408,35 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="stats-side">
                     <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
-                        <div class="stat-label">Recent Success (30d)</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                        <div class="stat-label">Smoothed Success</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Smoothed Success</span>
+                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
+                        </div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['time_factor']*100:.0f}%</div>
-                        <div class="stat-label">Time in Window</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Time in Window</span>
+                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
+                        </div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['n']}</div>
-                        <div class="stat-label">Entries (S:{g['successes']} F:{g['fails']} P:{g['partials']})</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Entries (S:{g['successes']} F:{g['fails']} P:{g['partials']})</span>
+                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Number of entries: Success / Fail / Partial</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -577,6 +593,45 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-value {{ font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
+    .stat-label-with-tooltip {{
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        position: relative;
+    }}
+    .help-icon {{
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        flex-shrink: 0;
+        cursor: pointer;
+    }}
+    .help-icon:hover {{
+        stroke: var(--accent);
+    }}
+    .tooltip {{
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
+        bottom: 120%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e293b;
+        color: #ffffff;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: nowrap;
+        z-index: 50;
+        pointer-events: none;
+        transition: opacity 0.2s, visibility 0.2s;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }}
+    .stat-label-with-tooltip:hover .tooltip {{
+        visibility: visible;
+        opacity: 1;
+    }}
     .stat-value.danger {{ color: var(--danger); }}
     .stat-value.success {{ color: var(--success); }}
     .stat-value.warn {{ color: var(--warning); }}
