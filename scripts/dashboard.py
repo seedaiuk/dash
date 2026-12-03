@@ -484,10 +484,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="ring-side">{ring}</div>
                 <div class="stats-side">
                     <div class="stat-item">
-                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                        <div class="stat-label">Smoothed Success</div>
-                    </div>
-                    <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
                         <div class="stat-label">Recent Success (30d)</div>
                     </div>
@@ -499,16 +495,6 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-value">{g['n']}</div>
                         <div class="stat-label">Entries (S:{g['successes']} F:{g['fails']} P:{g['partials']})</div>
                     </div>
-                </div>
-            </div>
-
-            <div class="panel-footer">
-                <div class="bar-row">
-                    <span class="bar-label">Completion Probability</span>
-                    <div class="prob-bar-track">
-                        <div class="prob-bar-fill" style="width:{pct}%; background:{pc};"></div>
-                    </div>
-                    <span class="bar-value">{pct:.0f}%</span>
                 </div>
             </div>
         </article>
@@ -811,28 +797,6 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-item {{ text-align: center; }}
     .stat-value {{ font-size: 1.6rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
-
-    .panel-footer {{
-        padding-top: 14px;
-        border-top: 1px solid var(--border);
-    }}
-    .bar-row {{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 12px;
-    }}
-    .bar-label {{ font-size: 0.82rem; color: var(--muted); font-weight: 600; }}
-    .bar-value {{ font-size: 0.82rem; font-weight: 800; color: var(--text); }}
-    .prob-bar-track {{
-        flex: 1;
-        height: 8px;
-        background: #e2e8f0;
-        border-radius: 4px;
-        overflow: hidden;
-        margin: 0 12px;
-    }}
-    .prob-bar-fill {{ height: 100%; border-radius: 4px; transition: width 1s ease; }}
 
 
     /* Tables */
