@@ -49,7 +49,6 @@ AGENT_CONFIG = {
     "Temporal": {"color": "#990066", "accent": "#cc66cc", "icon": "⏳"},
 }
 
-
 # ---------------------------------------------------------------------------
 # Goals parsing
 # ---------------------------------------------------------------------------
@@ -93,13 +92,11 @@ def parse_goals(text: str) -> list[dict]:
 
     return goals
 
-
 def load_goals() -> list[dict]:
     if not GOALS_FILE.exists():
         print(f"WARNING: {GOALS_FILE} not found.")
         return []
     return parse_goals(GOALS_FILE.read_text(encoding="utf-8", errors="replace"))
-
 
 # ---------------------------------------------------------------------------
 # Vault loading
@@ -144,7 +141,6 @@ def load_entries() -> list[dict]:
     entries.sort(key=lambda e: e["datetime"])
     return entries
 
-
 # ---------------------------------------------------------------------------
 # Predictive model
 # ---------------------------------------------------------------------------
@@ -154,80 +150,6 @@ def bayesian_smooth(rate: float, n: int, prior: float = GLOBAL_BASELINE_FAILURE,
     if n == 0:
         return prior
     return (rate * n + prior * k) / (n + k)
-
-
-def risk_status(smoothed: float) -> str:
-    if smoothed >= 0.75:
-        return "CRITICAL"
-    if smoothed >= 0.40:
-        return "ELEVATED"
-    if smoothed >= 0.20:
-        return "WATCH"
-    return "MAINTAIN"
-
-
-def compute_probability_matrix(entries: list[dict]) -> list[dict]:
-    groups: dict[tuple, list[dict]] = defaultdict(list)
-    for e in entries:
-        groups[(e["agent_number"], e["agent_name"], e["agent_node"])].append(e)
-
-    matrix = []
-    for (agent_num, agent_name, agent_node), rows in groups.items():
-        n = len(rows)
-        fails = sum(1 for e in rows if e["status"] == "Fail")
-        partials = sum(1 for e in rows if e["status"] == "Partial")
-        failure_count = fails + partials
-        raw_rate = failure_count / n if n else 0
-        smoothed_fail = bayesian_smooth(raw_rate, n)
-        smoothed_success = 1.0 - smoothed_fail
-        matrix.append({
-            "agent_number": agent_num,
-            "agent_name": agent_name,
-            "agent_node": agent_node,
-            "n": n,
-            "fails": fails,
-            "partials": partials,
-            "raw_rate": raw_rate,
-            "smoothed_fail": smoothed_fail,
-            "smoothed_success": smoothed_success,
-            "status": risk_status(smoothed_fail),
-        })
-    matrix.sort(key=lambda x: x["smoothed_fail"], reverse=True)
-    return matrix
-
-
-def compute_acute_triggers(entries: list[dict]) -> list[dict]:
-    latest: dict[tuple, dict] = {}
-    for e in entries:
-        key = (e["agent_number"], e["agent_node"])
-        if key not in latest or e["datetime"] > latest[key]["datetime"]:
-            latest[key] = e
-
-    triggers = []
-    for (agent_num, agent_node), e in latest.items():
-        if agent_num not in ("2", "3"):
-            continue
-        friction = int(e["friction"]) if e["friction"] else 0
-        bpm_spike = False
-        if e["agent_node"] == "Telemetry" and e["event_value"]:
-            try:
-                if int(float(e["event_value"])) > 95:
-                    bpm_spike = True
-            except Exception:
-                pass
-        if friction >= FRICTION_HIGH or bpm_spike:
-            triggers.append({
-                "agent_name": e["agent_name"],
-                "agent_node": agent_node,
-                "event": e["event"],
-                "datetime": e["datetime"],
-                "friction": friction,
-                "reason": (f"friction {friction} ≥ {FRICTION_HIGH}" if friction >= FRICTION_HIGH else "") +
-                          (f"; BPM {e['event_value']} > 95" if bpm_spike else ""),
-            })
-    triggers.sort(key=lambda x: x["datetime"], reverse=True)
-    return triggers
-
 
 # ---------------------------------------------------------------------------
 # Goal probabilities (per goals.md rules)
@@ -345,7 +267,6 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
     results.sort(key=lambda x: x["probability"], reverse=True)
     return results
 
-
 # ---------------------------------------------------------------------------
 # HTML
 # ---------------------------------------------------------------------------
@@ -361,7 +282,6 @@ def uk_date(date_str: str) -> str:
         pass
     return date_str
 
-
 def uk_month(ym: str) -> str:
     """Convert YYYY-MM to Mon YYYY for UK display."""
     try:
@@ -369,7 +289,6 @@ def uk_month(ym: str) -> str:
         return dt.strftime("%b %Y")
     except Exception:
         return ym
-
 
 def p_color(prob: float) -> str:
     if prob >= 0.75:
@@ -380,44 +299,12 @@ def p_color(prob: float) -> str:
         return "#f59e0b"   # amber — warning
     return "#ef4444"       # red — danger
 
-
-def p_color_hex(prob: float) -> str:
-    return p_color(prob)
-
-
-def friction_color(friction: str) -> str:
-    try:
-        f = int(friction)
-    except Exception:
-        return "#94a3b8"
-    if f >= 4:
-        return "#ef4444"
-    if f >= 3:
-        return "#f59e0b"
-    if f >= 2:
-        return "#eab308"
-    return "#22c55e"
-
-
-def status_color(status: str) -> str:
-    return {
-        "Success": "#22c55e",
-        "Partial": "#f59e0b",
-        "Fail": "#ef4444",
-        "Warning": "#f59e0b",
-        "Active": "#3b82f6",
-    }.get(status, "#94a3b8")
-
-
 def build_html(entries: list[dict], phase_info: dict,
-               matrix: list[dict], acute: list[dict],
-               goals: list[dict], goal_results: list[dict],
+               goal_results: list[dict],
                now: datetime) -> str:
     cutoff_30d = now - timedelta(days=30)
-    cutoff_14d = now - timedelta(days=14)
 
     recent_30d = [e for e in entries if e["datetime"] >= cutoff_30d]
-    recent_14d = [e for e in entries if e["datetime"] >= cutoff_14d]
     agent_30d = Counter(e["agent_name"] for e in recent_30d)
     agent_90d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=90))
     agent_180d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=180))
@@ -431,10 +318,6 @@ def build_html(entries: list[dict], phase_info: dict,
     for e in entries:
         monthly[e["date"][:7]] += 1
     all_months = sorted(monthly.keys())
-
-    recent_sorted = sorted(recent_14d, key=lambda e: e["datetime"], reverse=True)[:20]
-    hf_entries = [e for e in recent_30d if e["friction"] and int(e["friction"]) >= 4]
-    hf_entries.sort(key=lambda e: e["datetime"], reverse=True)
 
     phase_key = phase_info["name"].split(":")[0].strip().replace("Phase ", "").lower()
 
@@ -518,6 +401,10 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="ring-side">{ring}</div>
                 <div class="stats-side">
                     <div class="stat-item">
+                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
+                        <div class="stat-label">Smoothed Success</div>
+                    </div>
+                    <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
                         <div class="stat-label">Recent Success (30d)</div>
                     </div>
@@ -534,80 +421,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </article>
 """
         goal_panels += html
-
-    # Matrix rows
-    matrix_rows = ""
-    for i, m in enumerate(matrix[:10], 1):
-        rc = f"risk-{m['status'].lower()}"
-        ac = AGENT_CONFIG.get(m["agent_name"], {}).get("color", "#94a3b8")
-        matrix_rows += f"""
-        <tr>
-            <td><span class="rank-badge">{i}</span></td>
-            <td>
-                <div class="agent-cell">
-                    <span class="agent-dot" style="background:{ac};"></span>
-                    Agent {m['agent_number']}: {m['agent_name']}
-                </div>
-            </td>
-            <td>{m['agent_node']}</td>
-            <td>{m['n']}</td>
-            <td>{m['fails']}</td>
-            <td>{m['partials']}</td>
-            <td>{m['smoothed_fail']:.1%}</td>
-            <td>{m['smoothed_success']:.1%}</td>
-            <td class="{rc}">{m['status']}</td>
-        </tr>
-"""
-
-    # Acute triggers
-    acute_rows = ""
-    if acute:
-        for t in acute:
-            acute_rows += f"""
-        <tr class="alert-row">
-            <td>{t['datetime'].strftime('%Y-%m-%d %H:%M')}</td>
-            <td>Agent {t['agent_name']}</td>
-            <td>{t['agent_node']}</td>
-            <td>{t['event'][:55]}{'…' if len(t['event'])>55 else ''}</td>
-            <td class="friction-high">{t['friction']}</td>
-            <td>{t['reason']}</td>
-        </tr>
-"""
-    else:
-        acute_rows = '<tr><td colspan="6" style="text-align:center;color:#64748b;">No active acute circuit-breakers.</td></tr>'
-
-    # High friction alerts
-    hf_rows = ""
-    if hf_entries:
-        for e in hf_entries[:10]:
-            hf_rows += f"""
-        <tr>
-            <td>{e['datetime'].strftime('%Y-%m-%d %H:%M')}</td>
-            <td>Agent {e['agent_number']}: {e['agent_name']}</td>
-            <td>{e['agent_node']}</td>
-            <td>{e['event'][:45]}{'…' if len(e['event'])>45 else ''}</td>
-            <td class="friction-high">{e['friction']}</td>
-        </tr>
-"""
-    else:
-        hf_rows = '<tr><td colspan="5" style="text-align:center;color:#64748b;">No high friction alerts.</td></tr>'
-
-    # Recent entries
-    recent_rows = ""
-    for e in recent_sorted:
-        dt_str = e["datetime"].strftime('%m-%d %H:%M')
-        sc = f"status-{e['status'].lower()}"
-        fc = f"friction-{ 'high' if e['friction'] and int(e['friction'])>=4 else 'med' if e['friction'] and int(e['friction'])>=3 else 'low' if e['friction'] else ''}"
-        recent_rows += f"""
-        <tr>
-            <td>{dt_str}</td>
-            <td>Agent {e['agent_number']}: {e['agent_name']}</td>
-            <td>{e['agent_node']}</td>
-            <td>{e['event'][:40]}{'…' if len(e['event'])>40 else ''}</td>
-            <td class="{sc}">{e['status']}</td>
-            <td class="{fc}">{e['friction']}</td>
-        </tr>
-"""
 
     # Monthly data for Chart.js
     monthly_labels_all = ",".join(f"'{uk_month(m)}'" for m in all_months)
@@ -844,7 +657,6 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-value {{ font-size: 1.6rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
 
-
     /* Tables */
     .table-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }}
     table {{ width: 100%; border-collapse: collapse; }}
@@ -1032,8 +844,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-
-
     <!-- STAT GRID -->
     <div class="grid">
         <div class="stat-card">
@@ -1193,7 +1003,6 @@ def build_html(entries: list[dict], phase_info: dict,
 """
     return html
 
-
 def main() -> None:
     entries = load_entries()
     print(f"Loaded {len(entries)} vault entries")
@@ -1207,18 +1016,12 @@ def main() -> None:
 
     phase_info = {"name": USER_STATED_PHASE, "confidence": "user-stated", "total_recent": len(recent)}
 
-    matrix = compute_probability_matrix(entries)
-    print(f"Probability matrix: {len(matrix)} agent/node combinations")
-
-    acute = compute_acute_triggers(entries)
-    print(f"Acute circuit-breakers: {len(acute)}")
-
     goal_results = compute_goal_probabilities(goals, entries, now)
     print(f"Goal probabilities computed for {len(goal_results)} goals")
     for g in goal_results:
         print(f"  {g['name']}: {g['probability']:.0%} ({g['prob_label']}) {'BLOCKED' if g['is_blocked'] else ''}")
 
-    html = build_html(entries, phase_info, matrix, acute, goals, goal_results, now)
+    html = build_html(entries, phase_info, goal_results, now)
 
     OUTPUT_HTML.write_text(html, encoding="utf-8")
     print(f"Written: {OUTPUT_HTML}")
@@ -1228,7 +1031,6 @@ def main() -> None:
         print(f"Written: {OUTPUT_DESKTOP}")
     except Exception as exc:
         print(f"Could not write to Desktop: {exc}")
-
 
 if __name__ == "__main__":
     main()
