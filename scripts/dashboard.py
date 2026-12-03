@@ -1009,17 +1009,30 @@ NETLIFY_CMD = r"C:\Users\vivobook\AppData\Roaming\npm\netlify.cmd"
 
 
 def deploy_to_netlify(html: str) -> None:
-    """Copy dashboard + logo to C:\\darren and deploy to Netlify production."""
+    """Copy dashboard + logo to C:\\darren and deploy to Netlify production.
+
+    logo.png is only (re)written if it differs from the source — Netlify
+    deduplicates unchanged assets on deploy, so re-uploading an identical
+    image is skipped automatically.
+    """
     try:
         NETLIFY_DIR.mkdir(parents=True, exist_ok=True)
 
         NETLIFY_INDEX.write_text(html, encoding="utf-8")
         print(f"Written: {NETLIFY_INDEX}")
 
-        if LOGO_FILE.exists():
+        logo_needs_upload = True
+        if NETLIFY_LOGO.exists() and LOGO_FILE.exists():
+            existing = NETLIFY_LOGO.read_bytes()
+            source = LOGO_FILE.read_bytes()
+            if existing == source:
+                logo_needs_upload = False
+                print(f"Skipping logo — already on Netlify ({NETLIFY_LOGO})")
+
+        if logo_needs_upload and LOGO_FILE.exists():
             NETLIFY_LOGO.write_bytes(LOGO_FILE.read_bytes())
             print(f"Written: {NETLIFY_LOGO}")
-        else:
+        elif logo_needs_upload:
             print(f"WARNING: {LOGO_FILE} not found, skipping logo copy")
 
         result = subprocess.run(
