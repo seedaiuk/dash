@@ -35,7 +35,7 @@ OUTPUT_DESKTOP = Path(r"C:\Users\vivobook\Desktop\dashboard.html")
 # User-stated phase override (set this to your current phase)
 # Options: "Phase 0: Pre-System", "Phase 1: Baseline & Deep Root",
 #          "Phase 2: Load Test", "Phase 3: Integration", "Phase 4: Resilience"
-USER_STATED_PHASE = "Phase 2: Load Test"
+USER_STATED_PHASE = "Phase 2: Load Test (end)"
 
 # Phase definitions per SeedAI phases.md
 PHASES = [
