@@ -409,6 +409,7 @@
     .status-partial { color: var(--warning); }
     .status-fail { color: var(--danger); }
 
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }
     .chart-wrap h3 { font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }
     .chart-wrap canvas { max-height: 320px; display: block; }
@@ -530,6 +531,7 @@
         }
         .stat-card { padding: 16px; }
         .stat-value { font-size: 1.5rem; }
+        .charts-grid { grid-template-columns: 1fr; }
     }
 </style>
 </head>
@@ -1086,7 +1088,7 @@
     </div>
 
     <!-- CHARTS -->
-    <div class="section" style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+    <div class="section charts-grid">
         <div class="chart-wrap">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
                 <h3>Monthly Entry Volume</h3>
