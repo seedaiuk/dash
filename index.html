@@ -443,6 +443,44 @@
     .range-btn:hover:not(.active) {
         background: #f1f5f9;
     }
+    .range-selector-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+    .range-nav-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+        display: none;
+    }
+    .range-nav-btn:hover {
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--text);
+    }
+    .range-selector {
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex-shrink: 1;
+        min-width: 0;
+    }
+    .range-selector::-webkit-scrollbar {
+        display: none;
+    }
 
     .month-nav {
         display: flex;
@@ -533,6 +571,20 @@
         .stat-value { font-size: 1.5rem; }
         .charts-grid { grid-template-columns: 1fr; }
         .help-icon { width: 22px; height: 22px; stroke-width: 2; }
+        .range-nav-btn { display: flex; }
+        .range-selector {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            min-width: 0;
+            flex-shrink: 1;
+        }
+        .range-selector::-webkit-scrollbar { display: none; }
+        .range-btn {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
     }
 </style>
 </head>
@@ -1102,11 +1154,15 @@
         </div>
         <div class="chart-wrap">
             <h3>Agent Distribution</h3>
-            <div class="range-selector">
-                <button class="range-btn active" data-range="30d">30 Days</button>
-                <button class="range-btn" data-range="90d">3 Months</button>
-                <button class="range-btn" data-range="180d">6 Months</button>
-                <button class="range-btn" data-range="all">All</button>
+            <div class="range-selector-wrap">
+                <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
+                <div class="range-selector">
+                    <button class="range-btn active" data-range="30d">30 Days</button>
+                    <button class="range-btn" data-range="90d">3 Months</button>
+                    <button class="range-btn" data-range="180d">6 Months</button>
+                    <button class="range-btn" data-range="all">All</button>
+                </div>
+                <button class="range-nav-btn range-next" aria-label="Next ranges">›</button>
             </div>
             <canvas id="agentChart"></canvas>
         </div>
@@ -1289,6 +1345,19 @@
     document.querySelectorAll('.range-btn').forEach(btn => {
         btn.addEventListener('click', () => setAgentRange(btn.dataset.range));
     });
+
+    // Mobile range selector arrows
+    const rangeWrap = document.querySelector('.range-selector-wrap');
+    const rangePrev = document.querySelector('.range-prev');
+    const rangeNext = document.querySelector('.range-next');
+    if (rangeWrap && rangePrev && rangeNext) {
+        rangePrev.addEventListener('click', () => {
+            rangeWrap.querySelector('.range-selector').scrollBy({ left: -120, behavior: 'smooth' });
+        });
+        rangeNext.addEventListener('click', () => {
+            rangeWrap.querySelector('.range-selector').scrollBy({ left: 120, behavior: 'smooth' });
+        });
+    }
 </script>
 <script>
 // Tap-to-toggle tooltips on mobile (hover handles desktop)
