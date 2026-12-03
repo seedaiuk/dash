@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""
+r"""
 dashboard.py — Generate a daily 7-Agent predictive dashboard HTML report.
 
 Reads goals from H:/Shared drives/SeedAI/darren/docs/goals.md and computes
 probability of completing each goal based on vault log records, using the
 predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
 
-Clean light theme. Each goal panel is self-contained: probability, bars,
-stats, and risk status are all visible inside the panel (nothing hidden
-behind a click). Run daily: python scripts/dashboard.py
+Clean light theme. Each goal panel is self-contained: RAG probability ring,
+smoothed success rate, recent success rate, time-in-window, and entry counts
+— all visible at a glance. Runs daily and auto-deploys to Netlify.
 
-Output: dashboard.html (vault root + Desktop copy)
+Output: C:\darren\index.html (+ logo.png, favicon.ico) deployed to Netlify
 """
 from __future__ import annotations
 
@@ -68,7 +68,6 @@ def parse_goals(text: str) -> list[dict]:
                 "start_date": "",
                 "target_end_date": "",
                 "status": "",
-                "friction_threshold": "",
             }
             continue
         if current is None:
@@ -83,9 +82,6 @@ def parse_goals(text: str) -> list[dict]:
             current["target_end_date"] = ls.split("**Target End Date:**", 1)[1].strip()
         elif ls.startswith("- **Status:**"):
             current["status"] = ls.split("**Status:**", 1)[1].strip()
-        elif ls.startswith("- **Friction Threshold:**"):
-            current["friction_threshold"] = ls.split("**Friction Threshold:**", 1)[1].strip()
-
     if current:
         goals.append(current)
 
@@ -224,14 +220,6 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             base_prob *= 0.4
 
         prob = max(0.0, min(1.0, base_prob))
-        if prob >= 0.75:
-            prob_label = "High"
-        elif prob >= 0.50:
-            prob_label = "Medium"
-        elif prob >= 0.25:
-            prob_label = "Low"
-        else:
-            prob_label = "Very Low"
 
         # Clean parent node for display: strip backticks, join nodes readably
         pn_display = pn
@@ -257,7 +245,6 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "partials": partials,
             "smoothed_success": smoothed_success,
             "probability": prob,
-            "prob_label": prob_label,
             "time_factor": time_factor,
             "recent_high_friction": len(recent_hf),
             "recent_success_rate": recent_success_rate,
@@ -1006,7 +993,6 @@ def build_html(entries: list[dict], phase_info: dict,
 NETLIFY_DIR = Path(r"C:\darren")
 NETLIFY_INDEX = NETLIFY_DIR / "index.html"
 NETLIFY_LOGO = NETLIFY_DIR / "logo.png"
-NETLIFY_FAVICON = NETLIFY_DIR / "favicon.ico"
 NETLIFY_CMD = r"C:\Users\vivobook\AppData\Roaming\npm\netlify.cmd"
 
 
@@ -1073,7 +1059,7 @@ def main() -> None:
     goal_results = compute_goal_probabilities(goals, entries, now)
     print(f"Goal probabilities computed for {len(goal_results)} goals")
     for g in goal_results:
-        print(f"  {g['name']}: {g['probability']:.0%} ({g['prob_label']}) {'BLOCKED' if g['is_blocked'] else ''}")
+        print(f"  {g['name']}: {g['probability']:.0%} {'BLOCKED' if g['is_blocked'] else ''}")
 
     html = build_html(entries, phase_info, goal_results, now)
 
