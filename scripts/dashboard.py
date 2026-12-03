@@ -8,12 +8,19 @@ predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
 
 Clean light theme. Each goal panel is self-contained: RAG probability ring,
 smoothed success rate, recent success rate, time-in-window, and entry counts
-— all visible at a glance. Runs daily and writes to docs/ inside the repo so
-it can be published to GitHub Pages for free (no Netlify build credits).
+— all visible at a glance. Runs daily and writes to docs/ (GitHub Pages) and
+C:\darren (Netlify target) by default — publish either way, free of Netlify
+build credits unless you run the Netlify deploy CLI.
 
-Output: docs/index.html (+ logo.png, favicon.ico). Publish to GitHub Pages:
+Output: docs/index.html and C:\darren\index.html (+ logo.png,
+apple-touch-icon.png).
+
+Publish to GitHub Pages (free, recommended):
     git add docs && git commit -m "Update dashboard" && git push
     # then enable Pages in repo Settings → Pages → Build from /docs
+
+Publish to Netlify production (burns build credits):
+    python scripts/dashboard.py --netlify
 """
 from __future__ import annotations
 
@@ -1317,17 +1324,19 @@ def publish_github_pages(html: str) -> None:
     print("GitHub Pages output ready in docs/ — commit and push to publish.")
 
 
+def publish_netlify_dir(html: str) -> None:
+    """Write dashboard + assets to C:\\darren (Netlify deploy target)."""
+    NETLIFY_DIR.mkdir(parents=True, exist_ok=True)
+    NETLIFY_INDEX.write_text(html, encoding="utf-8")
+    print(f"Written: {NETLIFY_INDEX}")
+    _copy_asset(LOGO_FILE, NETLIFY_DIR)
+    _copy_asset(APPLE_TOUCH_ICON_FILE, NETLIFY_DIR)
+
+
 def deploy_to_netlify(html: str) -> None:
     """Copy dashboard + assets to C:\\darren and deploy to Netlify production."""
     try:
-        NETLIFY_DIR.mkdir(parents=True, exist_ok=True)
-
-        NETLIFY_INDEX.write_text(html, encoding="utf-8")
-        print(f"Written: {NETLIFY_INDEX}")
-
-        _copy_asset(LOGO_FILE, NETLIFY_DIR)
-        _copy_asset(APPLE_TOUCH_ICON_FILE, NETLIFY_DIR)
-
+        publish_netlify_dir(html)
         result = subprocess.run(
             [NETLIFY_CMD, "deploy", "--dir", str(NETLIFY_DIR), "--prod"],
             capture_output=True,
@@ -1375,9 +1384,11 @@ def main() -> None:
 
     html = build_html(entries, phase_info, goal_results, now)
 
-    # Default: write to docs/ for GitHub Pages (free, no build credits).
-    # Pass --netlify to also run a Netlify production deploy (burns credits).
+    # Default: write to both docs/ (GitHub Pages) and C:\darren (Netlify
+    # target) so you can publish either way. Netlify production deploy CLI
+    # remains opt-in via --netlify to avoid burning build credits.
     publish_github_pages(html)
+    publish_netlify_dir(html)
     if "--netlify" in sys.argv:
         deploy_to_netlify(html)
 
