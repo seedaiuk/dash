@@ -1320,6 +1320,10 @@ def publish_github_pages(html: str) -> None:
     GITHUB_PAGES_INDEX.write_text(html, encoding="utf-8")
     print(f"Written: {GITHUB_PAGES_INDEX}")
     _copy_asset(LOGO_FILE, GITHUB_PAGES_DIR)
+    # favicon.ico shortcut icon referenced in HTML — copy logo as favicon
+    favicon_dest = GITHUB_PAGES_DIR / "favicon.ico"
+    favicon_dest.write_bytes(LOGO_FILE.read_bytes())
+    print(f"Written: {favicon_dest}")
     _copy_asset(APPLE_TOUCH_ICON_FILE, GITHUB_PAGES_DIR)
     print("GitHub Pages output ready in docs/ — commit and push to publish.")
 
@@ -1330,6 +1334,8 @@ def publish_netlify_dir(html: str) -> None:
     NETLIFY_INDEX.write_text(html, encoding="utf-8")
     print(f"Written: {NETLIFY_INDEX}")
     _copy_asset(LOGO_FILE, NETLIFY_DIR)
+    (NETLIFY_DIR / "favicon.ico").write_bytes(LOGO_FILE.read_bytes())
+    print(f"Written: {NETLIFY_DIR / 'favicon.ico'}")
     _copy_asset(APPLE_TOUCH_ICON_FILE, NETLIFY_DIR)
 
 
