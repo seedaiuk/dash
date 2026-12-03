@@ -886,7 +886,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
             <div class="header-text">
                 <h1>7-Agent <span>Dashboard</span></h1>
-                <p>Predictive Health Monitor • {now.strftime('%Y-%m-%d %H:%M')}</p>
+                <p>Predictive Goals Monitor • {now.strftime('%Y-%m-%d %H:%M')}</p>
             </div>
         </div>
         <div class="phase-badge phase-{phase_key}">
