@@ -13,13 +13,13 @@ node: Procurement
 ---
 # Event: Sainsbury's: Order food £100
 
-Logged **2026-10-30 14:30** by **Agent 2 – Biological** › Node: **Food**
+Logged **2026-10-30 14:30** by **Agent 4 – Financial** › Node: **Procurement**
 
 - **Event:** Sainsbury's: Order food £100
-- **Agent/Node:** Biological / Food
+- **Agent/Node:** Financial / Procurement
 - **Value:** 100 £
 - **Status:** Success
 - **Friction:** 1 / 5
 
 [[Financial]]
-[[Food]]
+[[Procurement]]
