@@ -1063,7 +1063,6 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 
     <div class="footer">
-        Generated {now.strftime('%d/%m/%Y %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md<br>
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
     </div>
 </div>
