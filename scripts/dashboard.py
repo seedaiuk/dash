@@ -701,7 +701,6 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--accent);
         box-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
     }}
-    .section-subtitle {{ color: var(--muted); font-size: 0.85rem; margin-bottom: 16px; }}
 
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }}
@@ -925,10 +924,6 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="section-title"><div class="dot"></div><h2>Goal Completion Probability</h2></div>
-        <p class="section-subtitle">
-            Each panel is self-contained: RAG probability, smoothed success rate, recent success,
-            time-in-window, and entry counts — all visible at a glance.
-        </p>
         <div class="goals-grid">
             {goal_panels}
         </div>
