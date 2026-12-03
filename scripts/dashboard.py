@@ -510,11 +510,6 @@ def build_html(entries: list[dict], phase_info: dict,
                     </div>
                     <span class="bar-value">{pct:.0f}%</span>
                 </div>
-                <div class="rule-note">
-                    <strong>Rule:</strong> Bayesian-smoothed success rate per <em>predictive.md</em>
-                    <span class="separator">·</span>
-                    <strong>Rule 3:</strong> ×0.4 if recent friction ≥ 4 (<em>goals.md</em>)
-                </div>
             </div>
         </article>
 """
@@ -839,16 +834,6 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .prob-bar-fill {{ height: 100%; border-radius: 4px; transition: width 1s ease; }}
 
-    .rule-note {{
-        font-size: 0.72rem;
-        color: var(--muted);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-    }}
-    .rule-note strong {{ color: var(--text); }}
-    .separator {{ opacity: 0.5; }}
 
     /* Tables */
     .table-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }}
