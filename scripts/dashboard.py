@@ -6,26 +6,10 @@ Reads goals from H:/Shared drives/SeedAI/darren/docs/goals.md and computes
 probability of completing each goal based on vault log records, using the
 predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
 
-Rules from goals.md:
-  1. Query Evaluation: Read directly from latest Agent 0 / Horizon / Goals entries.
-  2. Delta Tracking: Cross-reference daily operational logs (Agents 1-7) against
-     the corresponding Horizon Goal to assess progress.
-  3. Friction Assessment: If related daily operational logs show friction >= 4,
-     flag the parent Horizon Goal as "High Friction / Blocked."
-  4. Status Lifecycle: Goal status remains "Partial" until explicit completion
-     telemetry transitions it to "Success."
+Modern, interactive design inspired by patient health monitoring dashboards.
+Run daily: python scripts/dashboard.py
 
-Predictive math from predictive.md:
-  - Bayesian-smoothed rate: (rate * n + prior * k) / (n + k)
-    where prior = 16% (global baseline failure rate), k = 5 (pseudocount weight)
-  - Failure rate = (Fail + Partial) / total entries for that agent/node
-  - Risk status: CRITICAL >= 75% | ELEVATED >= 40% | WATCH >= 20% | MAINTAIN < 20%
-
-Usage:
-    python scripts/dashboard.py
-
-Output: C:\Users\vivobook\Documents\Obsidian Vault\dashboard.html
-        (also written to C:\Users\vivobook\Desktop\dashboard.html)
+Output: dashboard.html (vault root + Desktop copy)
 """
 from __future__ import annotations
 
@@ -48,65 +32,58 @@ GLOBAL_BASELINE_FAILURE = 0.16
 PSEUDOCOUNT_WEIGHT = 5
 FRICTION_HIGH = 4
 
-# User-stated phase (can be edited as phases change)
+# User-stated phase
 USER_STATED_PHASE = "Phase 2: Load Test (end)"
 
-AGENT_COLORS = {
-    "Horizon": "#0066cc",
-    "Environmental": "#009933",
-    "Biological": "#cc0000",
-    "Cognitive": "#cc6600",
-    "Financial": "#660099",
-    "Pending": "#996600",
-    "Social": "#006699",
-    "Temporal": "#990066",
+AGENT_CONFIG = {
+    "Horizon": {"color": "#0066cc", "accent": "#4da6ff", "icon": "🎯"},
+    "Environmental": {"color": "#009933", "accent": "#66cc66", "icon": "🏠"},
+    "Biological": {"color": "#cc0000", "accent": "#ff6666", "icon": "❤️"},
+    "Cognitive": {"color": "#cc6600", "accent": "#ff9933", "icon": "🧠"},
+    "Financial": {"color": "#660099", "accent": "#b366ff", "icon": "💰"},
+    "Pending": {"color": "#996600", "accent": "#ffcc66", "icon": "📋"},
+    "Social": {"color": "#006699", "accent": "#66b2ff", "icon": "🤝"},
+    "Temporal": {"color": "#990066", "accent": "#cc66cc", "icon": "⏳"},
 }
 
 
 # ---------------------------------------------------------------------------
-# Goals parsing (from goals.md)
+# Goals parsing
 # ---------------------------------------------------------------------------
 
 def parse_goals(text: str) -> list[dict]:
-    """Parse Active Goals from goals.md into a list of goal dicts."""
     goals: list[dict] = []
     current: dict | None = None
 
     for line in text.splitlines():
-        line_stripped = line.strip()
-
-        if line_stripped.startswith("### "):
+        ls = line.strip()
+        if ls.startswith("### "):
             if current:
                 goals.append(current)
             current = {
-                "name": line_stripped[4:].strip(),
+                "name": ls[4:].strip(),
                 "parent_node": "",
                 "target_value": "",
                 "start_date": "",
                 "target_end_date": "",
                 "status": "",
                 "friction_threshold": "",
-                "raw_lines": [],
             }
             continue
-
         if current is None:
             continue
-
-        current["raw_lines"].append(line)
-
-        if line_stripped.startswith("- **Parent Node:**"):
-            current["parent_node"] = line_stripped.split("**Parent Node:**", 1)[1].strip()
-        elif line_stripped.startswith("- **Target Value:**"):
-            current["target_value"] = line_stripped.split("**Target Value:**", 1)[1].strip()
-        elif line_stripped.startswith("- **Start Date:**"):
-            current["start_date"] = line_stripped.split("**Start Date:**", 1)[1].strip()
-        elif line_stripped.startswith("- **Target End Date:**"):
-            current["target_end_date"] = line_stripped.split("**Target End Date:**", 1)[1].strip()
-        elif line_stripped.startswith("- **Status:**"):
-            current["status"] = line_stripped.split("**Status:**", 1)[1].strip()
-        elif line_stripped.startswith("- **Friction Threshold:**"):
-            current["friction_threshold"] = line_stripped.split("**Friction Threshold:**", 1)[1].strip()
+        if ls.startswith("- **Parent Node:**"):
+            current["parent_node"] = ls.split("**Parent Node:**", 1)[1].strip()
+        elif ls.startswith("- **Target Value:**"):
+            current["target_value"] = ls.split("**Target Value:**", 1)[1].strip()
+        elif ls.startswith("- **Start Date:**"):
+            current["start_date"] = ls.split("**Start Date:**", 1)[1].strip()
+        elif ls.startswith("- **Target End Date:**"):
+            current["target_end_date"] = ls.split("**Target End Date:**", 1)[1].strip()
+        elif ls.startswith("- **Status:**"):
+            current["status"] = ls.split("**Status:**", 1)[1].strip()
+        elif ls.startswith("- **Friction Threshold:**"):
+            current["friction_threshold"] = ls.split("**Friction Threshold:**", 1)[1].strip()
 
     if current:
         goals.append(current)
@@ -115,20 +92,17 @@ def parse_goals(text: str) -> list[dict]:
 
 
 def load_goals() -> list[dict]:
-    """Load and parse goals.md."""
     if not GOALS_FILE.exists():
-        print(f"WARNING: {GOALS_FILE} not found — goals section will be empty.")
+        print(f"WARNING: {GOALS_FILE} not found.")
         return []
-    text = GOALS_FILE.read_text(encoding="utf-8", errors="replace")
-    return parse_goals(text)
+    return parse_goals(GOALS_FILE.read_text(encoding="utf-8", errors="replace"))
 
 
 # ---------------------------------------------------------------------------
-# Vault log loading
+# Vault loading
 # ---------------------------------------------------------------------------
 
 def load_entries() -> list[dict]:
-    """Load all vault log entries with frontmatter parsed."""
     entries: list[dict] = []
     for f in LOGS.rglob("*.md"):
         try:
@@ -169,19 +143,17 @@ def load_entries() -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
-# Predictive model (per predictive.md)
+# Predictive model
 # ---------------------------------------------------------------------------
 
 def bayesian_smooth(rate: float, n: int, prior: float = GLOBAL_BASELINE_FAILURE,
                     k: int = PSEUDOCOUNT_WEIGHT) -> float:
-    """Bayesian-smoothed rate: (rate * n + prior * k) / (n + k)."""
     if n == 0:
         return prior
     return (rate * n + prior * k) / (n + k)
 
 
 def risk_status(smoothed: float) -> str:
-    """CRITICAL >= 75% | ELEVATED >= 40% | WATCH >= 20% | MAINTAIN < 20%."""
     if smoothed >= 0.75:
         return "CRITICAL"
     if smoothed >= 0.40:
@@ -191,42 +163,20 @@ def risk_status(smoothed: float) -> str:
     return "MAINTAIN"
 
 
-def risk_color(status: str) -> str:
-    return {
-        "CRITICAL": "#cc0000",
-        "ELEVATED": "#cc6600",
-        "WATCH": "#cc9900",
-        "MAINTAIN": "#009933",
-    }.get(status, "#999999")
-
-
 def compute_probability_matrix(entries: list[dict]) -> list[dict]:
-    """Step 2-3 per predictive.md: Group by (agent, node), compute smoothed failure rate."""
     groups: dict[tuple, list[dict]] = defaultdict(list)
     for e in entries:
-        key = (e["agent_number"], e["agent_name"], e["agent_node"])
-        groups[key].append(e)
+        groups[(e["agent_number"], e["agent_name"], e["agent_node"])].append(e)
 
     matrix = []
     for (agent_num, agent_name, agent_node), rows in groups.items():
         n = len(rows)
         fails = sum(1 for e in rows if e["status"] == "Fail")
         partials = sum(1 for e in rows if e["status"] == "Partial")
-        high_friction = sum(1 for e in rows if e["friction"] and int(e["friction"]) >= FRICTION_HIGH)
-
         failure_count = fails + partials
-        raw_failure_rate = failure_count / n if n else 0
-        smoothed_failure = bayesian_smooth(raw_failure_rate, n)
-        smoothed_success = 1.0 - smoothed_failure
-        status = risk_status(smoothed_failure)
-
-        if n < 5:
-            confidence = "low"
-        elif n < 20:
-            confidence = "medium"
-        else:
-            confidence = "high"
-
+        raw_rate = failure_count / n if n else 0
+        smoothed_fail = bayesian_smooth(raw_rate, n)
+        smoothed_success = 1.0 - smoothed_fail
         matrix.append({
             "agent_number": agent_num,
             "agent_name": agent_name,
@@ -234,28 +184,24 @@ def compute_probability_matrix(entries: list[dict]) -> list[dict]:
             "n": n,
             "fails": fails,
             "partials": partials,
-            "high_friction": high_friction,
-            "raw_failure_rate": raw_failure_rate,
-            "smoothed_failure": smoothed_failure,
+            "raw_rate": raw_rate,
+            "smoothed_fail": smoothed_fail,
             "smoothed_success": smoothed_success,
-            "status": status,
-            "confidence": confidence,
+            "status": risk_status(smoothed_fail),
         })
-
-    matrix.sort(key=lambda x: x["smoothed_failure"], reverse=True)
+    matrix.sort(key=lambda x: x["smoothed_fail"], reverse=True)
     return matrix
 
 
 def compute_acute_triggers(entries: list[dict]) -> list[dict]:
-    """Step 3b per predictive.md: Instantaneous circuit-breakers for Agent 2/3."""
-    triggers = []
-    latest_per_node: dict[tuple, dict] = {}
+    latest: dict[tuple, dict] = {}
     for e in entries:
         key = (e["agent_number"], e["agent_node"])
-        if key not in latest_per_node or e["datetime"] > latest_per_node[key]["datetime"]:
-            latest_per_node[key] = e
+        if key not in latest or e["datetime"] > latest[key]["datetime"]:
+            latest[key] = e
 
-    for (agent_num, agent_node), e in latest_per_node.items():
+    triggers = []
+    for (agent_num, agent_node), e in latest.items():
         if agent_num not in ("2", "3"):
             continue
         friction = int(e["friction"]) if e["friction"] else 0
@@ -267,72 +213,52 @@ def compute_acute_triggers(entries: list[dict]) -> list[dict]:
             except Exception:
                 pass
         if friction >= FRICTION_HIGH or bpm_spike:
-            reason = f"friction {friction} >= {FRICTION_HIGH}" if friction >= FRICTION_HIGH else ""
-            if bpm_spike:
-                reason = (reason + "; " if reason else "") + f"BPM {e['event_value']} > 95"
             triggers.append({
-                "agent_number": agent_num,
                 "agent_name": e["agent_name"],
                 "agent_node": agent_node,
                 "event": e["event"],
                 "datetime": e["datetime"],
                 "friction": friction,
-                "reason": reason,
+                "reason": (f"friction {friction} ≥ {FRICTION_HIGH}" if friction >= FRICTION_HIGH else "") +
+                          (f"; BPM {e['event_value']} > 95" if bpm_spike else ""),
             })
-
     triggers.sort(key=lambda x: x["datetime"], reverse=True)
     return triggers
 
 
 # ---------------------------------------------------------------------------
-# Goal completion probability (per goals.md rules)
+# Goal probabilities (per goals.md rules)
 # ---------------------------------------------------------------------------
 
 def compute_goal_probabilities(goals: list[dict], entries: list[dict],
                                now: datetime) -> list[dict]:
-    """Per goals.md rules 1-4: Cross-reference vault logs against each goal,
-    compute completion probability, apply friction-based blocking."""
     results = []
-
     for goal in goals:
-        parent_node = goal["parent_node"]
-        # Parse "Agent N: `Name` \ `Node`" format from goals.md
-        # Backticks in goals.md are markdown formatting, not part of the name
-        m = re.match(r"Agent (\d+):\s*`([^`]+)`\s*\\\s*`([^`]+)`", parent_node)
+        pn = goal["parent_node"]
+        m = re.match(r"Agent (\d+):\s*`([^`]+)`\s*\\\s*`([^`]+)`", pn)
         if not m:
-            # Try with `->` separator (e.g., Agent 7: `Temporal` -> `Momentum`)
-            m = re.match(r"Agent (\d+):\s*`([^`]+)`\s*->\s*`([^`]+)`", parent_node)
+            m = re.match(r"Agent (\d+):\s*`([^`]+)`\s*->\s*`([^`]+)`", pn)
         if not m:
-            # Try without backticks
-            m = re.match(r"Agent (\d+):\s*([^\\]+)\s*\\\s*(.+)", parent_node)
+            m = re.match(r"Agent (\d+):\s*([^\\]+)\s*\\\s*(.+)", pn)
         if not m:
-            # Try agent name only
-            m2 = re.match(r"Agent (\d+):\s*(.+)", parent_node)
+            m2 = re.match(r"Agent (\d+):\s*(.+)", pn)
             if m2:
                 agent_num = m2.group(1).strip()
                 agent_name = m2.group(2).strip().strip("`")
                 agent_node = ""
             else:
-                agent_num = ""
-                agent_name = parent_node.strip("`")
-                agent_node = ""
+                agent_num, agent_name, agent_node = "", pn.strip("`"), ""
         else:
             agent_num = m.group(1).strip()
             agent_name = m.group(2).strip()
             agent_node = m.group(3).strip()
-            # Handle Social goal with two node parts (e.g., `Interpersonal` `Institutional`)
-            # Match entries where agent_node is EITHER part
-            agent_node_alt = None
             if " " in agent_node:
-                parts = agent_node.split()
-                agent_node = parts[0]
-                agent_node_alt = parts[1]
+                agent_node_alt = agent_node.split()[1]
+                agent_node = agent_node.split()[0]
+            else:
+                agent_node_alt = None
 
-        # Find all entries for this agent/node
-        # First try exact agent_name + agent_node match
-        node_match = agent_node
         if agent_node_alt:
-            # Match either node part (e.g., Social/Interpersonal OR Social/Institutional)
             matching = [e for e in entries
                         if e["agent_name"] == agent_name
                         and (e["agent_node"] == agent_node
@@ -342,37 +268,24 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
                         if e["agent_name"] == agent_name
                         and (not agent_node or e["agent_node"] == agent_node)]
 
-        # If no exact match and we have a specific node, try agent_name only
-        # (handles Revenue → Procurement reclassification etc.)
         if not matching and agent_node:
             matching = [e for e in entries if e["agent_name"] == agent_name]
-            matched_by_agent_only = True
-        else:
-            matched_by_agent_only = False
-
 
         n = len(matching)
         successes = sum(1 for e in matching if e["status"] == "Success")
         fails = sum(1 for e in matching if e["status"] == "Fail")
         partials = sum(1 for e in matching if e["status"] == "Partial")
 
-        # Recent (last 30 days) entries for this node
         cutoff_30d = now - timedelta(days=30)
         recent = [e for e in matching if e["datetime"] >= cutoff_30d]
-        recent_high_friction = [e for e in recent
-                                if e["friction"] and int(e["friction"]) >= FRICTION_HIGH]
+        recent_hf = [e for e in recent if e["friction"] and int(e["friction"]) >= FRICTION_HIGH]
 
-        # --- Probability calculation ---
-        # Base: smoothed success rate using predictive.md Bayesian smoothing
-        # When n=0 (no data), smoothed = prior = 84% success baseline
-        raw_success_rate = successes / n if n else 0.0
+        raw_success_rate = successes / n if n else 0
         smoothed_success = bayesian_smooth(raw_success_rate, n,
                                            prior=1.0 - GLOBAL_BASELINE_FAILURE,
                                            k=PSEUDOCOUNT_WEIGHT)
 
-        # Time factor: days elapsed / total days in goal window
-        start_dt = None
-        end_dt = None
+        start_dt = end_dt = None
         try:
             start_dt = datetime.strptime(goal["start_date"], "%Y-%m-%d")
         except Exception:
@@ -389,39 +302,19 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             if total_days > 0:
                 time_factor = max(0.0, min(1.0, days_elapsed / total_days))
 
-        # Recent momentum: recent success rate for this node
-        # When no recent entries, weight less on momentum (0.3) and more on base
-        if recent:
-            recent_successes = sum(1 for e in recent if e["status"] == "Success")
-            recent_success_rate = recent_successes / len(recent)
-            momentum_weight = 0.3
-        else:
-            recent_success_rate = 0.0
-            momentum_weight = 0.0
+        recent_success_rate = (sum(1 for e in recent if e["status"] == "Success") / len(recent)
+                               if recent else 0.0)
+        momentum_weight = 0.3 if recent else 0.0
+        data_confidence = min(1.0, n / 20.0)
 
-        # Combine: smoothed success (weighted by confidence in data) + momentum
-        # When n=0, smoothed_success = 0.84 prior, but we have low confidence
-        data_confidence = min(1.0, n / 20.0)  # Full confidence at 20+ entries
-        base_prob = smoothed_success * (0.7 * data_confidence + 0.3) \
-                    + recent_success_rate * momentum_weight
+        base_prob = (smoothed_success * (0.7 * data_confidence + 0.3)
+                     + recent_success_rate * momentum_weight)
 
-        # --- Rule 3: Friction Assessment ---
-        is_blocked = len(recent_high_friction) > 0
+        is_blocked = len(recent_hf) > 0
         if is_blocked:
-            # High friction in last 30 days significantly reduces probability
             base_prob *= 0.4
 
-        # --- Rule 4: Status Lifecycle ---
-        # Goal remains "Partial" until completion telemetry = "Success"
-        has_recent_success = any(e["status"] == "Success" for e in recent)
-        effective_status = goal["status"]
-        if has_recent_success and goal["status"] == "Partial":
-            effective_status = f"{goal['status']} → pending completion confirmation"
-
-        # Cap probability
         prob = max(0.0, min(1.0, base_prob))
-
-        # Probability label
         if prob >= 0.75:
             prob_label = "High"
         elif prob >= 0.50:
@@ -433,29 +326,21 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
 
         results.append({
             "name": goal["name"],
-            "parent_node": parent_node,
-            "agent_number": agent_num,
-            "agent_name": agent_name,
-            "agent_node": agent_node,
-            "matched_by_agent_only": matched_by_agent_only,
+            "parent_node": pn,
             "target_value": goal["target_value"],
             "start_date": goal["start_date"],
             "target_end_date": goal["target_end_date"],
             "status": goal["status"],
-            "effective_status": effective_status,
-            "friction_threshold": goal["friction_threshold"],
+            "is_blocked": is_blocked,
             "n": n,
             "successes": successes,
             "fails": fails,
             "partials": partials,
-            "raw_success_rate": raw_success_rate,
             "smoothed_success": smoothed_success,
-            "recent_count": len(recent),
-            "recent_high_friction": len(recent_high_friction),
-            "is_blocked": is_blocked,
             "probability": prob,
             "prob_label": prob_label,
             "time_factor": time_factor,
+            "recent_high_friction": len(recent_hf),
             "recent_success_rate": recent_success_rate,
         })
 
@@ -464,31 +349,17 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
 
 
 # ---------------------------------------------------------------------------
-# HTML building
+# HTML
 # ---------------------------------------------------------------------------
 
-def friction_color(friction: str) -> str:
-    try:
-        f = int(friction)
-    except Exception:
-        return "#999999"
-    if f >= 4:
-        return "#cc0000"
-    if f >= 3:
-        return "#cc6600"
-    if f >= 2:
-        return "#cc9900"
-    return "#009933"
-
-
-def status_color(status: str) -> str:
-    return {
-        "Success": "#009933",
-        "Partial": "#cc9900",
-        "Fail": "#cc0000",
-        "Warning": "#cc6600",
-        "Active": "#0066cc",
-    }.get(status, "#999999")
+def p_color(prob: float) -> str:
+    if prob >= 0.75:
+        return "#10b981"
+    if prob >= 0.50:
+        return "#84cc16"
+    if prob >= 0.25:
+        return "#f59e0b"
+    return "#ef4444"
 
 
 def build_html(entries: list[dict], phase_info: dict,
@@ -500,112 +371,264 @@ def build_html(entries: list[dict], phase_info: dict,
 
     recent_30d = [e for e in entries if e["datetime"] >= cutoff_30d]
     recent_14d = [e for e in entries if e["datetime"] >= cutoff_14d]
-
     agent_30d = Counter(e["agent_name"] for e in recent_30d)
-    node_30d = Counter(e["agent_node"] for e in recent_30d)
     status_30d = Counter(e["status"] for e in recent_30d)
-
-    frictions_30d = []
-    for e in recent_30d:
-        try:
-            frictions_30d.append(int(e["friction"]))
-        except Exception:
-            pass
-    avg_friction = sum(frictions_30d) / len(frictions_30d) if frictions_30d else 0
-    high_friction_count = sum(1 for x in frictions_30d if x >= 4)
-
-    high_friction_entries = [e for e in recent_30d if e["friction"] and int(e["friction"]) >= 4]
-    high_friction_entries.sort(key=lambda e: e["datetime"], reverse=True)
-
-    recent_14d_sorted = sorted(recent_14d, key=lambda e: e["datetime"], reverse=True)[:30]
+    f30d = [int(e["friction"]) for e in recent_30d if e["friction"]]
+    avg_f = sum(f30d) / len(f30d) if f30d else 0
+    hf_count = sum(1 for x in f30d if x >= 4)
 
     monthly: dict[str, int] = defaultdict(int)
     for e in recent_30d:
         monthly[e["date"][:7]] += 1
+    months = sorted(monthly.keys())[-6:]
 
-    # Phase badge class
+    # Top risk nodes
+    top_risks = matrix[:6]
+
+    # Recent entries
+    recent_sorted = sorted(recent_14d, key=lambda e: e["datetime"], reverse=True)[:20]
+
+    hf_entries = [e for e in recent_30d if e["friction"] and int(e["friction"]) >= 4]
+    hf_entries.sort(key=lambda e: e["datetime"], reverse=True)
+
     phase_key = phase_info["name"].split(":")[0].strip().replace("Phase ", "").lower()
+
+    # Goal cards HTML
+    goal_cards = ""
+    for g in goal_results:
+        pct = g["probability"] * 100
+        blocked = g["is_blocked"]
+        card_class = "goal-card blocked" if blocked else "goal-card"
+        pc = p_color(g["probability"])
+        html = f"""
+        <article class="{card_class}" onclick="toggleDetail(this)">
+            <div class="goal-header">
+                <h3>{g['name']}</h3>
+                <span class="prob-badge { 'prob-high' if pct>=75 else 'prob-med' if pct>=50 else 'prob-low' if pct>=25 else 'prob-verylow'}">{pct:.0f}%</span>
+                { '<span class="status-chip blocked-chip">⚠ BLOCKED</span>' if blocked else '' }
+            </div>
+            <div class="goal-body">
+                <div class="goal-meta">
+                    <span><strong>Parent:</strong> {g['parent_node']}</div>
+                    <span><strong>Target:</strong> {g['target_value']}</div>
+                    <span><strong>Window:</strong> {g['start_date']} → {g['target_end_date']}</div>
+                    <span><strong>Entries:</strong> {g['n']} (S:{g['successes']} F:{g['fails']} P:{g['partials']})</div>
+                    <span><strong>Recent HF:</strong> {g['recent_high_friction']}</div>
+                </div>
+                <div class="prob-container">
+                    <div class="prob-label">Completion Probability</div>
+                    <div class="prob-bar">
+                        <div class="prob-fill" style="width:{pct}%; background:{pc};"></div>
+                    </div>
+                    <div class="prob-value">{pct:.0f}% — {g['prob_label']}</div>
+                </div>
+            </div>
+            <div class="goal-detail" style="display:none;">
+                <p><strong>Raw success rate:</strong> {g['smoothed_success']:.1%} (smoothed)</p>
+                <p><strong>Recent success rate (30d):</strong> {g['recent_success_rate']*100:.0f}%</p>
+                <p><strong>Time elapsed in window:</strong> {g['time_factor']*100:.0f}%</p>
+                <p><strong>Rule 4 status:</strong> {g['status']}</p>
+            </div>
+        </article>
+"""
+        goal_cards += html
+
+    # Matrix rows
+    matrix_rows = ""
+    for i, m in enumerate(matrix[:10], 1):
+        rc = f"risk-{m['status'].lower()}"
+        matrix_rows += f"""
+        <tr>
+            <td><strong>{i}</strong></td>
+            <td>Agent {m['agent_number']}: {m['agent_name']}</td>
+            <td>{m['agent_node']}</td>
+            <td>{m['n']}</td>
+            <td>{m['fails']}</td>
+            <td>{m['partials']}</td>
+            <td>{m['smoothed_fail']:.1%}</td>
+            <td>{m['smoothed_success']:.1%}</td>
+            <td class="{rc}">{m['status']}</td>
+        </tr>
+"""
+
+    # Acute triggers
+    acute_rows = ""
+    if acute:
+        for t in acute:
+            acute_rows += f"""
+        <tr class="alert-row">
+            <td>{t['datetime'].strftime('%Y-%m-%d %H:%M')}</td>
+            <td>{t['agent_name']}</td>
+            <td>{t['agent_node']}</td>
+            <td>{t['event'][:60]}{'…' if len(t['event'])>60 else ''}</td>
+            <td class="friction-high">{t['friction']}</td>
+            <td>{t['reason']}</td>
+        </tr>
+"""
+    else:
+        acute_rows = '<tr><td colspan="6" style="text-align:center;color:#10b981;">No active acute circuit-breakers.</td></tr>'
+
+    # High friction alerts
+    hf_rows = ""
+    if hf_entries:
+        for e in hf_entries[:10]:
+            hf_rows += f"""
+        <tr>
+            <td>{e['datetime'].strftime('%Y-%m-%d %H:%M')}</td>
+            <td>Agent {e['agent_number']}: {e['agent_name']}</td>
+            <td>{e['agent_node']}</td>
+            <td>{e['event'][:50]}{'…' if len(e['event'])>50 else ''}</td>
+            <td class="friction-high">{e['friction']}</td>
+        </tr>
+"""
+    else:
+        hf_rows = '<tr><td colspan="5" style="text-align:center;color:#10b981;">No high friction alerts.</td></tr>'
+
+    # Recent entries
+    recent_rows = ""
+    for e in recent_sorted:
+        dt_str = e["datetime"].strftime("%m-%d %H:%M")
+        sc = f"status-{e['status'].lower()}"
+        fc = f"friction-{ 'high' if e['friction'] and int(e['friction'])>=4 else 'med' if e['friction'] and int(e['friction'])>=3 else 'low' if e['friction'] else ''}"
+        recent_rows += f"""
+        <tr>
+            <td>{dt_str}</td>
+            <td>Agent {e['agent_number']}: {e['agent_name']}</td>
+            <td>{e['agent_node']}</td>
+            <td>{e['event'][:45]}{'…' if len(e['event'])>45 else ''}</td>
+            <td class="{sc}">{e['status']}</td>
+            <td class="{fc}">{e['friction']}</td>
+        </tr>
+"""
+
+    # Monthly data for Chart.js
+    monthly_labels = ",".join(f"'{m}'" for m in months)
+    monthly_values = ",".join(str(monthly[m]) for m in months)
+
+    # Agent distribution for Chart.js
+    agent_labels = ",".join(f"'{a}'" for a in agent_30d.keys())
+    agent_values = ",".join(str(v) for v in agent_30d.values())
+    agent_colors = ",".join(f"'{AGENT_CONFIG.get(a, {}).get('color', '#999999')}'" for a in agent_30d.keys())
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>7-Agent Predictive Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-    body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 20px; }}
-    h1 {{ color: #00ff41; text-align: center; margin-bottom: 10px; }}
-    h2 {{ color: #00ccff; border-bottom: 1px solid #333; padding-bottom: 5px; margin: 25px 0 15px 0; }}
-    h3 {{ color: #ff9900; margin: 15px 0 8px 0; }}
+    :root {{
+        --bg: #0f172a;
+        --card: #1e293b;
+        --card-hover: #334155;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --border: #334155;
+    }}
+    body {{ font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.6; }}
     .container {{ max-width: 1400px; margin: 0 auto; }}
-    .phase-badge {{ display: inline-block; padding: 8px 16px; border-radius: 4px; font-weight: bold; margin-bottom: 20px; }}
-    .phase-0 {{ background: #0066cc; color: white; }}
-    .phase-1 {{ background: #009933; color: white; }}
-    .phase-2 {{ background: #cc6600; color: white; }}
-    .phase-3 {{ background: #660099; color: white; }}
-    .phase-4 {{ background: #990066; color: white; }}
-    .stats-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }}
-    .stat-card {{ background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 15px; }}
-    .stat-value {{ font-size: 2em; font-weight: bold; color: #00ff41; }}
-    .stat-label {{ color: #aaa; font-size: 0.9em; }}
-    .agent-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 25px; }}
-    .agent-item {{ background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 12px; text-align: center; }}
-    .agent-count {{ font-size: 1.5em; font-weight: bold; }}
-    .agent-name {{ color: #aaa; font-size: 0.85em; }}
-    table {{ width: 100%; border-collapse: collapse; margin-bottom: 25px; }}
-    th, td {{ padding: 10px; text-align: left; border-bottom: 1px solid #333; }}
-    th {{ background: #1a1a1a; color: #00ff41; font-size: 0.9em; }}
-    tr:hover {{ background: #1a1a1a; }}
-    .risk-critical {{ color: #cc0000; font-weight: bold; }}
-    .risk-elevated {{ color: #cc6600; font-weight: bold; }}
-    .risk-watch {{ color: #cc9900; font-weight: bold; }}
-    .risk-maintain {{ color: #009933; }}
-    .conf-low {{ color: #cc6600; }}
-    .conf-med {{ color: #cc9900; }}
-    .conf-high {{ color: #009933; }}
-    .friction-high {{ color: #cc0000; font-weight: bold; }}
-    .friction-med {{ color: #cc9900; font-weight: bold; }}
-    .friction-low {{ color: #009933; }}
-    .status-success {{ color: #009933; }}
-    .status-partial {{ color: #cc9900; }}
-    .status-fail {{ color: #cc0000; }}
-    .prob-high {{ color: #00ff41; font-weight: bold; }}
-    .prob-med {{ color: #cc9900; font-weight: bold; }}
-    .prob-low {{ color: #cc6600; font-weight: bold; }}
-    .prob-verylow {{ color: #cc0000; font-weight: bold; }}
-    .blocked {{ background: #2a1a1a; border: 2px solid #cc0000; border-radius: 6px; padding: 15px; margin-bottom: 20px; }}
-    .blocked h3 {{ color: #ff6666; margin-top: 0; }}
-    .goal-card {{ background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 15px; margin-bottom: 15px; }}
-    .goal-card.blocked {{ border-color: #cc0000; }}
-    .prob-bar {{ background: #333; height: 20px; border-radius: 10px; margin-top: 8px; overflow: hidden; }}
-    .prob-fill {{ height: 100%; }}
-    .generated {{ text-align: center; color: #666; font-size: 0.85em; margin-top: 30px; }}
-    .phase-note {{ font-style: italic; color: #888; }}
+    .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }}
+    .header h1 {{ font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; }}
+    .header h1 span {{ color: var(--accent); }}
+    .phase-badge {{ display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px; font-size: 0.875rem; font-weight: 600; }}
+    .phase-2 {{ background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }}
+    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }}
+    .stat-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; transition: transform 0.2s, border-color 0.2s; }}
+    .stat-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
+    .stat-value {{ font-size: 2.5rem; font-weight: 800; margin-bottom: 6px; }}
+    .stat-label {{ color: var(--muted); font-size: 0.875rem; }}
+    .stat-value.danger {{ color: var(--danger); }}
+    .stat-value.success {{ color: var(--success); }}
+    .stat-value.warn {{ color: var(--warning); }}
+
+    .section {{ margin-bottom: 32px; }}
+    .section-title {{ display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }}
+    .section-title h2 {{ font-size: 1.25rem; font-weight: 700; }}
+    .section-title .dot {{ width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }}
+
+    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }}
+    .goal-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; cursor: pointer; transition: all 0.2s; }}
+    .goal-card:hover {{ transform: translateY(-4px); border-color: var(--accent); }}
+    .goal-card.blocked {{ border-color: var(--danger); }}
+    .goal-card.blocked:hover {{ border-color: var(--danger); box-shadow: 0 0 20px rgba(239, 68, 68, 0.15); }}
+    .goal-header {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }}
+    .goal-header h3 {{ font-size: 1.1rem; font-weight: 700; }}
+    .prob-badge {{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }}
+    .prob-high {{ background: rgba(34, 197, 94, 0.15); color: var(--success); }}
+    .prob-med {{ background: rgba(132, 204, 22, 0.15); color: var(--warning); }}
+    .prob-low {{ background: rgba(245, 158, 11, 0.15); color: var(--warning); }}
+    .prob-verylow {{ background: rgba(239, 68, 68, 0.15); color: var(--danger); }}
+    .status-chip {{ font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }}
+    .goal-body {{ margin-bottom: 16px; }}
+    .goal-meta {{ font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }}
+    .goal-meta span {{ display: inline-block; margin-right: 16px; }}
+    .prob-container {{ }}
+    .prob-label {{ font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }}
+    .prob-bar {{ height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; }}
+    .prob-fill {{ height: 100%; border-radius: 5px; transition: width 1s ease; }}
+    .prob-value {{ font-size: 0.9rem; font-weight: 700; margin-top: 6px; }}
+    .goal-detail {{ margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--muted); }}
+    .goal-detail p {{ margin-bottom: 6px; }}
+
+    .matrix-table {{ width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }}
+    .matrix-table th {{ background: rgba(255,255,255,0.03); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }}
+    .matrix-table td {{ padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }}
+    .matrix-table tr:last-child td {{ border-bottom: none; }}
+    .risk-critical {{ color: var(--danger); font-weight: 700; }}
+    .risk-elevated {{ color: #f97316; font-weight: 700; }}
+    .risk-watch {{ color: var(--warning); font-weight: 600; }}
+    .risk-maintain {{ color: var(--success); font-weight: 600; }}
+
+    .alert-table {{ width: 100%; background: rgba(127, 29, 29, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 16px; overflow: hidden; }}
+    .alert-table th {{ background: rgba(239, 68, 68, 0.1); color: var(--danger); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }}
+    .alert-table td {{ padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.875rem; }}
+
+    .recent-table {{ width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }}
+    .recent-table th {{ background: rgba(255,255,255,0.03); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }}
+    .recent-table td {{ padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }}
+    .status-success {{ color: var(--success); }}
+    .status-partial {{ color: var(--warning); }}
+    .status-fail {{ color: var(--danger); }}
+
+    .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; }}
+    .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 16px; }}
+
+    .footer {{ margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.875rem; text-align: center; }}
+
+    .toggle-hint {{ font-size: 0.75rem; color: var(--muted); margin-top: 8px; }}
 </style>
 </head>
 <body>
 <div class="container">
-    <h1>7-Agent Predictive Dashboard</h1>
-    <div class="phase-badge phase-{phase_key}">
-        {phase_info['name']} — Confidence: {phase_info['confidence'].title()}
-        <span class="phase-note">({phase_info.get('total_recent', 0)} entries in last 30 days)</span>
+    <div class="header">
+        <h1>7-Agent <span>Predictive Dashboard</span></h1>
+        <div class="phase-badge phase-{phase_key}">
+            {phase_info['name']}
+            <span style="font-weight:400; opacity:0.8;">· {phase_info['confidence'].title()} confidence</span>
+        </div>
     </div>
 
-    <div class="stats-grid">
+    <div class="grid">
         <div class="stat-card">
             <div class="stat-value">{len(entries):,}</div>
             <div class="stat-label">Total Log Entries</div>
         </div>
         <div class="stat-card">
             <div class="stat-value">{len(recent_30d)}</div>
-            <div class="stat-label">Entries (Last 30 Days)</div>
+            <div class="stat-label">Entries (30 Days)</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{avg_friction:.2f}</div>
+            <div class="stat-value {'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}">{avg_f:.1f}</div>
             <div class="stat-label">Avg Friction (30d)</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value {'friction-high' if high_friction_count > 0 else 'friction-low'}">{high_friction_count}</div>
+            <div class="stat-value {'stat-value-danger' if hf_count > 0 else 'stat-value-success'}">{hf_count}</div>
             <div class="stat-label">High Friction (≥4)</div>
         </div>
         <div class="stat-card">
@@ -614,170 +637,159 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="stat-card">
             <div class="stat-value">{status_30d.get('Success', 0)}</div>
-            <div class="stat-label">Success (30d)</div>
+            <div class="stat-label">Successes (30d)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{status_30d.get('Partial', 0) + status_30d.get('Fail', 0)}</div>
+            <div class="stat-label">Partial + Fail (30d)</div>
         </div>
     </div>
 
-    <!-- GOALS SECTION — PRIMARY FOCUS -->
-    <h2>Goal Completion Probability (per goals.md)</h2>
-    <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
-        Base probability = Bayesian-smoothed success rate per predictive.md.
-        Reduced ×0.4 if any recent (30d) entry has friction ≥ 4 (Rule 3).
-        Status remains "Partial" until completion telemetry = "Success" (Rule 4).
-    </p>
-"""
-
-    for g in goal_results:
-        blocked_class = " blocked" if g["is_blocked"] else ""
-        prob_class = f"prob-{g['prob_label'].lower().replace(' ', '')}"
-        pct = g["probability"] * 100
-        html += f"""
-    <div class="goal-card{blocked_class}">
-        <h3 style="margin-top: 0;">{g['name']}
-            {' <span style="color:#ff6666;">⚠ BLOCKED</span>' if g['is_blocked'] else ''}
-        </h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
-            <div><strong>Parent Node:</strong> {g['parent_node']}</div>
-            <div><strong>Target:</strong> {g['target_value']}</div>
-            <div><strong>Window:</strong> {g['start_date']} → {g['target_end_date']}</div>
-            <div><strong>Status:</strong> <span class="status-partial">{g['effective_status']}</span></div>
-            <div><strong>Entries:</strong> {g['n']} (S:{g['successes']} F:{g['fails']} P:{g['partials']})</div>
-            <div><strong>Recent High Friction:</strong> {g['recent_high_friction']}</div>
-            {'<div style="color:#ff9900;"><strong>Note:</strong> Matched by agent name only (node reclassified in vault)</div>' if g.get('matched_by_agent_only') else ''}
-        </div>
-        <div style="margin-bottom: 8px;">
-            <strong>Completion Probability: {pct:.0f}% — {g['prob_label']}</strong>
-        </div>
-        <div class="prob-bar">
-            <div class="prob-fill" style="width: {pct}%; background: {'#00ff41' if g['probability'] >= 0.75 else '#cc9900' if g['probability'] >= 0.50 else '#cc6600' if g['probability'] >= 0.25 else '#cc0000'};"></div>
-        </div>
-        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
-            Smoothed success: {g['smoothed_success']:.1%} | Raw: {g['raw_success_rate']:.1%} |
-            Recent (30d): {g['recent_count']} entries, {g['recent_success_rate']:.0%} success |
-            Time elapsed: {g['time_factor']:.0%}
+    <!-- GOALS -->
+    <div class="section">
+        <div class="section-title"><div class="dot"></div><h2>Goal Completion Probability</h2></div>
+        <p style="color:var(--muted); font-size:0.875rem; margin-bottom:16px;">
+            Bayesian-smoothed success rate per <em>predictive.md</em>. Reduced ×0.4 if any recent (30d) entry has friction ≥ 4 (<em>goals.md</em> Rule 3). Status stays "Partial" until completion telemetry = "Success" (Rule 4).
         </p>
+        <div class="goals-grid">
+            {goal_cards}
+        </div>
     </div>
-"""
 
-    html += """
-    <!-- PROBABILITY MATRIX (agent/node level) -->
-    <h2>Probability Matrix — Trend Risk (Bayesian-Smoothed)</h2>
-    <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
-        Smoothed = (failure_rate × n + 0.16 × 5) / (n + 5) per predictive.md.
-        Status: CRITICAL ≥75% | ELEVATED ≥40% | WATCH ≥20% | MAINTAIN <20%
-    </p>
-    <table>
-        <tr>
-            <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>High Friction</th><th>Raw Fail Rate</th><th>Smoothed Failure</th><th>Smoothed Success</th><th>Status</th><th>Confidence</th>
-        </tr>
-"""
+    <!-- CHARTS -->
+    <div class="section" style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+        <div class="chart-wrap">
+            <h3>Monthly Entry Volume</h3>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+        <div class="chart-wrap">
+            <h3>Agent Distribution (30d)</h3>
+            <canvas id="agentChart"></canvas>
+        </div>
+    </div>
 
-    for i, m in enumerate(matrix, 1):
-        risk_class = f"risk-{m['status'].lower()}"
-        conf_class = f"conf-{m['confidence']}"
-        html += f"""
-        <tr>
-            <td>{i}</td>
-            <td>Agent {m['agent_number']}: {m['agent_name']} / {m['agent_node']}</td>
-            <td>{m['n']}</td>
-            <td>{m['fails']}</td>
-            <td>{m['partials']}</td>
-            <td>{m['high_friction']}</td>
-            <td>{m['raw_failure_rate']:.1%}</td>
-            <td>{m['smoothed_failure']:.1%}</td>
-            <td>{m['smoothed_success']:.1%}</td>
-            <td class="{risk_class}">{m['status']}</td>
-            <td class="{conf_class}">{m['confidence']}</td>
-        </tr>
-"""
-    html += """    </table>
+    <!-- MATRIX -->
+    <div class="section">
+        <div class="section-title"><div class="dot" style="background:var(--warning);"></div><h2>Probability Matrix — Trend Risk</h2></div>
+        <p style="color:var(--muted); font-size:0.875rem; margin-bottom:16px;">
+            Smoothed failure rate = (raw × n + 0.16 × 5) / (n + 5). Status: CRITICAL ≥75% | ELEVATED ≥40% | WATCH ≥20% | MAINTAIN &lt;20%
+        </p>
+        <table class="matrix-table">
+            <thead>
+                <tr>
+                    <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>Raw Fail Rate</th><th>Smoothed Failure</th><th>Smoothed Success</th><th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {matrix_rows}
+            </tbody>
+        </table>
+    </div>
 
     <!-- ACUTE TRIGGERS -->
-    <h2>Acute Circuit-Breakers (Instantaneous Triggers)</h2>
-    <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
-        Agent 2 (Biological) or Agent 3 (Cognitive) only. Triggered when latest entry has friction ≥ 4
-        or BPM telemetry > 95. Per predictive.md Step 3b.
-    </p>
-"""
-    if acute:
-        html += """    <table>
-        <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th><th>Reason</th></tr>
-"""
-        for t in acute:
-            dt_str = t["datetime"].strftime("%Y-%m-%d %H:%M")
-            agent_node = f"{t['agent_name']} / {t['agent_node']}"
-            event = t["event"]
-            if len(event) > 80:
-                event = event[:77] + "..."
-            html += f"""
-        <tr>
-            <td>{dt_str}</td>
-            <td>{agent_node}</td>
-            <td>{event}</td>
-            <td class="friction-high">{t['friction']}</td>
-            <td>{t['reason']}</td>
-        </tr>
-"""
-        html += """    </table>
-"""
-    else:
-        html += """    <p style="color: #009933;">No active acute circuit-breakers.</p>
-"""
-
-    if high_friction_entries:
-        html += """
-    <div class="alert">
-        <h3>⚠ High Friction Alerts (Last 30 Days)</h3>
-        <table>
-            <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
-"""
-        for e in high_friction_entries[:15]:
-            dt_str = e["datetime"].strftime("%Y-%m-%d %H:%M")
-            agent_node = f"{e['agent_name']} / {e['agent_node']}"
-            event = e["event"]
-            if len(event) > 80:
-                event = event[:77] + "..."
-            html += f"""
-            <tr>
-                <td>{dt_str}</td>
-                <td>{agent_node}</td>
-                <td>{event}</td>
-                <td class="friction-high">{e['friction']}</td>
-            </tr>
-"""
-        html += """        </table>
+    <div class="section">
+        <div class="section-title"><div class="dot" style="background:var(--danger);"></div><h2>Acute Circuit-Breakers</h2></div>
+        <p style="color:var(--muted); font-size:0.875rem; margin-bottom:16px;">
+            Agent 2 (Biological) or Agent 3 (Cognitive). Triggered when latest entry has friction ≥ 4 or BPM telemetry &gt; 95 (predictive.md Step 3b).
+        </p>
+        <table class="alert-table">
+            <thead>
+                <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th><th>Reason</th></tr>
+            </thead>
+            <tbody>
+                {acute_rows}
+            </tbody>
+        </table>
     </div>
-"""
 
-    html += f"""
-    <h2>Recent Entries (Last 14 Days, Newest First)</h2>
-    <table>
-        <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Status</th><th>Friction</th></tr>
-"""
-    for e in recent_14d_sorted:
-        dt_str = e["datetime"].strftime("%Y-%m-%d %H:%M")
-        agent_node = f"{e['agent_name']} / {e['agent_node']}"
-        event = e["event"]
-        if len(event) > 80:
-            event = event[:77] + "..."
-        status_class = f"status-{e['status'].lower()}"
-        friction_class = f"friction-{ 'high' if e['friction'] and int(e['friction']) >= 4 else 'med' if e['friction'] and int(e['friction']) >= 3 else 'low' if e['friction'] else ''}"
-        html += f"""
-        <tr>
-            <td>{dt_str}</td>
-            <td>{agent_node}</td>
-            <td>{event}</td>
-            <td class="{status_class}">{e['status']}</td>
-            <td class="{friction_class}">{e['friction']}</td>
-        </tr>
-"""
+    <!-- HIGH FRICTION -->
+    <div class="section">
+        <div class="section-title"><div class="dot" style="background:var(--danger);"></div><h2>High Friction Alerts (30d)</h2></div>
+        <table class="matrix-table">
+            <thead>
+                <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
+            </thead>
+            <tbody>
+                {hf_rows}
+            </tbody>
+        </table>
+    </div>
 
-    html += f"""
-    <div class="generated">
-        Generated: {now.strftime('%Y-%m-%d %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md
-        <br>Run <code>python scripts/dashboard.py</code> to refresh daily.
+    <!-- RECENT -->
+    <div class="section">
+        <div class="section-title"><div class="dot"></div><h2>Recent Entries (14 Days)</h2></div>
+        <table class="recent-table">
+            <thead>
+                <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Status</th><th>Friction</th></tr>
+            </thead>
+            <tbody>
+                {recent_rows}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        Generated {now.strftime('%Y-%m-%d %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md<br>
+        Run <code>python scripts/dashboard.py</code> to refresh daily.
     </div>
 </div>
+
+<script>
+    // Monthly volume chart
+    new Chart(document.getElementById('monthlyChart'), {{
+        type: 'bar',
+        data: {{
+            labels: [{monthly_labels}],
+            datasets: [{{
+                label: 'Entries',
+                data: [{monthly_values}],
+                backgroundColor: 'rgba(56, 189, 248, 0.7)',
+                borderColor: 'rgba(56, 189, 248, 1)',
+                borderWidth: 1,
+                borderRadius: 6
+            }}]
+        }},
+        options: {{
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {{ legend: {{ display: false }}, title: {{ display: false }} }},
+            scales: {{
+                y: {{ beginAtZero: true, grid: {{ color: 'rgba(255,255,255,0.05)' }}, ticks: {{ color: 'var(--muted)' }} }},
+                x: {{ grid: {{ display: false }}, ticks: {{ color: 'var(--muted)' }} }}
+            }}
+        }}
+    }});
+
+    // Agent distribution chart
+    new Chart(document.getElementById('agentChart'), {{
+        type: 'doughnut',
+        data: {{
+            labels: [{agent_labels}],
+            datasets: [{{
+                data: [{agent_values}],
+                backgroundColor: [{agent_colors}],
+                borderWidth: 0,
+                hoverOffset: 4
+            }}]
+        }},
+        options: {{
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {{
+                legend: {{ position: 'bottom', labels: {{ color: 'var(--muted)', padding: 20 }} }},
+                title: {{ display: false }}
+            }}
+        }}
+    }});
+
+    // Toggle goal detail
+    function toggleDetail(card) {{
+        const detail = card.querySelector('.goal-detail');
+        const isHidden = detail.style.display === 'none';
+        document.querySelectorAll('.goal-detail').forEach(d => d.style.display = 'none');
+        detail.style.display = isHidden ? 'block' : 'none';
+    }}
+</script>
 </body>
 </html>
 """
@@ -791,11 +803,11 @@ def main() -> None:
     goals = load_goals()
     print(f"Loaded {len(goals)} goals from goals.md")
 
-    phase_info = {"name": USER_STATED_PHASE, "confidence": "user-stated", "total_recent": 0}
     now = max(e["datetime"] for e in entries) if entries else datetime.now()
     cutoff_30d = now - timedelta(days=30)
     recent = [e for e in entries if e["datetime"] >= cutoff_30d]
-    phase_info["total_recent"] = len(recent)
+
+    phase_info = {"name": USER_STATED_PHASE, "confidence": "user-stated", "total_recent": len(recent)}
 
     matrix = compute_probability_matrix(entries)
     print(f"Probability matrix: {len(matrix)} agent/node combinations")
