@@ -281,6 +281,36 @@
     .chart-wrap h3 { font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }
     .chart-wrap canvas { max-height: 320px; display: block; }
 
+    .range-selector {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px;
+        background: #f8fafc;
+    }
+    .range-btn {
+        flex: 1;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .range-btn.active {
+        background: #f1f5f9;
+        color: var(--text);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .range-btn:hover:not(.active) {
+        background: #f1f5f9;
+    }
+
     .footer {
         margin-top: 48px;
         padding-top: 24px;
@@ -714,7 +744,13 @@
             <canvas id="monthlyChart"></canvas>
         </div>
         <div class="chart-wrap">
-            <h3>Agent Distribution (30d)</h3>
+            <h3>Agent Distribution</h3>
+            <div class="range-selector">
+                <button class="range-btn active" data-range="30d">30 Days</button>
+                <button class="range-btn" data-range="90d">3 Months</button>
+                <button class="range-btn" data-range="180d">6 Months</button>
+                <button class="range-btn" data-range="all">All</button>
+            </div>
             <canvas id="agentChart"></canvas>
         </div>
     </div>
@@ -753,18 +789,33 @@
         }
     });
 
-    // Agent distribution chart
-    new Chart(document.getElementById('agentChart'), {
-        type: 'doughnut',
-        data: {
-            labels: ['Cognitive','Horizon','Pending','Biological','Financial','Social','Temporal','Environmental'],
-            datasets: [{
-                data: [917,85,70,48,16,7,1,1],
-                backgroundColor: ['#cc6600','#0066cc','#996600','#cc0000','#660099','#006699','#990066','#009933'],
-                borderWidth: 0,
-                hoverOffset: 4
-            }]
+    // Agent distribution chart — dynamic range selector
+    const agentData = {
+        '30d': {
+            labels: ['Cognitive','Horizon','Pending','Biological','Financial','Social','Environmental','Temporal'],
+            data: [917,85,70,48,16,7,1,1],
+            colors: ['#cc6600','#0066cc','#996600','#cc0000','#660099','#006699','#009933','#990066']
         },
+        '90d': {
+            labels: ['Cognitive','Biological','Horizon','Pending','Financial','Environmental','Social','Temporal'],
+            data: [3329,467,119,93,62,39,32,2],
+            colors: ['#cc6600','#cc0000','#0066cc','#996600','#660099','#009933','#006699','#990066']
+        },
+        '180d': {
+            labels: ['Cognitive','Biological','Horizon','Pending','Financial','Environmental','Social','Temporal'],
+            data: [3800,851,136,94,67,41,36,2],
+            colors: ['#cc6600','#cc0000','#0066cc','#996600','#660099','#009933','#006699','#990066']
+        },
+        'all': {
+            labels: ['Cognitive','Biological','Horizon','Pending','Financial','Social','Environmental','Temporal'],
+            data: [3851,1371,174,101,82,66,51,2],
+            colors: ['#cc6600','#cc0000','#0066cc','#996600','#660099','#006699','#009933','#990066']
+        }
+    };
+
+    const agentChart = new Chart(document.getElementById('agentChart'), {
+        type: 'doughnut',
+        data: agentData['30d'],
         options: {
             responsive: true,
             maintainAspectRatio: false,
@@ -773,6 +824,20 @@
                 title: { display: false }
             }
         }
+    });
+
+    function setAgentRange(range) {
+        document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.range-btn[data-range="' + range + '"]').classList.add('active');
+        const d = agentData[range];
+        agentChart.data.labels = d.labels;
+        agentChart.data.datasets[0].data = d.data;
+        agentChart.data.datasets[0].backgroundColor = d.colors;
+        agentChart.update();
+    }
+
+    document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => setAgentRange(btn.dataset.range));
     });
 </script>
 </body>
