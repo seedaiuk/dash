@@ -302,8 +302,9 @@
     .status-partial { color: var(--warning); }
     .status-fail { color: var(--danger); }
 
-    .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); }
+    .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }
     .chart-wrap h3 { font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }
+    .chart-wrap canvas { max-height: 320px; display: block; }
 
     .footer {
         margin-top: 48px;
