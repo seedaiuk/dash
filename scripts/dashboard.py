@@ -913,10 +913,6 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="stat-label">High Friction (≥4)</div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{len(acute)}</div>
-            <div class="stat-label">Acute Circuit-Breakers</div>
-        </div>
-        <div class="stat-card">
             <div class="stat-value">{status_30d.get('Success', 0)}</div>
             <div class="stat-label">Successes (30d)</div>
         </div>
@@ -950,73 +946,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- MATRIX -->
-    <div class="section">
-        <div class="section-title"><div class="dot" style="background:var(--warning);"></div><h2>Probability Matrix — Trend Risk</h2></div>
-        <p class="section-subtitle">
-            Smoothed failure rate = (raw × n + 0.16 × 5) / (n + 5). Status: CRITICAL ≥75% | ELEVATED ≥40% | WATCH ≥20% | MAINTAIN &lt;20%
-        </p>
-        <div class="table-wrap">
-            <table class="matrix-table">
-                <thead>
-                    <tr>
-                        <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>Raw Fail Rate</th><th>Smoothed Failure</th><th>Smoothed Success</th><th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {matrix_rows}
-                </tbody>
-            </table>
-        </div>
-    </div>
 
-    <!-- ACUTE TRIGGERS -->
-    <div class="section">
-        <div class="section-title"><div class="dot" style="background:var(--danger);"></div><h2>Acute Circuit-Breakers</h2></div>
-        <p class="section-subtitle">
-            Agent 2 (Biological) or Agent 3 (Cognitive). Triggered when latest entry has friction ≥ 4 or BPM telemetry &gt; 95.
-        </p>
-        <div class="table-wrap">
-            <table class="alert-table">
-                <thead>
-                    <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th><th>Reason</th></tr>
-                </thead>
-                <tbody>
-                    {acute_rows}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- HIGH FRICTION -->
-    <div class="section">
-        <div class="section-title"><div class="dot" style="background:var(--danger);"></div><h2>High Friction Alerts (30d)</h2></div>
-        <div class="table-wrap">
-            <table class="matrix-table">
-                <thead>
-                    <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
-                </thead>
-                <tbody>
-                    {hf_rows}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- RECENT -->
-    <div class="section">
-        <div class="section-title"><div class="dot"></div><h2>Recent Entries (14 Days)</h2></div>
-        <div class="table-wrap">
-            <table class="recent-table">
-                <thead>
-                    <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Status</th><th>Friction</th></tr>
-                </thead>
-                <tbody>
-                    {recent_rows}
-                </tbody>
-            </table>
-        </div>
-    </div>
 
     <div class="footer">
         Generated {now.strftime('%Y-%m-%d %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md<br>
