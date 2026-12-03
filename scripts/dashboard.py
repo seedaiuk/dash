@@ -238,40 +238,25 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
     results = []
     for goal in goals:
         pn = goal["parent_node"]
-        m = re.match(r"Agent (\d+):\s*`([^`]+)`\s*\\\s*`([^`]+)`", pn)
-        if not m:
-            m = re.match(r"Agent (\d+):\s*`([^`]+)`\s*->\s*`([^`]+)`", pn)
-        if not m:
-            m = re.match(r"Agent (\d+):\s*([^\\]+)\s*\\\s*(.+)", pn)
-        if not m:
-            m2 = re.match(r"Agent (\d+):\s*(.+)", pn)
-            if m2:
-                agent_num = m2.group(1).strip()
-                agent_name = m2.group(2).strip().strip("`")
-                agent_node = ""
-            else:
-                agent_num, agent_name, agent_node = "", pn.strip("`"), ""
-        else:
-            agent_num = m.group(1).strip()
-            agent_name = m.group(2).strip()
-            agent_node = m.group(3).strip()
-            if " " in agent_node:
-                agent_node_alt = agent_node.split()[1]
-                agent_node = agent_node.split()[0]
-            else:
-                agent_node_alt = None
+        # Extract agent number and all backtick-quoted segments (name + nodes)
+        m_num = re.search(r"Agent\s+(\d+)", pn)
+        ticks = re.findall(r"`([^`]+)`", pn)
+        agent_num = m_num.group(1).strip() if m_num else ""
+        agent_name = ticks[0].strip() if ticks else pn.strip("`")
+        nodes = [t.strip() for t in ticks[1:]] if len(ticks) > 1 else []
 
-        if agent_node_alt:
+        # Agent name → display label for emoji/icon lookup
+        agent_display_name = agent_name
+
+        if nodes:
             matching = [e for e in entries
                         if e["agent_name"] == agent_name
-                        and (e["agent_node"] == agent_node
-                             or e["agent_node"] == agent_node_alt)]
+                        and e["agent_node"] in nodes]
         else:
             matching = [e for e in entries
-                        if e["agent_name"] == agent_name
-                        and (not agent_node or e["agent_node"] == agent_node)]
+                        if e["agent_name"] == agent_name]
 
-        if not matching and agent_node:
+        if not matching and agent_name:
             matching = [e for e in entries if e["agent_name"] == agent_name]
 
         n = len(matching)
@@ -329,6 +314,7 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
 
         results.append({
             "name": goal["name"],
+            "agent_name": agent_name,
             "parent_node": pn,
             "target_value": goal["target_value"],
             "start_date": goal["start_date"],
@@ -425,7 +411,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pct = g["probability"] * 100
         blocked = g["is_blocked"]
         pc = p_color(g["probability"])
-        agent_display_name = g["parent_node"].split(":")[1].strip().split("\\")[0].strip("`")
+        agent_display_name = g.get("agent_name") or g["parent_node"].split(":")[1].strip().split("\\")[0].strip("`")
         agent_style = AGENT_CONFIG.get(agent_display_name, {"color": "#94a3b8", "accent": "#64748b", "icon": "📋"})
         agent_icon = agent_style["icon"]
         agent_color = agent_style["color"]
