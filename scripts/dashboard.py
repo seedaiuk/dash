@@ -362,6 +362,15 @@ def uk_date(date_str: str) -> str:
     return date_str
 
 
+def uk_month(ym: str) -> str:
+    """Convert YYYY-MM to Mon YYYY for UK display."""
+    try:
+        dt = datetime.strptime(ym, "%Y-%m")
+        return dt.strftime("%b %Y")
+    except Exception:
+        return ym
+
+
 def p_color(prob: float) -> str:
     if prob >= 0.75:
         return "#10b981"
@@ -598,7 +607,7 @@ def build_html(entries: list[dict], phase_info: dict,
 """
 
     # Monthly data for Chart.js
-    monthly_labels = ",".join(f"'{m}'" for m in months)
+    monthly_labels = ",".join(f"'{uk_month(m)}'" for m in months)
     monthly_values = ",".join(str(monthly[m]) for m in months)
 
     # Agent distribution for Chart.js
@@ -744,10 +753,10 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--danger);
     }}
     /* Panel background tint matching RAG probability colour (light pastel) */
-    .panel-bg-high {{ background: #ecfdf5; border-color: #86efac; }}
-    .panel-bg-medium {{ background: #fdfdf0; border-color: #dcfca7; }}
-    .panel-bg-low {{ background: #fffbeb; border-color: #fde68a; }}
-    .panel-bg-verylow {{ background: #fef2f2; border-color: #fecaca; }}
+    .panel-bg-high {{ background: #f0fdf4; border-color: #86efac; }}
+    .panel-bg-medium {{ background: #fcfce8; border-color: #dcfca7; }}
+    .panel-bg-low {{ background: #fefce8; border-color: #fde68a; }}
+    .panel-bg-verylow {{ background: #fef7f7; border-color: #fecaca; }}
 
     .panel-header {{
         display: flex;

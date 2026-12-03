@@ -131,10 +131,10 @@
         background: var(--danger);
     }
     /* Panel background tint matching RAG probability colour (light pastel) */
-    .panel-bg-high { background: #ecfdf5; border-color: #86efac; }
-    .panel-bg-medium { background: #fdfdf0; border-color: #dcfca7; }
-    .panel-bg-low { background: #fffbeb; border-color: #fde68a; }
-    .panel-bg-verylow { background: #fef2f2; border-color: #fecaca; }
+    .panel-bg-high { background: #f0fdf4; border-color: #86efac; }
+    .panel-bg-medium { background: #fcfce8; border-color: #dcfca7; }
+    .panel-bg-low { background: #fefce8; border-color: #fde68a; }
+    .panel-bg-verylow { background: #fef7f7; border-color: #fecaca; }
 
     .panel-header {
         display: flex;
@@ -732,7 +732,7 @@
     new Chart(document.getElementById('monthlyChart'), {
         type: 'bar',
         data: {
-            labels: ['2026-11','2026-12'],
+            labels: ['Nov 2026','Dec 2026'],
             datasets: [{
                 label: 'Entries',
                 data: [1082,63],
