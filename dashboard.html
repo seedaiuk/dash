@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>7-Agent Vault Dashboard</title>
+<title>7-Agent Predictive Dashboard</title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 20px; }
@@ -28,6 +28,13 @@
     th, td { padding: 10px; text-align: left; border-bottom: 1px solid #333; }
     th { background: #1a1a1a; color: #00ff41; font-size: 0.9em; }
     tr:hover { background: #1a1a1a; }
+    .risk-critical { color: #cc0000; font-weight: bold; }
+    .risk-elevated { color: #cc6600; font-weight: bold; }
+    .risk-watch { color: #cc9900; font-weight: bold; }
+    .risk-maintain { color: #009933; }
+    .conf-low { color: #cc6600; }
+    .conf-med { color: #cc9900; }
+    .conf-high { color: #009933; }
     .friction-high { color: #cc0000; font-weight: bold; }
     .friction-med { color: #cc9900; font-weight: bold; }
     .friction-low { color: #009933; }
@@ -42,9 +49,9 @@
 </head>
 <body>
 <div class="container">
-    <h1>7-Agent Vault Dashboard</h1>
-    <div class="phase-badge phase-3">
-        Phase 3: Integration — Confidence: High
+    <h1>7-Agent Predictive Dashboard</h1>
+    <div class="phase-badge phase-2">
+        Phase 2: Load Test — Confidence: User-Stated
         <span class="phase-note">(1145 entries in last 30 days)</span>
     </div>
 
@@ -66,76 +73,550 @@
             <div class="stat-label">High Friction (≥4)</div>
         </div>
         <div class="stat-card">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Acute Circuit-Breakers</div>
+        </div>
+        <div class="stat-card">
             <div class="stat-value">1071</div>
             <div class="stat-label">Success (30d)</div>
         </div>
-        <div class="stat-card">
-            <div class="stat-value">73</div>
-            <div class="stat-label">Partial + Fail (30d)</div>
-        </div>
     </div>
 
-    <h2>Agent Breakdown (Last 30 Days)</h2>
-    <div class="agent-grid">
+    <h2>Probability Matrix — Trend Risk (Bayesian-Smoothed)</h2>
+    <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
+        Smoothed = (failure_rate × n + 0.16 × 5) / (n + 5) per predictive.md.
+        Status: CRITICAL ≥75% | ELEVATED ≥40% | WATCH ≥20% | MAINTAIN <20%
+    </p>
+    <table>
+        <tr>
+            <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>High Friction</th><th>Raw Rate</th><th>Smoothed</th><th>Status</th><th>Confidence</th>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #0066cc;">
-            <div class="agent-count" style="color: #0066cc;">85</div>
-            <div class="agent-name">Horizon</div>
-            <div style="font-size: 0.8em; color: #666;">7%</div>
-        </div>
+        <tr>
+            <td>1</td>
+            <td>Agent 0: Horizon / Logic Filter</td>
+            <td>165</td>
+            <td>0</td>
+            <td>96</td>
+            <td>0</td>
+            <td>58.2%</td>
+            <td>56.9%</td>
+            <td class="risk-elevated">ELEVATED</td>
+            <td class="conf-high">high</td>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #009933;">
-            <div class="agent-count" style="color: #009933;">1</div>
-            <div class="agent-name">Environmental</div>
-            <div style="font-size: 0.8em; color: #666;">0%</div>
-        </div>
+        <tr>
+            <td>2</td>
+            <td>Agent 0: Horizon / Goals</td>
+            <td>9</td>
+            <td>0</td>
+            <td>6</td>
+            <td>3</td>
+            <td>66.7%</td>
+            <td>48.6%</td>
+            <td class="risk-elevated">ELEVATED</td>
+            <td class="conf-medium">medium</td>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #cc0000;">
-            <div class="agent-count" style="color: #cc0000;">48</div>
-            <div class="agent-name">Biological</div>
-            <div style="font-size: 0.8em; color: #666;">4%</div>
-        </div>
+        <tr>
+            <td>3</td>
+            <td>Agent 5: Pending / Queue</td>
+            <td>21</td>
+            <td>0</td>
+            <td>7</td>
+            <td>4</td>
+            <td>33.3%</td>
+            <td>30.0%</td>
+            <td class="risk-watch">WATCH</td>
+            <td class="conf-high">high</td>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #cc6600;">
-            <div class="agent-count" style="color: #cc6600;">917</div>
-            <div class="agent-name">Cognitive</div>
-            <div style="font-size: 0.8em; color: #666;">80%</div>
-        </div>
+        <tr>
+            <td>4</td>
+            <td>Agent 6: Social / Institutional</td>
+            <td>44</td>
+            <td>0</td>
+            <td>11</td>
+            <td>10</td>
+            <td>25.0%</td>
+            <td>24.1%</td>
+            <td class="risk-watch">WATCH</td>
+            <td class="conf-high">high</td>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #660099;">
-            <div class="agent-count" style="color: #660099;">16</div>
-            <div class="agent-name">Financial</div>
-            <div style="font-size: 0.8em; color: #666;">1%</div>
-        </div>
+        <tr>
+            <td>5</td>
+            <td>Agent 3: Cognitive / System Heat</td>
+            <td>11</td>
+            <td>2</td>
+            <td>0</td>
+            <td>4</td>
+            <td>18.2%</td>
+            <td>17.5%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-medium">medium</td>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #996600;">
-            <div class="agent-count" style="color: #996600;">70</div>
-            <div class="agent-name">Pending</div>
-            <div style="font-size: 0.8em; color: #666;">6%</div>
-        </div>
+        <tr>
+            <td>6</td>
+            <td>Agent 0: Financial / Procurement</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>13.3%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #006699;">
-            <div class="agent-count" style="color: #006699;">7</div>
-            <div class="agent-name">Social</div>
-            <div style="font-size: 0.8em; color: #666;">1%</div>
-        </div>
+        <tr>
+            <td>7</td>
+            <td>Agent 3: Cognitive / Safe Mode</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td>1</td>
+            <td>0.0%</td>
+            <td>13.3%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
 
-        <div class="agent-item" style="border-left: 4px solid #990066;">
-            <div class="agent-count" style="color: #990066;">1</div>
-            <div class="agent-name">Temporal</div>
-            <div style="font-size: 0.8em; color: #666;">0%</div>
-        </div>
+        <tr>
+            <td>8</td>
+            <td>Agent 2: Environmental / Baseline</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>13.3%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>9</td>
+            <td>Agent 2: Cognitive / 7Agent</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>13.3%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>10</td>
+            <td>Agent 7: Temporal / Momentum</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>13.3%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>11</td>
+            <td>Agent Agent 7: Cognitive / 7Agent</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>13.3%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>12</td>
+            <td>Agent 7: Temporal / Epochs</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>13.3%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>13</td>
+            <td>Agent 5: Financial / TradingAI</td>
+            <td>2</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>11.4%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>14</td>
+            <td>Agent 4: Financial / Revenue</td>
+            <td>2</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>11.4%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>15</td>
+            <td>Agent 3: Cognitive / Decision Fatigue</td>
+            <td>2</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>11.4%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-low">low</td>
+        </tr>
+
+        <tr>
+            <td>16</td>
+            <td>Agent 2: Biological / Hydration</td>
+            <td>60</td>
+            <td>0</td>
+            <td>6</td>
+            <td>0</td>
+            <td>10.0%</td>
+            <td>10.5%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>17</td>
+            <td>Agent 2: Biological / Night Reset</td>
+            <td>14</td>
+            <td>1</td>
+            <td>0</td>
+            <td>1</td>
+            <td>7.1%</td>
+            <td>9.5%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-medium">medium</td>
+        </tr>
+
+        <tr>
+            <td>18</td>
+            <td>Agent 4: Financial / TradingAI</td>
+            <td>5</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>8.0%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-medium">medium</td>
+        </tr>
+
+        <tr>
+            <td>19</td>
+            <td>Agent 2: Biological / Telemetry</td>
+            <td>1051</td>
+            <td>69</td>
+            <td>10</td>
+            <td>49</td>
+            <td>7.5%</td>
+            <td>7.6%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>20</td>
+            <td>Agent 3: Cognitive / Relaxation</td>
+            <td>46</td>
+            <td>0</td>
+            <td>3</td>
+            <td>0</td>
+            <td>6.5%</td>
+            <td>7.5%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>21</td>
+            <td>Agent 6: Social / Interpersonal</td>
+            <td>22</td>
+            <td>1</td>
+            <td>0</td>
+            <td>4</td>
+            <td>4.5%</td>
+            <td>6.7%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>22</td>
+            <td>Agent 4: Financial / Grocery Management</td>
+            <td>7</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>6.7%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-medium">medium</td>
+        </tr>
+
+        <tr>
+            <td>23</td>
+            <td>Agent 1: Environmental / Baseline Maintenance</td>
+            <td>23</td>
+            <td>0</td>
+            <td>1</td>
+            <td>0</td>
+            <td>4.3%</td>
+            <td>6.4%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>24</td>
+            <td>Agent 3: Cognitive / 7Agent</td>
+            <td>110</td>
+            <td>0</td>
+            <td>4</td>
+            <td>0</td>
+            <td>3.6%</td>
+            <td>4.2%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>25</td>
+            <td>Agent 4: Financial / Procurement</td>
+            <td>65</td>
+            <td>0</td>
+            <td>2</td>
+            <td>1</td>
+            <td>3.1%</td>
+            <td>4.0%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>26</td>
+            <td>Agent 2: Biological / Exercise</td>
+            <td>144</td>
+            <td>1</td>
+            <td>3</td>
+            <td>5</td>
+            <td>2.8%</td>
+            <td>3.2%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>27</td>
+            <td>Agent 1: Environmental / Baseline</td>
+            <td>27</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>2.5%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>28</td>
+            <td>Agent 2: Biological / Hygiene</td>
+            <td>49</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>1.5%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>29</td>
+            <td>Agent 2: Biological / Food</td>
+            <td>53</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>1.4%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>30</td>
+            <td>Agent 5: Pending / Task Sequencing</td>
+            <td>80</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>0.9%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+
+        <tr>
+            <td>31</td>
+            <td>Agent 3: Cognitive / Entertainment</td>
+            <td>3679</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0.0%</td>
+            <td>0.0%</td>
+            <td class="risk-maintain">MAINTAIN</td>
+            <td class="conf-high">high</td>
+        </tr>
+    </table>
+
+    <h2>Acute Circuit-Breakers (Instantaneous Triggers)</h2>
+    <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
+        Agent 2 (Biological) or Agent 3 (Cognitive) only. Triggered when latest entry has friction ≥ 4
+        or BPM telemetry > 95. Per predictive.md Step 3b.
+    </p>
+    <table>
+        <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th><th>Reason</th></tr>
+
+        <tr>
+            <td>2026-12-02 15:00</td>
+            <td>Biological / Telemetry</td>
+            <td>fix iphone phots. need to id content in turn with gps data</td>
+            <td class="friction-high">1</td>
+            <td>BPM 135 > 95</td>
+        </tr>
+
+        <tr>
+            <td>2026-11-29 10:02</td>
+            <td>Biological / Night Reset</td>
+            <td>Bad sleep, very irritable</td>
+            <td class="friction-high">5</td>
+            <td>friction 5 >= 4</td>
+        </tr>
+
+        <tr>
+            <td>2026-03-21 16:54</td>
+            <td>Cognitive / Safe Mode</td>
+            <td>Activation</td>
+            <td class="friction-high">5</td>
+            <td>friction 5 >= 4</td>
+        </tr>
+    </table>
+
+    <h2>Goals — Agent 0: Horizon / Goals Node</h2>
+    <table>
+        <tr><th>DateTime</th><th>Event</th><th>Status</th><th>Friction</th></tr>
+
+        <tr>
+            <td>2026-10-20 08:30</td>
+            <td>6-month goals established across architecture</td>
+            <td class="status-success">Success</td>
+            <td class="friction-med">3</td>
+        </tr>
+
+        <tr>
+            <td>2026-10-20 08:30</td>
+            <td>Agent 1/Relocation: Execute departure from England toward Malta/Cayman Islands</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-high">4</td>
+        </tr>
+
+        <tr>
+            <td>2026-10-20 08:30</td>
+            <td>Agent 2/Exercise: Daily physical output and exercise routine for weight loss</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-med">3</td>
+        </tr>
+
+        <tr>
+            <td>2026-10-20 08:30</td>
+            <td>Agent 3/7Agent: Transition AI from pseudo-agents to functional action agents</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-med">3</td>
+        </tr>
+
+        <tr>
+            <td>2026-10-20 08:30</td>
+            <td>Agent 4/TradingAI: Generate relocation capital within 6 months</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-high">4</td>
+        </tr>
+
+        <tr>
+            <td>2026-10-20 08:30</td>
+            <td>Agent 6/Static Filter: Refine institutional logic and manage external interfaces</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-med">3</td>
+        </tr>
+
+        <tr>
+            <td>2026-10-20 08:30</td>
+            <td>Agent 7/Momentum: Increase active utilization of temporal tracking</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-10-20 08:00</td>
+            <td>Goals financial</td>
+            <td class="status-success">Success</td>
+            <td class="friction-low">1</td>
+        </tr>
+
+        <tr>
+            <td>2026-03-20 18:27</td>
+            <td>32" Waistline and Environmental Stability now primary.</td>
+            <td class="status-success">Success</td>
+            <td class="friction-high">4</td>
+        </tr>
+    </table>
+
+    <div class="alert">
+        <h3>⚠ High Friction Alerts (Last 30 Days)</h3>
+        <table>
+            <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
+
+            <tr>
+                <td>2026-11-29 10:02</td>
+                <td>Biological / Night Reset</td>
+                <td>Bad sleep, very irritable</td>
+                <td class="friction-high">5</td>
+            </tr>
+
+            <tr>
+                <td>2026-11-07 23:53</td>
+                <td>Social / Interpersonal</td>
+                <td>Welcome to the Google Drive app Here you'll get notifications for new comments,</td>
+                <td class="friction-high">4</td>
+            </tr>
+        </table>
     </div>
-
-    <h2>Top Nodes (Last 30 Days)</h2>
-    <table>
-        <tr><th>Agent</th><th>Node</th><th>Entries</th></tr>
-<tr><td>Cognitive</td><td>Entertainment</td><td>884</td></tr><tr><td>Horizon</td><td>Logic Filter</td><td>85</td></tr><tr><td>Pending</td><td>Task Sequencing</td><td>67</td></tr><tr><td>Cognitive</td><td>Relaxation</td><td>25</td></tr><tr><td>Biological</td><td>Exercise</td><td>17</td></tr><tr><td>Financial</td><td>Procurement</td><td>14</td></tr><tr><td>Biological</td><td>Hydration</td><td>13</td></tr><tr><td>Biological</td><td>Food</td><td>11</td></tr><tr><td>Cognitive</td><td>7Agent</td><td>6</td></tr><tr><td>Biological</td><td>Hygiene</td><td>5</td></tr><tr><td>Social</td><td>Institutional</td><td>5</td></tr><tr><td>Pending</td><td>Queue</td><td>3</td></tr>    </table>
-
-    <h2>Monthly Entry Trend (Last 6 Months)</h2>
-    <table>
-        <tr><th>Month</th><th>Entries</th></tr>
-<tr><td>2026-11</td><td>1082</td></tr><tr><td>2026-12</td><td>63</td></tr>    </table>
 
     <h2>Recent Entries (Last 14 Days, Newest First)</h2>
     <table>
@@ -380,27 +861,6 @@
             <td class="status-success">Success</td>
             <td class="friction-low">1</td>
         </tr>
-
-    <div class="alert">
-        <h3>⚠ High Friction Alerts (Last 30 Days)</h3>
-        <table>
-            <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
-
-            <tr>
-                <td>2026-11-29 10:02</td>
-                <td>Biological / Night Reset</td>
-                <td>Bad sleep, very irritable</td>
-                <td class="friction-high">5</td>
-            </tr>
-
-            <tr>
-                <td>2026-11-07 23:53</td>
-                <td>Social / Interpersonal</td>
-                <td>Welcome to the Google Drive app Here you'll get notifications for new comments,</td>
-                <td class="friction-high">4</td>
-            </tr>
-        </table>
-    </div>
 
     <div class="generated">
         Generated: 2026-12-04 20:00 | Source: Obsidian Vault logs/
