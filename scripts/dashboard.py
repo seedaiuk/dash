@@ -68,6 +68,7 @@ def parse_goals(text: str) -> list[dict]:
                 "start_date": "",
                 "target_end_date": "",
                 "status": "",
+                "friction_threshold": "",
             }
             continue
         if current is None:
@@ -82,6 +83,8 @@ def parse_goals(text: str) -> list[dict]:
             current["target_end_date"] = ls.split("**Target End Date:**", 1)[1].strip()
         elif ls.startswith("- **Status:**"):
             current["status"] = ls.split("**Status:**", 1)[1].strip()
+        elif ls.startswith("- **Friction Threshold:**"):
+            current["friction_threshold"] = ls.split("**Friction Threshold:**", 1)[1].strip()
     if current:
         goals.append(current)
 
@@ -221,13 +224,8 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
 
         prob = max(0.0, min(1.0, base_prob))
 
-        # Clean parent node for display: strip backticks, join nodes readably
-        pn_display = pn
-        # Remove backticks
-        pn_display = pn_display.replace("`", "")
-        # Normalise the separator
-        pn_display = pn_display.replace(" \\ ", " / ")
-        pn_display = pn_display.replace(" -> ", " / ")
+        # Clean parent node for display: show just node names (agent shown in chip)
+        pn_display = " / ".join(nodes) if nodes else pn.replace("`", "").replace(" \\ ", " / ").replace(" -> ", " / ")
 
         results.append({
             "name": goal["name"],
@@ -238,6 +236,7 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "start_date": goal["start_date"],
             "target_end_date": goal["target_end_date"],
             "status": goal["status"],
+            "friction_threshold": goal["friction_threshold"],
             "is_blocked": is_blocked,
             "n": n,
             "successes": successes,
@@ -377,7 +376,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="panel-title">{g['name']}</div>
 
             <div class="panel-meta">
-                <span class="meta-row"><strong>Parent Node:</strong> {g['parent_node_display']}</span>
+                <span class="meta-row"><strong>Node:</strong> {g['parent_node_display']}</span>
                 <span class="meta-row"><strong>Target:</strong> {g['target_value']}</span>
                 <span class="meta-row"><strong>Window:</strong> {uk_date(g['start_date'])} → {uk_date(g['target_end_date'])}</span>
                 <span class="meta-row"><strong>Status:</strong> <span class="status-chip">{g['status']}</span></span>
