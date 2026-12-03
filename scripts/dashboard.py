@@ -8,11 +8,12 @@ predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
 
 Clean light theme. Each goal panel is self-contained: RAG probability ring,
 smoothed success rate, recent success rate, time-in-window, and entry counts
-— all visible at a glance. Runs daily and writes to C:\darren for local
-preview. Netlify production deploy is opt-in: pass --deploy to publish.
+— all visible at a glance. Runs daily and writes to docs/ inside the repo so
+it can be published to GitHub Pages for free (no Netlify build credits).
 
-Output: C:\darren\index.html (+ logo.png, favicon.ico). Deploy with:
-    python scripts/dashboard.py --deploy
+Output: docs/index.html (+ logo.png, favicon.ico). Publish to GitHub Pages:
+    git add docs && git commit -m "Update dashboard" && git push
+    # then enable Pages in repo Settings → Pages → Build from /docs
 """
 from __future__ import annotations
 
@@ -1284,6 +1285,9 @@ def build_html(entries: list[dict], phase_info: dict,
 """
     return html
 
+GITHUB_PAGES_DIR = VAULT / "docs"
+GITHUB_PAGES_INDEX = GITHUB_PAGES_DIR / "index.html"
+
 NETLIFY_DIR = Path(r"C:\darren")
 NETLIFY_INDEX = NETLIFY_DIR / "index.html"
 NETLIFY_LOGO = NETLIFY_DIR / "logo.png"
@@ -1291,31 +1295,38 @@ NETLIFY_APPLE_TOUCH_ICON = NETLIFY_DIR / "apple-touch-icon.png"
 NETLIFY_CMD = r"C:\Users\vivobook\AppData\Roaming\npm\netlify.cmd"
 
 
-def upload_if_needed(local_path: Path, remote_name: str) -> bool:
-    """Copy local file to C:\\darren. Netlify deduplicates unchanged assets on deploy,
-    so re-uploading an identical file is harmless.
-    """
+def _copy_asset(local_path: Path, dest_dir: Path) -> bool:
+    """Copy a local asset file into dest_dir. Returns True if written."""
     if not local_path.exists():
-        print(f"WARNING: {local_path} not found, skipping {remote_name}")
+        print(f"WARNING: {local_path} not found, skipping")
         return False
-
-    dest = NETLIFY_DIR / remote_name
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / local_path.name
     dest.write_bytes(local_path.read_bytes())
     print(f"Written: {dest}")
     return True
 
 
+def publish_github_pages(html: str) -> None:
+    """Write dashboard + assets to docs/ so GitHub Pages can serve them free."""
+    GITHUB_PAGES_DIR.mkdir(parents=True, exist_ok=True)
+    GITHUB_PAGES_INDEX.write_text(html, encoding="utf-8")
+    print(f"Written: {GITHUB_PAGES_INDEX}")
+    _copy_asset(LOGO_FILE, GITHUB_PAGES_DIR)
+    _copy_asset(APPLE_TOUCH_ICON_FILE, GITHUB_PAGES_DIR)
+    print("GitHub Pages output ready in docs/ — commit and push to publish.")
+
+
 def deploy_to_netlify(html: str) -> None:
-    """Copy dashboard + logo + favicon to C:\\darren and deploy to Netlify production."""
+    """Copy dashboard + assets to C:\\darren and deploy to Netlify production."""
     try:
         NETLIFY_DIR.mkdir(parents=True, exist_ok=True)
 
         NETLIFY_INDEX.write_text(html, encoding="utf-8")
         print(f"Written: {NETLIFY_INDEX}")
 
-        upload_if_needed(LOGO_FILE, "logo.png")
-        upload_if_needed(LOGO_FILE, "favicon.ico")
-        upload_if_needed(APPLE_TOUCH_ICON_FILE, "apple-touch-icon.png")
+        _copy_asset(LOGO_FILE, NETLIFY_DIR)
+        _copy_asset(APPLE_TOUCH_ICON_FILE, NETLIFY_DIR)
 
         result = subprocess.run(
             [NETLIFY_CMD, "deploy", "--dir", str(NETLIFY_DIR), "--prod"],
@@ -1364,12 +1375,11 @@ def main() -> None:
 
     html = build_html(entries, phase_info, goal_results, now)
 
-    # Netlify production deploy is opt-in to avoid burning build credits on
-    # every run. Pass --deploy to publish.
-    if "--deploy" in sys.argv:
+    # Default: write to docs/ for GitHub Pages (free, no build credits).
+    # Pass --netlify to also run a Netlify production deploy (burns credits).
+    publish_github_pages(html)
+    if "--netlify" in sys.argv:
         deploy_to_netlify(html)
-    else:
-        print(f"Skipped Netlify deploy (pass --deploy to publish)")
 
 
 if __name__ == "__main__":
