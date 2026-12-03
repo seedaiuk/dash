@@ -8,9 +8,11 @@ predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
 
 Clean light theme. Each goal panel is self-contained: RAG probability ring,
 smoothed success rate, recent success rate, time-in-window, and entry counts
-— all visible at a glance. Runs daily and auto-deploys to Netlify.
+— all visible at a glance. Runs daily and writes to C:\darren for local
+preview. Netlify production deploy is opt-in: pass --deploy to publish.
 
-Output: C:\darren\index.html (+ logo.png, favicon.ico) deployed to Netlify
+Output: C:\darren\index.html (+ logo.png, favicon.ico). Deploy with:
+    python scripts/dashboard.py --deploy
 """
 from __future__ import annotations
 
@@ -1362,7 +1364,12 @@ def main() -> None:
 
     html = build_html(entries, phase_info, goal_results, now)
 
-    deploy_to_netlify(html)
+    # Netlify production deploy is opt-in to avoid burning build credits on
+    # every run. Pass --deploy to publish.
+    if "--deploy" in sys.argv:
+        deploy_to_netlify(html)
+    else:
+        print(f"Skipped Netlify deploy (pass --deploy to publish)")
 
 
 if __name__ == "__main__":
