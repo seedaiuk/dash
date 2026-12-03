@@ -312,10 +312,19 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
         else:
             prob_label = "Very Low"
 
+        # Clean parent node for display: strip backticks, join nodes readably
+        pn_display = pn
+        # Remove backticks
+        pn_display = pn_display.replace("`", "")
+        # Normalise the separator
+        pn_display = pn_display.replace(" \\ ", " / ")
+        pn_display = pn_display.replace(" -> ", " / ")
+
         results.append({
             "name": goal["name"],
             "agent_name": agent_name,
             "parent_node": pn,
+            "parent_node_display": pn_display,
             "target_value": goal["target_value"],
             "start_date": goal["start_date"],
             "target_end_date": goal["target_end_date"],
@@ -457,14 +466,15 @@ def build_html(entries: list[dict], phase_info: dict,
                     <span class="rag-badge" style="background:{rag_color}12; color:{rag_color}; border-color:{rag_color};">
                         {pct:.0f}% — {rag_label}
                     </span>
-                    {blocked_banner}
                 </div>
             </div>
+
+            {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
 
             <div class="panel-title">{g['name']}</div>
 
             <div class="panel-meta">
-                <span class="meta-row"><strong>Parent Node:</strong> {g['parent_node']}</span>
+                <span class="meta-row"><strong>Parent Node:</strong> {g['parent_node_display']}</span>
                 <span class="meta-row"><strong>Target:</strong> {g['target_value']}</span>
                 <span class="meta-row"><strong>Window:</strong> {g['start_date']} → {g['target_end_date']}</span>
                 <span class="meta-row"><strong>Status:</strong> <span class="status-chip">{g['status']}</span></span>
@@ -760,13 +770,16 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid;
     }}
     .blocked-banner {{
+        width: 100%;
         font-size: 0.72rem;
         font-weight: 700;
         color: var(--danger);
         background: #fee2e2;
-        padding: 4px 10px;
+        padding: 6px 12px;
         border-radius: 8px;
         border: 1px solid #fecaca;
+        margin: 0 0 10px 0;
+        text-align: left;
     }}
 
     .panel-title {{ font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.01em; }}
@@ -777,7 +790,7 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 6px;
         margin-bottom: 16px;
     }}
-    .meta-row {{ font-size: 0.82rem; color: var(--muted); }}
+    .meta-row {{ font-size: 0.82rem; color: var(--muted); overflow-wrap: break-word; }}
     .meta-row strong {{ color: var(--text); }}
     .status-chip {{
         font-size: 0.7rem;
