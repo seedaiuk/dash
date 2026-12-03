@@ -28,8 +28,6 @@ VAULT = Path(r"C:\Users\vivobook\Documents\Obsidian Vault")
 LOGS = VAULT / "logs"
 GOALS_FILE = Path(r"H:\Shared drives\SeedAI\darren\docs\goals.md")
 LOGO_FILE = VAULT / "scripts" / "logo.png"
-OUTPUT_HTML = VAULT / "dashboard.html"
-OUTPUT_DESKTOP = Path(r"C:\Users\vivobook\Desktop\dashboard.html")
 
 # Predictive model constants from predictive.md
 GLOBAL_BASELINE_FAILURE = 0.16
@@ -1065,15 +1063,6 @@ def main() -> None:
         print(f"  {g['name']}: {g['probability']:.0%} ({g['prob_label']}) {'BLOCKED' if g['is_blocked'] else ''}")
 
     html = build_html(entries, phase_info, goal_results, now)
-
-    OUTPUT_HTML.write_text(html, encoding="utf-8")
-    print(f"Written: {OUTPUT_HTML}")
-
-    try:
-        OUTPUT_DESKTOP.write_text(html, encoding="utf-8")
-        print(f"Written: {OUTPUT_DESKTOP}")
-    except Exception as exc:
-        print(f"Could not write to Desktop: {exc}")
 
     deploy_to_netlify(html)
 
