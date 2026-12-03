@@ -785,7 +785,7 @@ def build_html(entries: list[dict], phase_info: dict,
         text-align: left;
     }}
 
-    .panel-title {{ font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.01em; }}
+    .panel-title {{ font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.01em; text-align: center; }}
 
     .panel-meta {{
         display: flex;
@@ -1036,9 +1036,6 @@ def build_html(entries: list[dict], phase_info: dict,
             flex-direction: column;
             align-items: flex-start;
             gap: 16px;
-        }}
-        .panel-title {{
-            text-align: center;
         }}
         .ring-side {{ width: 100%; }}
         .stats-side {{ width: 100%; }}
