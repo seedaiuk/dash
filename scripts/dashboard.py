@@ -350,6 +350,18 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
 # HTML
 # ---------------------------------------------------------------------------
 
+def uk_date(date_str: str) -> str:
+    """Convert YYYY-MM-DD (possibly with trailing text) to DD/MM/YYYY for UK display."""
+    try:
+        m = re.match(r"(\d{4}-\d{2}-\d{2})", date_str)
+        if m:
+            dt = datetime.strptime(m.group(1), "%Y-%m-%d")
+            return dt.strftime("%d/%m/%Y")
+    except Exception:
+        pass
+    return date_str
+
+
 def p_color(prob: float) -> str:
     if prob >= 0.75:
         return "#10b981"
@@ -476,7 +488,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="panel-meta">
                 <span class="meta-row"><strong>Parent Node:</strong> {g['parent_node_display']}</span>
                 <span class="meta-row"><strong>Target:</strong> {g['target_value']}</span>
-                <span class="meta-row"><strong>Window:</strong> {g['start_date']} → {g['target_end_date']}</span>
+                <span class="meta-row"><strong>Window:</strong> {uk_date(g['start_date'])} → {uk_date(g['target_end_date'])}</span>
                 <span class="meta-row"><strong>Status:</strong> <span class="status-chip">{g['status']}</span></span>
             </div>
 
@@ -889,7 +901,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
             <div class="header-text">
                 <h1>7-Agent <span>Dashboard</span></h1>
-                <p>Predictive Goals Monitor • {now.strftime('%Y-%m-%d %H:%M')}</p>
+                <p>Predictive Goals Monitor • {now.strftime('%d/%m/%Y %H:%M')}</p>
             </div>
         </div>
         <div class="phase-badge phase-{phase_key}">
@@ -948,7 +960,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
 
     <div class="footer">
-        Generated {now.strftime('%Y-%m-%d %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md<br>
+        Generated {now.strftime('%d/%m/%Y %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md<br>
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
     </div>
 </div>
