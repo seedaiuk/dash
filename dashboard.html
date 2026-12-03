@@ -130,10 +130,11 @@
         top: 0; left: 0; right: 0; height: 4px;
         background: var(--danger);
     }
-    .goal-panel.warn-low {
-        background: #fffbeb;
-        border-color: #fde68a;
-    }
+    /* Panel background tint matching RAG probability colour (light pastel) */
+    .panel-bg-high { background: #ecfdf5; border-color: #86efac; }
+    .panel-bg-medium { background: #fdfdf0; border-color: #dcfca7; }
+    .panel-bg-low { background: #fffbeb; border-color: #fde68a; }
+    .panel-bg-verylow { background: #fef2f2; border-color: #fecaca; }
 
     .panel-header {
         display: flex;
@@ -339,7 +340,7 @@
         <div class="section-title"><div class="dot"></div><h2>Goal Completion Probability</h2></div>
         <div class="goals-grid">
             
-        <article class="goal-panel  ">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#cc000012; color:#cc0000;">
                     ❤️ Biological
@@ -391,7 +392,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  ">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#00993312; color:#009933;">
                     🏠 Environmental
@@ -443,7 +444,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  ">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#cc660012; color:#cc6600;">
                     🧠 Cognitive
@@ -495,7 +496,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  ">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#99660012; color:#996600;">
                     📋 Pending
@@ -547,7 +548,7 @@
             </div>
         </article>
 
-        <article class="goal-panel blocked warn-low">
+        <article class="goal-panel blocked panel-bg-low">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#00669912; color:#006699;">
                     🤝 Social
@@ -599,7 +600,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  warn-low">
+        <article class="goal-panel  panel-bg-low">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#66009912; color:#660099;">
                     💰 Financial
@@ -651,7 +652,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  warn-low">
+        <article class="goal-panel  panel-bg-low">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#99006612; color:#990066;">
                     ⏳ Temporal

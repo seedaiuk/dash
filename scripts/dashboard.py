@@ -468,8 +468,18 @@ def build_html(entries: list[dict], phase_info: dict,
             rag_color = "#ef4444"
             rag_label = "Very Low"
 
+        # Panel background tint matching RAG probability colour (light)
+        if pct >= 75:
+            bg_class = "panel-bg-high"
+        elif pct >= 50:
+            bg_class = "panel-bg-medium"
+        elif pct >= 25:
+            bg_class = "panel-bg-low"
+        else:
+            bg_class = "panel-bg-verylow"
+
         html = f"""
-        <article class="goal-panel {'blocked' if blocked else ''} {'warn-low' if pct < 60 else ''}">
+        <article class="goal-panel {'blocked' if blocked else ''} {bg_class}">
             <div class="panel-header">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
@@ -733,10 +743,11 @@ def build_html(entries: list[dict], phase_info: dict,
         top: 0; left: 0; right: 0; height: 4px;
         background: var(--danger);
     }}
-    .goal-panel.warn-low {{
-        background: #fffbeb;
-        border-color: #fde68a;
-    }}
+    /* Panel background tint matching RAG probability colour (light pastel) */
+    .panel-bg-high {{ background: #ecfdf5; border-color: #86efac; }}
+    .panel-bg-medium {{ background: #fdfdf0; border-color: #dcfca7; }}
+    .panel-bg-low {{ background: #fffbeb; border-color: #fde68a; }}
+    .panel-bg-verylow {{ background: #fef2f2; border-color: #fecaca; }}
 
     .panel-header {{
         display: flex;
