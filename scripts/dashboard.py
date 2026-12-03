@@ -15,7 +15,6 @@ Output: dashboard.html (vault root + Desktop copy)
 from __future__ import annotations
 
 import base64
-import json
 import re
 import subprocess
 import sys
@@ -1011,45 +1010,13 @@ NETLIFY_FAVICON = NETLIFY_DIR / "favicon.ico"
 NETLIFY_CMD = r"C:\Users\vivobook\AppData\Roaming\npm\netlify.cmd"
 
 
-def file_exists_on_netlify(filename: str) -> bool:
-    """Check if a file exists in the current Netlify production deploy."""
-    try:
-        result = subprocess.run(
-            [NETLIFY_CMD, "api", "listSiteFiles", "--data", '{}'],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=30,
-            shell=True,
-        )
-        if result.returncode == 0:
-            data = json.loads(result.stdout)
-            files = data if isinstance(data, list) else data.get("files", [])
-            return any(
-                f.get("name") == filename or f.get("path") == filename
-                for f in files
-            )
-    except Exception:
-        pass
-    return True  # Default to upload if check fails
-
-
 def upload_if_needed(local_path: Path, remote_name: str) -> bool:
-    """Copy local file to C:\\darren only if it doesn't exist remotely
-    or differs from what's already there. Returns True if written, False if skipped."""
+    """Copy local file to C:\\darren. Netlify deduplicates unchanged assets on deploy,
+    so re-uploading an identical file is harmless.
+    """
     if not local_path.exists():
         print(f"WARNING: {local_path} not found, skipping {remote_name}")
         return False
-
-    if file_exists_on_netlify(remote_name):
-        dest = NETLIFY_DIR / remote_name
-        if dest.exists():
-            existing = dest.read_bytes()
-            source = local_path.read_bytes()
-            if existing == source:
-                print(f"Skipping {remote_name} — already on Netlify")
-                return False
 
     dest = NETLIFY_DIR / remote_name
     dest.write_bytes(local_path.read_bytes())
