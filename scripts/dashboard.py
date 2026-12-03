@@ -1082,9 +1082,22 @@ def build_html(entries: list[dict], phase_info: dict,
         }}
     }};
 
+    function buildAgentDataset(range) {{
+        const d = agentData[range];
+        return {{
+            labels: d.labels,
+            datasets: [{{
+                data: d.data,
+                backgroundColor: d.colors,
+                borderWidth: 0,
+                hoverOffset: 4
+            }}]
+        }};
+    }}
+
     const agentChart = new Chart(document.getElementById('agentChart'), {{
         type: 'doughnut',
-        data: agentData['30d'],
+        data: buildAgentDataset('30d'),
         options: {{
             responsive: true,
             maintainAspectRatio: false,
@@ -1098,10 +1111,10 @@ def build_html(entries: list[dict], phase_info: dict,
     function setAgentRange(range) {{
         document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
         document.querySelector('.range-btn[data-range="' + range + '"]').classList.add('active');
-        const d = agentData[range];
-        agentChart.data.labels = d.labels;
-        agentChart.data.datasets[0].data = d.data;
-        agentChart.data.datasets[0].backgroundColor = d.colors;
+        const ds = buildAgentDataset(range);
+        agentChart.data.labels = ds.labels;
+        agentChart.data.datasets[0].data = ds.datasets[0].data;
+        agentChart.data.datasets[0].backgroundColor = ds.datasets[0].backgroundColor;
         agentChart.update();
     }}
 
