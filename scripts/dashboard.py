@@ -816,7 +816,6 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
-        <div class="section-title"><div class="dot"></div><h2>Goal Completion Probability</h2></div>
         <div class="goals-grid">
             {goal_panels}
         </div>
