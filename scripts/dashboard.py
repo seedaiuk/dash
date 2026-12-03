@@ -34,7 +34,7 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-VAULT = Path(r"C:\Users\vivobook\Documents\Obsidian Vault")
+VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
 LOGS = VAULT / "logs"
 GOALS_FILE = Path(r"H:\Shared drives\SeedAI\darren\docs\goals.md")
 LOGO_FILE = VAULT / "scripts" / "logo.png"
@@ -444,12 +444,12 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="panel-header">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color}; position:relative;">
                     {agent_icon} {agent_display_name}
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">{agent_style['desc']}</span>
                 </div>
                 <div class="panel-actions">
                     <span class="rag-badge" style="background:{rag_color}12; color:{rag_color}; border-color:{rag_color};">
-                        {pct:.0f}% — {rag_label}
+                        {pct:.0f}% {rag_label}
                     </span>
                 </div>
             </div>
@@ -465,7 +465,7 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -473,7 +473,7 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-value">{g['smoothed_success']:.0%}</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -481,7 +481,7 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-value">{g['time_factor']*100:.0f}%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -489,7 +489,7 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-value">{g['n']}</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:{g['successes']} F:{g['fails']} P:{g['partials']})</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -534,7 +534,7 @@ def build_html(entries: list[dict], phase_info: dict,
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>7-Agent Predictive Dashboard</title>
+<title>7-Agent > Darren</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -696,11 +696,18 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: opacity 0.2s, visibility 0.2s;
         box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }}
-    .stat-label-with-tooltip:hover .tooltip {{
-        visibility: visible;
-        opacity: 1;
+    /* Hover tooltips only on pointer devices; mobile uses tap-to-toggle via JS */
+    @media (hover: hover) {{
+        .stat-label-with-tooltip:hover .tooltip {{
+            visibility: visible;
+            opacity: 1;
+        }}
+        .agent-chip:hover .tooltip {{
+            visibility: visible;
+            opacity: 1;
+        }}
     }}
-    .agent-chip:hover .tooltip {{
+    .open .tooltip {{
         visibility: visible;
         opacity: 1;
     }}
@@ -933,9 +940,10 @@ def build_html(entries: list[dict], phase_info: dict,
     .status-partial {{ color: var(--warning); }}
     .status-fail {{ color: var(--danger); }}
 
+    .charts-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }}
     .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }}
     .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }}
-    .chart-wrap canvas {{ max-height: 320px; display: block; }}
+    .chart-wrap canvas {{ max-height: 320px; display: block; max-width: 100%; }}
 
     .range-selector {{
         display: flex;
@@ -965,6 +973,44 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .range-btn:hover:not(.active) {{
         background: #f1f5f9;
+    }}
+    .range-selector-wrap {{
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }}
+    .range-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+        display: none;
+    }}
+    .range-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--text);
+    }}
+    .range-selector {{
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex-shrink: 1;
+        min-width: 0;
+    }}
+    .range-selector::-webkit-scrollbar {{
+        display: none;
     }}
 
     .month-nav {{
@@ -1054,6 +1100,24 @@ def build_html(entries: list[dict], phase_info: dict,
         }}
         .stat-card {{ padding: 16px; }}
         .stat-value {{ font-size: 1.5rem; }}
+        .charts-grid {{ grid-template-columns: 1fr; }}
+        .help-icon {{ width: 22px; height: 22px; stroke-width: 2; }}
+        .range-nav-btn {{ display: flex; }}
+        .chart-wrap canvas {{ max-height: 260px; }}
+    }}
+        .range-selector {{
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            min-width: 0;
+            flex-shrink: 1;
+        }}
+        .range-selector::-webkit-scrollbar {{ display: none; }}
+        .range-btn {{
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }}
     }}
 </style>
 </head>
@@ -1071,7 +1135,7 @@ def build_html(entries: list[dict], phase_info: dict,
             {phase_info['name']}
             <div class="stat-label-with-tooltip" style="position:relative; display:inline-flex; align-items:center; gap:4px; margin-left:8px;">
                 <span style="font-weight:400; opacity:0.9;">· {phase_info['confidence']} confidence</span>
-                <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <span class="tooltip">{phase_info['confidence_reason']}</span>
             </div>
         </div>
@@ -1085,7 +1149,7 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 
     <!-- CHARTS -->
-    <div class="section" style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+    <div class="section charts-grid">
         <div class="chart-wrap">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
                 <h3>Monthly Entry Volume</h3>
@@ -1098,11 +1162,15 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="chart-wrap">
             <h3>Agent Distribution</h3>
-            <div class="range-selector">
-                <button class="range-btn active" data-range="30d">30 Days</button>
-                <button class="range-btn" data-range="90d">3 Months</button>
-                <button class="range-btn" data-range="180d">6 Months</button>
-                <button class="range-btn" data-range="all">All</button>
+            <div class="range-selector-wrap">
+                <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
+                <div class="range-selector">
+                    <button class="range-btn active" data-range="30d">30 Days</button>
+                    <button class="range-btn" data-range="90d">3 Months</button>
+                    <button class="range-btn" data-range="180d">6 Months</button>
+                    <button class="range-btn" data-range="all">All</button>
+                </div>
+                <button class="range-nav-btn range-next" aria-label="Next ranges">›</button>
             </div>
             <canvas id="agentChart"></canvas>
         </div>
@@ -1151,7 +1219,7 @@ def build_html(entries: list[dict], phase_info: dict,
             plugins: {{ legend: {{ display: false }}, title: {{ display: false }} }},
             scales: {{
                 y: {{ beginAtZero: true, grid: {{ color: 'rgba(100,116,139,0.15)' }}, ticks: {{ color: 'var(--muted)' }} }},
-                x: {{ grid: {{ display: false }}, ticks: {{ color: 'var(--muted)' }} }}
+                x: {{ grid: {{ display: false }}, ticks: {{ color: 'var(--muted)', maxRotation: window.innerWidth <= 640 ? 90 : 0, minRotation: window.innerWidth <= 640 ? 90 : 0, autoSkip: true, maxTicksLimit: window.innerWidth <= 640 ? 6 : 12 }} }}
             }}
         }}
     }});
@@ -1266,7 +1334,15 @@ def build_html(entries: list[dict], phase_info: dict,
             responsive: true,
             maintainAspectRatio: false,
             plugins: {{
-                legend: {{ position: 'bottom', labels: {{ color: 'var(--muted)', padding: 20 }} }},
+                legend: {{
+                    position: 'bottom',
+                    labels: {{
+                        color: 'var(--muted)',
+                        padding: 8,
+                        boxWidth: 12,
+                        font: {{ size: 11 }}
+                    }}
+                }},
                 title: {{ display: false }}
             }}
         }}
@@ -1285,14 +1361,46 @@ def build_html(entries: list[dict], phase_info: dict,
     document.querySelectorAll('.range-btn').forEach(btn => {{
         btn.addEventListener('click', () => setAgentRange(btn.dataset.range));
     }});
+
+    // Mobile range selector arrows
+    const rangeWrap = document.querySelector('.range-selector-wrap');
+    const rangePrev = document.querySelector('.range-prev');
+    const rangeNext = document.querySelector('.range-next');
+    if (rangeWrap && rangePrev && rangeNext) {{
+        rangePrev.addEventListener('click', () => {{
+            rangeWrap.querySelector('.range-selector').scrollBy({{ left: -120, behavior: 'smooth' }});
+        }});
+        rangeNext.addEventListener('click', () => {{
+            rangeWrap.querySelector('.range-selector').scrollBy({{ left: 120, behavior: 'smooth' }});
+        }});
+    }}
 </script>
+<script>
+// Tap-to-toggle tooltips on mobile (hover handles desktop)
+document.querySelectorAll('.help-icon').forEach(icon => {{
+    icon.addEventListener('click', (e) => {{
+        e.preventDefault();
+        e.stopPropagation();
+        const wrapper = icon.closest('.stat-label-with-tooltip, .agent-chip');
+        if (!wrapper) return;
+        const wasOpen = wrapper.classList.contains('open');
+        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
+        if (!wasOpen) wrapper.classList.add('open');
+    }});
+}});
+// Close tooltips when tapping elsewhere
+document.addEventListener('click', (e) => {{
+    if (!e.target.closest('.help-icon')) {{
+        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
+    }}
+}});
 </script>
 </body>
 </html>
 """
     return html
 
-GITHUB_PAGES_DIR = VAULT / "docs"
+GITHUB_PAGES_DIR = VAULT
 GITHUB_PAGES_INDEX = GITHUB_PAGES_DIR / "index.html"
 
 NETLIFY_DIR = Path(r"C:\darren")
@@ -1315,7 +1423,7 @@ def _copy_asset(local_path: Path, dest_dir: Path) -> bool:
 
 
 def publish_github_pages(html: str) -> None:
-    """Write dashboard + assets to docs/ so GitHub Pages can serve them free."""
+    """Write dashboard + assets to vault root so GitHub Pages can serve them free."""
     GITHUB_PAGES_DIR.mkdir(parents=True, exist_ok=True)
     GITHUB_PAGES_INDEX.write_text(html, encoding="utf-8")
     print(f"Written: {GITHUB_PAGES_INDEX}")
