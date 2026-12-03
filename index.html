@@ -165,11 +165,18 @@
         transition: opacity 0.2s, visibility 0.2s;
         box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
-    .stat-label-with-tooltip:hover .tooltip {
-        visibility: visible;
-        opacity: 1;
+    /* Hover tooltips only on pointer devices; mobile uses tap-to-toggle via JS */
+    @media (hover: hover) {
+        .stat-label-with-tooltip:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+        .agent-chip:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
     }
-    .agent-chip:hover .tooltip {
+    .open .tooltip {
         visibility: visible;
         opacity: 1;
     }
@@ -540,7 +547,7 @@
             Phase 2: Load Test (end)
             <div class="stat-label-with-tooltip" style="position:relative; display:inline-flex; align-items:center; gap:4px; margin-left:8px;">
                 <span style="font-weight:400; opacity:0.9;">· High confidence</span>
-                <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                 <span class="tooltip">Phase 2 load testing transitioned successfully and Temporal telemetry shows low-friction passing status. Four of seven goals track at 100% probability.</span>
             </div>
         </div>
@@ -554,7 +561,7 @@
             <div class="panel-header">
                 <div class="agent-chip" style="background:#cc000012; color:#cc0000; position:relative;">
                     ❤️ Biological
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">Internal physical hardware and body systems.</span>
                 </div>
                 <div class="panel-actions">
@@ -585,7 +592,7 @@
                         <div class="stat-value">82%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -593,7 +600,7 @@
                         <div class="stat-value">97%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -601,7 +608,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -609,7 +616,7 @@
                         <div class="stat-value">144</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:140 F:1 P:3)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -629,7 +636,7 @@
             <div class="panel-header">
                 <div class="agent-chip" style="background:#00993312; color:#009933; position:relative;">
                     🏠 Environmental
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">The physical substrate (living areas, bedroom, flat, balcony).</span>
                 </div>
                 <div class="panel-actions">
@@ -660,7 +667,7 @@
                         <div class="stat-value">100%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -668,7 +675,7 @@
                         <div class="stat-value">97%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -676,7 +683,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -684,7 +691,7 @@
                         <div class="stat-value">51</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:50 F:0 P:1)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -704,7 +711,7 @@
             <div class="panel-header">
                 <div class="agent-chip" style="background:#cc660012; color:#cc6600; position:relative;">
                     🧠 Cognitive
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">Internal mental operating system and psychological stability.</span>
                 </div>
                 <div class="panel-actions">
@@ -735,7 +742,7 @@
                         <div class="stat-value">67%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -743,7 +750,7 @@
                         <div class="stat-value">96%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -751,7 +758,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -759,7 +766,7 @@
                         <div class="stat-value">112</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:108 F:0 P:4)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -779,7 +786,7 @@
             <div class="panel-header">
                 <div class="agent-chip" style="background:#99660012; color:#996600; position:relative;">
                     📋 Pending
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">Mission queue, operational scheduling, and time-sensitive tasks.</span>
                 </div>
                 <div class="panel-actions">
@@ -810,7 +817,7 @@
                         <div class="stat-value">100%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -818,7 +825,7 @@
                         <div class="stat-value">99%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -826,7 +833,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -834,7 +841,7 @@
                         <div class="stat-value">80</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:80 F:0 P:0)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -854,7 +861,7 @@
             <div class="panel-header">
                 <div class="agent-chip" style="background:#00669912; color:#006699; position:relative;">
                     🤝 Social
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">Regulates external signals, defends the Identity Layer, and processes Interpersonal Static, Institutional Mechanics, and Entertainment pipelines.</span>
                 </div>
                 <div class="panel-actions">
@@ -885,7 +892,7 @@
                         <div class="stat-value">29%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -893,7 +900,7 @@
                         <div class="stat-value">82%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -901,7 +908,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -909,7 +916,7 @@
                         <div class="stat-value">66</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:54 F:1 P:11)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -929,7 +936,7 @@
             <div class="panel-header">
                 <div class="agent-chip" style="background:#66009912; color:#660099; position:relative;">
                     💰 Financial
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">Resource logistics, procurement, expenditure management, and capital growth.</span>
                 </div>
                 <div class="panel-actions">
@@ -960,7 +967,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -968,7 +975,7 @@
                         <div class="stat-value">89%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -976,7 +983,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -984,7 +991,7 @@
                         <div class="stat-value">2</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:2 F:0 P:0)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -1004,7 +1011,7 @@
             <div class="panel-header">
                 <div class="agent-chip" style="background:#99006612; color:#990066; position:relative;">
                     ⏳ Temporal
-                    <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                     <span class="tooltip">Cumulative momentum, daily capacity tracking, and epoch transitions.</span>
                 </div>
                 <div class="panel-actions">
@@ -1035,7 +1042,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Recent Success (30d)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
@@ -1043,7 +1050,7 @@
                         <div class="stat-value">87%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Smoothed Success</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
                         </div>
                     </div>
@@ -1051,7 +1058,7 @@
                         <div class="stat-value">0%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Time in Window</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
                         </div>
                     </div>
@@ -1059,7 +1066,7 @@
                         <div class="stat-value">1</div>
                         <div class="stat-label-with-tooltip">
                             <span>Entries (S:1 F:0 P:0)</span>
-                            <svg class="help-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
                     </div>
@@ -1280,6 +1287,25 @@
         btn.addEventListener('click', () => setAgentRange(btn.dataset.range));
     });
 </script>
+<script>
+// Tap-to-toggle tooltips on mobile (hover handles desktop)
+document.querySelectorAll('.help-icon').forEach(icon => {
+    icon.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const wrapper = icon.closest('.stat-label-with-tooltip, .agent-chip');
+        if (!wrapper) return;
+        const wasOpen = wrapper.classList.contains('open');
+        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
+        if (!wasOpen) wrapper.classList.add('open');
+    });
+});
+// Close tooltips when tapping elsewhere
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.help-icon')) {
+        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
+    }
+});
 </script>
 </body>
 </html>
