@@ -1,0 +1,27 @@
+---
+datetime: 2026-11-16 11:25
+agent_number: '3'
+agent_name: Cognitive
+agent_node: Entertainment
+event: YouTube: Dingleberries in Cars #175
+event_value: ''
+event_metric: 
+status: Success
+friction: '1'
+event_id_native: youtube:Y05yuN6EwF4
+agent: Cognitive
+node: Entertainment
+---
+
+# Event: YouTube: Dingleberries in Cars #175
+
+Logged **2026-11-16 11:25** by **Agent 3 – Cognitive** › Node: **Entertainment**
+
+- **Event:** YouTube: Dingleberries in Cars #175
+- **Agent/Node:** Cognitive / Entertainment
+- **Value:** —
+- **Status:** Success
+- **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Entertainment]]

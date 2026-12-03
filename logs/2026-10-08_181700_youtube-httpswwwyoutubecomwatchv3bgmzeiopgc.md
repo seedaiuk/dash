@@ -1,0 +1,27 @@
+---
+datetime: 2026-10-08 18:17
+agent_number: '3'
+agent_name: Cognitive
+agent_node: Entertainment
+event: YouTube: https://www.youtube.com/watch?v=3BgMzeiOpgc
+event_value: ''
+event_metric: 
+status: Success
+friction: '1'
+event_id_native: youtube:3BgMzeiOpgc
+agent: Cognitive
+node: Entertainment
+---
+
+# Event: YouTube: https://www.youtube.com/watch?v=3BgMzeiOpgc
+
+Logged **2026-10-08 18:17** by **Agent 3 – Cognitive** › Node: **Entertainment**
+
+- **Event:** YouTube: https://www.youtube.com/watch?v=3BgMzeiOpgc
+- **Agent/Node:** Cognitive / Entertainment
+- **Value:** —
+- **Status:** Success
+- **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Entertainment]]
