@@ -428,9 +428,9 @@ def build_html(entries: list[dict], phase_info: dict,
     hf_count = sum(1 for x in f30d if x >= 4)
 
     monthly: dict[str, int] = defaultdict(int)
-    for e in recent_30d:
+    for e in entries:
         monthly[e["date"][:7]] += 1
-    months = sorted(monthly.keys())[-6:]
+    all_months = sorted(monthly.keys())
 
     recent_sorted = sorted(recent_14d, key=lambda e: e["datetime"], reverse=True)[:20]
     hf_entries = [e for e in recent_30d if e["friction"] and int(e["friction"]) >= 4]
@@ -610,8 +610,8 @@ def build_html(entries: list[dict], phase_info: dict,
 """
 
     # Monthly data for Chart.js
-    monthly_labels = ",".join(f"'{uk_month(m)}'" for m in months)
-    monthly_values = ",".join(str(monthly[m]) for m in months)
+    monthly_labels_all = ",".join(f"'{uk_month(m)}'" for m in all_months)
+    monthly_values_all = ",".join(str(monthly[m]) for m in all_months)
 
     def _agent_dataset(counter: Counter):
         items = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
@@ -944,6 +944,35 @@ def build_html(entries: list[dict], phase_info: dict,
         background: #f1f5f9;
     }}
 
+    .month-nav {{
+        display: flex;
+        gap: 8px;
+    }}
+    .month-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }}
+    .month-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--accent);
+    }}
+    .month-nav-btn:disabled {{
+        opacity: 0.4;
+        cursor: not-allowed;
+    }}
+
     .footer {{
         margin-top: 48px;
         padding-top: 24px;
@@ -982,7 +1011,13 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- CHARTS -->
     <div class="section" style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
         <div class="chart-wrap">
-            <h3>Monthly Entry Volume</h3>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                <h3>Monthly Entry Volume</h3>
+                <div class="month-nav">
+                    <button class="month-nav-btn" id="month-prev" aria-label="Previous months">‹</button>
+                    <button class="month-nav-btn" id="month-next" aria-label="Next months">›</button>
+                </div>
+            </div>
             <canvas id="monthlyChart"></canvas>
         </div>
         <div class="chart-wrap">
@@ -1034,20 +1069,30 @@ def build_html(entries: list[dict], phase_info: dict,
 </div>
 
 <script>
-    // Monthly volume chart
-    new Chart(document.getElementById('monthlyChart'), {{
-        type: 'bar',
-        data: {{
-            labels: [{monthly_labels}],
+    // Monthly volume chart — 3-month window with navigation
+    const monthlyLabels = [{monthly_labels_all}];
+    const monthlyValues = [{monthly_values_all}];
+    const MONTH_WINDOW = 3;
+    let monthlyStart = Math.max(0, monthlyLabels.length - MONTH_WINDOW);
+
+    function buildMonthlyDataset(start) {{
+        const end = Math.min(start + MONTH_WINDOW, monthlyLabels.length);
+        return {{
+            labels: monthlyLabels.slice(start, end),
             datasets: [{{
                 label: 'Entries',
-                data: [{monthly_values}],
+                data: monthlyValues.slice(start, end),
                 backgroundColor: 'rgba(14, 165, 233, 0.7)',
                 borderColor: 'rgba(14, 165, 233, 1)',
                 borderWidth: 1,
                 borderRadius: 6
             }}]
-        }},
+        }};
+    }}
+
+    const monthlyChart = new Chart(document.getElementById('monthlyChart'), {{
+        type: 'bar',
+        data: buildMonthlyDataset(monthlyStart),
         options: {{
             responsive: true,
             maintainAspectRatio: false,
@@ -1058,6 +1103,27 @@ def build_html(entries: list[dict], phase_info: dict,
             }}
         }}
     }});
+
+    function updateMonthlyNav() {{
+        document.getElementById('month-prev').disabled = monthlyStart <= 0;
+        document.getElementById('month-next').disabled = monthlyStart + MONTH_WINDOW >= monthlyLabels.length;
+    }}
+
+    document.getElementById('month-prev').addEventListener('click', () => {{
+        monthlyStart = Math.max(0, monthlyStart - MONTH_WINDOW);
+        monthlyChart.data = buildMonthlyDataset(monthlyStart);
+        monthlyChart.update();
+        updateMonthlyNav();
+    }});
+
+    document.getElementById('month-next').addEventListener('click', () => {{
+        monthlyStart = Math.min(monthlyLabels.length - MONTH_WINDOW, monthlyStart + MONTH_WINDOW);
+        monthlyChart.data = buildMonthlyDataset(monthlyStart);
+        monthlyChart.update();
+        updateMonthlyNav();
+    }});
+
+    updateMonthlyNav();
 
     // Agent distribution chart — dynamic range selector
     const agentData = {{
