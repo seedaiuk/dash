@@ -373,12 +373,12 @@ def uk_month(ym: str) -> str:
 
 def p_color(prob: float) -> str:
     if prob >= 0.75:
-        return "#10b981"
-    if prob >= 0.50:
-        return "#84cc16"
-    if prob >= 0.25:
-        return "#f59e0b"
-    return "#ef4444"
+        return "#10b981"   # green — go
+    if prob >= 0.60:
+        return "#84cc16"   # yellow-green — caution
+    if prob >= 0.40:
+        return "#f59e0b"   # amber — warning
+    return "#ef4444"       # red — danger
 
 
 def p_color_hex(prob: float) -> str:
@@ -463,26 +463,26 @@ def build_html(entries: list[dict], phase_info: dict,
             if blocked else ""
         )
 
-        # RAG status color
+        # RAG status colour scale
         if pct >= 75:
             rag_color = "#10b981"
             rag_label = "High"
-        elif pct >= 50:
+        elif pct >= 60:
             rag_color = "#84cc16"
             rag_label = "Medium"
-        elif pct >= 25:
+        elif pct >= 40:
             rag_color = "#f59e0b"
-            rag_label = "Low"
+            rag_label = "Warning"
         else:
             rag_color = "#ef4444"
-            rag_label = "Very Low"
+            rag_label = "Critical"
 
         # Panel background tint matching RAG probability colour (light)
         if pct >= 75:
             bg_class = "panel-bg-high"
-        elif pct >= 50:
+        elif pct >= 60:
             bg_class = "panel-bg-medium"
-        elif pct >= 25:
+        elif pct >= 40:
             bg_class = "panel-bg-low"
         else:
             bg_class = "panel-bg-verylow"
@@ -754,9 +754,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* Panel background tint matching RAG probability colour (light pastel) */
     .panel-bg-high {{ background: #f0fdf4; border-color: #86efac; }}
-    .panel-bg-medium {{ background: #fcfce8; border-color: #dcfca7; }}
-    .panel-bg-low {{ background: #fefce8; border-color: #fde68a; }}
-    .panel-bg-verylow {{ background: #fef7f7; border-color: #fecaca; }}
+    .panel-bg-medium {{ background: #fefdf2; border-color: #dcfca7; }}
+    .panel-bg-low {{ background: #fffbf0; border-color: #fde68a; }}
+    .panel-bg-verylow {{ background: #fef5f5; border-color: #fecaca; }}
 
     .panel-header {{
         display: flex;
