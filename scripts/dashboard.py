@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import base64
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
@@ -1003,6 +1004,48 @@ def build_html(entries: list[dict], phase_info: dict,
 """
     return html
 
+NETLIFY_DIR = Path(r"C:\darren")
+NETLIFY_INDEX = NETLIFY_DIR / "index.html"
+NETLIFY_LOGO = NETLIFY_DIR / "logo.png"
+NETLIFY_CMD = r"C:\Users\vivobook\AppData\Roaming\npm\netlify.cmd"
+
+
+def deploy_to_netlify(html: str) -> None:
+    """Copy dashboard + logo to C:\\darren and deploy to Netlify production."""
+    try:
+        NETLIFY_DIR.mkdir(parents=True, exist_ok=True)
+
+        NETLIFY_INDEX.write_text(html, encoding="utf-8")
+        print(f"Written: {NETLIFY_INDEX}")
+
+        if LOGO_FILE.exists():
+            NETLIFY_LOGO.write_bytes(LOGO_FILE.read_bytes())
+            print(f"Written: {NETLIFY_LOGO}")
+        else:
+            print(f"WARNING: {LOGO_FILE} not found, skipping logo copy")
+
+        result = subprocess.run(
+            [NETLIFY_CMD, "deploy", "--dir", str(NETLIFY_DIR), "--prod"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=300,
+            shell=True,
+        )
+        if result.returncode == 0:
+            print("Netlify deploy: success")
+            for line in result.stdout.splitlines():
+                if "Production URL:" in line or "Unique deploy URL:" in line:
+                    print(f"  {line.strip()}")
+        else:
+            print(f"Netlify deploy: FAILED (exit code {result.returncode})")
+            for line in result.stderr.splitlines()[-10:]:
+                print(f"  {line.strip()}")
+    except Exception as exc:
+        print(f"Netlify deploy: error — {exc}")
+
+
 def main() -> None:
     entries = load_entries()
     print(f"Loaded {len(entries)} vault entries")
@@ -1031,6 +1074,9 @@ def main() -> None:
         print(f"Written: {OUTPUT_DESKTOP}")
     except Exception as exc:
         print(f"Could not write to Desktop: {exc}")
+
+    deploy_to_netlify(html)
+
 
 if __name__ == "__main__":
     main()
