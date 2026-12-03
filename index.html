@@ -412,7 +412,7 @@
     .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
     .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }
     .chart-wrap h3 { font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }
-    .chart-wrap canvas { max-height: 320px; display: block; }
+    .chart-wrap canvas { max-height: 320px; display: block; max-width: 100%; }
 
     .range-selector {
         display: flex;
@@ -572,6 +572,8 @@
         .charts-grid { grid-template-columns: 1fr; }
         .help-icon { width: 22px; height: 22px; stroke-width: 2; }
         .range-nav-btn { display: flex; }
+        .chart-wrap canvas { max-height: 260px; }
+    }
         .range-selector {
             display: flex;
             gap: 8px;
@@ -1211,7 +1213,7 @@
             plugins: { legend: { display: false }, title: { display: false } },
             scales: {
                 y: { beginAtZero: true, grid: { color: 'rgba(100,116,139,0.15)' }, ticks: { color: 'var(--muted)' } },
-                x: { grid: { display: false }, ticks: { color: 'var(--muted)' } }
+                x: { grid: { display: false }, ticks: { color: 'var(--muted)', maxRotation: window.innerWidth <= 640 ? 90 : 0, minRotation: window.innerWidth <= 640 ? 90 : 0, autoSkip: true, maxTicksLimit: window.innerWidth <= 640 ? 6 : 12 } }
             }
         }
     });
