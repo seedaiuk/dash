@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-r"""
+"""
 dashboard.py — Generate a daily 7-Agent predictive dashboard HTML report.
 
 Reads goals from H:/Shared drives/SeedAI/darren/docs/goals.md and computes
 probability of completing each goal based on vault log records, using the
 predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
 
-Modern, interactive design inspired by patient health monitoring dashboards.
-Run daily: python scripts/dashboard.py
+Modern, interactive health-monitoring dashboard inspired by patient vitals
+dashboards. Run daily: python scripts/dashboard.py
 
 Output: dashboard.html (vault root + Desktop copy)
 """
@@ -24,6 +24,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 VAULT = Path(r"C:\Users\vivobook\Documents\Obsidian Vault")
 LOGS = VAULT / "logs"
 GOALS_FILE = Path(r"H:\Shared drives\SeedAI\darren\docs\goals.md")
+LOGO_FILE = VAULT / "scripts" / "logo.png"
 OUTPUT_HTML = VAULT / "dashboard.html"
 OUTPUT_DESKTOP = Path(r"C:\Users\vivobook\Desktop\dashboard.html")
 
@@ -362,6 +363,34 @@ def p_color(prob: float) -> str:
     return "#ef4444"
 
 
+def p_color_hex(prob: float) -> str:
+    return p_color(prob)
+
+
+def friction_color(friction: str) -> str:
+    try:
+        f = int(friction)
+    except Exception:
+        return "#999999"
+    if f >= 4:
+        return "#ef4444"
+    if f >= 3:
+        return "#f59e0b"
+    if f >= 2:
+        return "#eab308"
+    return "#22c55e"
+
+
+def status_color(status: str) -> str:
+    return {
+        "Success": "#22c55e",
+        "Partial": "#f59e0b",
+        "Fail": "#ef4444",
+        "Warning": "#f59e0b",
+        "Active": "#3b82f6",
+    }.get(status, "#94a3b8")
+
+
 def build_html(entries: list[dict], phase_info: dict,
                matrix: list[dict], acute: list[dict],
                goals: list[dict], goal_results: list[dict],
@@ -382,38 +411,48 @@ def build_html(entries: list[dict], phase_info: dict,
         monthly[e["date"][:7]] += 1
     months = sorted(monthly.keys())[-6:]
 
-    # Top risk nodes
     top_risks = matrix[:6]
-
-    # Recent entries
     recent_sorted = sorted(recent_14d, key=lambda e: e["datetime"], reverse=True)[:20]
-
     hf_entries = [e for e in recent_30d if e["friction"] and int(e["friction"]) >= 4]
     hf_entries.sort(key=lambda e: e["datetime"], reverse=True)
 
     phase_key = phase_info["name"].split(":")[0].strip().replace("Phase ", "").lower()
 
-    # Goal cards HTML
+    # Goal cards HTML - patient vitals style
     goal_cards = ""
     for g in goal_results:
         pct = g["probability"] * 100
         blocked = g["is_blocked"]
-        card_class = "goal-card blocked" if blocked else "goal-card"
         pc = p_color(g["probability"])
+        blocked_badge = ('<span class="status-chip blocked-chip">⚠ BLOCKED</span>'
+                         if blocked else '')
+        card_class = "vital-card blocked" if blocked else "vital-card"
+
+        # Determine primary agent color for this goal
+        agent_display_name = g["parent_node"].split(":")[1].strip().split("\\")[0].strip("`")
+        agent_style = AGENT_CONFIG.get(agent_display_name, {"color": "#94a3b8", "accent": "#64748b", "icon": "📋"})
+        agent_icon = agent_style["icon"]
+        agent_color = agent_style["color"]
+
         html = f"""
         <article class="{card_class}" onclick="toggleDetail(this)">
-            <div class="goal-header">
-                <h3>{g['name']}</h3>
-                <span class="prob-badge { 'prob-high' if pct>=75 else 'prob-med' if pct>=50 else 'prob-low' if pct>=25 else 'prob-verylow'}">{pct:.0f}%</span>
+            <div class="vital-header">
+                <div class="vital-agent-icon" style="background:{agent_color}20; color:{agent_color};">
+                    {agent_icon}
+                </div>
+                <div class="vital-title">
+                    <h3>{g['name']}</h3>
+                    <span class="prob-badge { 'prob-high' if pct>=75 else 'prob-med' if pct>=50 else 'prob-low' if pct>=25 else 'prob-verylow'}">{pct:.0f}%</span>
+                </div>
                 { '<span class="status-chip blocked-chip">⚠ BLOCKED</span>' if blocked else '' }
             </div>
-            <div class="goal-body">
-                <div class="goal-meta">
-                    <span><strong>Parent:</strong> {g['parent_node']}</div>
-                    <span><strong>Target:</strong> {g['target_value']}</div>
-                    <span><strong>Window:</strong> {g['start_date']} → {g['target_end_date']}</div>
-                    <span><strong>Entries:</strong> {g['n']} (S:{g['successes']} F:{g['fails']} P:{g['partials']})</div>
-                    <span><strong>Recent HF:</strong> {g['recent_high_friction']}</div>
+            <div class="vital-body">
+                <div class="vital-meta">
+                    <span class="meta-item"><strong>Parent Node:</strong> {g['parent_node']}</span>
+                    <span class="meta-item"><strong>Target:</strong> {g['target_value']}</span>
+                    <span class="meta-item"><strong>Window:</strong> {g['start_date']} → {g['target_end_date']}</div>
+                    <span class="meta-item"><strong>Entries:</strong> {g['n']} (S:{g['successes']} F:{g['fails']} P:{g['partials']})</div>
+                    <span class="meta-item"><strong>Recent HF:</strong> {g['recent_high_friction']}</div>
                 </div>
                 <div class="prob-container">
                     <div class="prob-label">Completion Probability</div>
@@ -424,7 +463,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
             </div>
             <div class="goal-detail" style="display:none;">
-                <p><strong>Raw success rate:</strong> {g['smoothed_success']:.1%} (smoothed)</p>
+                <p><strong>Smoothed success rate:</strong> {g['smoothed_success']:.1%}</p>
                 <p><strong>Recent success rate (30d):</strong> {g['recent_success_rate']*100:.0f}%</p>
                 <p><strong>Time elapsed in window:</strong> {g['time_factor']*100:.0f}%</p>
                 <p><strong>Rule 4 status:</strong> {g['status']}</p>
@@ -437,10 +476,16 @@ def build_html(entries: list[dict], phase_info: dict,
     matrix_rows = ""
     for i, m in enumerate(matrix[:10], 1):
         rc = f"risk-{m['status'].lower()}"
+        ac = AGENT_CONFIG.get(m["agent_name"], {}).get("color", "#94a3b8")
         matrix_rows += f"""
         <tr>
-            <td><strong>{i}</strong></td>
-            <td>Agent {m['agent_number']}: {m['agent_name']}</td>
+            <td><span class="rank-badge">{i}</span></td>
+            <td>
+                <div class="agent-cell">
+                    <span class="agent-dot" style="background:{ac};"></span>
+                    Agent {m['agent_number']}: {m['agent_name']}
+                </div>
+            </td>
             <td>{m['agent_node']}</td>
             <td>{m['n']}</td>
             <td>{m['fails']}</td>
@@ -458,15 +503,15 @@ def build_html(entries: list[dict], phase_info: dict,
             acute_rows += f"""
         <tr class="alert-row">
             <td>{t['datetime'].strftime('%Y-%m-%d %H:%M')}</td>
-            <td>{t['agent_name']}</td>
+            <td>Agent {t['agent_name']}</td>
             <td>{t['agent_node']}</td>
-            <td>{t['event'][:60]}{'…' if len(t['event'])>60 else ''}</td>
+            <td>{t['event'][:55]}{'…' if len(t['event'])>55 else ''}</td>
             <td class="friction-high">{t['friction']}</td>
             <td>{t['reason']}</td>
         </tr>
 """
     else:
-        acute_rows = '<tr><td colspan="6" style="text-align:center;color:#10b981;">No active acute circuit-breakers.</td></tr>'
+        acute_rows = '<tr><td colspan="6" style="text-align:center;color:#64748b;">No active acute circuit-breakers.</td></tr>'
 
     # High friction alerts
     hf_rows = ""
@@ -477,17 +522,17 @@ def build_html(entries: list[dict], phase_info: dict,
             <td>{e['datetime'].strftime('%Y-%m-%d %H:%M')}</td>
             <td>Agent {e['agent_number']}: {e['agent_name']}</td>
             <td>{e['agent_node']}</td>
-            <td>{e['event'][:50]}{'…' if len(e['event'])>50 else ''}</td>
+            <td>{e['event'][:45]}{'…' if len(e['event'])>45 else ''}</td>
             <td class="friction-high">{e['friction']}</td>
         </tr>
 """
     else:
-        hf_rows = '<tr><td colspan="5" style="text-align:center;color:#10b981;">No high friction alerts.</td></tr>'
+        hf_rows = '<tr><td colspan="5" style="text-align:center;color:#64748b;">No high friction alerts.</td></tr>'
 
     # Recent entries
     recent_rows = ""
     for e in recent_sorted:
-        dt_str = e["datetime"].strftime("%m-%d %H:%M")
+        dt_str = e["datetime"].strftime('%m-%d %H:%M')
         sc = f"status-{e['status'].lower()}"
         fc = f"friction-{ 'high' if e['friction'] and int(e['friction'])>=4 else 'med' if e['friction'] and int(e['friction'])>=3 else 'low' if e['friction'] else ''}"
         recent_rows += f"""
@@ -495,7 +540,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <td>{dt_str}</td>
             <td>Agent {e['agent_number']}: {e['agent_name']}</td>
             <td>{e['agent_node']}</td>
-            <td>{e['event'][:45]}{'…' if len(e['event'])>45 else ''}</td>
+            <td>{e['event'][:40]}{'…' if len(e['event'])>40 else ''}</td>
             <td class="{sc}">{e['status']}</td>
             <td class="{fc}">{e['friction']}</td>
         </tr>
@@ -508,7 +553,13 @@ def build_html(entries: list[dict], phase_info: dict,
     # Agent distribution for Chart.js
     agent_labels = ",".join(f"'{a}'" for a in agent_30d.keys())
     agent_values = ",".join(str(v) for v in agent_30d.values())
-    agent_colors = ",".join(f"'{AGENT_CONFIG.get(a, {}).get('color', '#999999')}'" for a in agent_30d.keys())
+    agent_colors = ",".join(f"'{AGENT_CONFIG.get(a, {}).get('color', '#94a3b8')}'" for a in agent_30d.keys())
+
+    # Read logo as base64 for embedding
+    logo_b64 = ""
+    if LOGO_FILE.exists():
+        import base64
+        logo_b64 = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -518,88 +569,277 @@ def build_html(entries: list[dict], phase_info: dict,
 <title>7-Agent Predictive Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+
     :root {{
         --bg: #0f172a;
-        --card: #1e293b;
-        --card-hover: #334155;
+        --card: rgba(30, 41, 59, 0.6);
+        --card-hover: rgba(51, 65, 85, 0.6);
         --text: #f8fafc;
         --muted: #94a3b8;
-        --accent: #38bdf8;
+        --accent: #22d3ee;
+        --accent-glow: rgba(56, 189, 248, 0.4);
         --success: #22c55e;
         --warning: #f59e0b;
         --danger: #ef4444;
-        --border: #334155;
+        --border: rgba(255,255,255,0.08);
+        --glow: rgba(56, 189, 248, 0.2);
     }}
-    body {{ font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.6; }}
-    .container {{ max-width: 1400px; margin: 0 auto; }}
-    .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }}
-    .header h1 {{ font-size: 1.75rem; font-weight: 700; letter-spacing: -0.025em; }}
-    .header h1 span {{ color: var(--accent); }}
-    .phase-badge {{ display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px; font-size: 0.875rem; font-weight: 600; }}
+
+    html {{ scroll-behavior: smooth; }}
+    body {{
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 0;
+        line-height: 1.6;
+        min-height: 100vh;
+        background-image:
+            radial-gradient(circle at 25% 25%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+    }}
+
+    .container {{ max-width: 1400px; margin: 0 auto; padding: 32px 24px; }}
+
+    /* Header with logo */
+    .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }}
+    .logo-badge {{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px 24px;
+        backdrop-filter: blur(10px);
+    }}
+    .logo-img {{
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }}
+    .header-text h1 {{
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        margin-bottom: 2px;
+    }}
+    .header-text h1 span {{ color: var(--accent); }}
+    .header-text p {{ color: var(--muted); font-size: 0.875rem; }}
+
+    .phase-badge {{
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-left: auto;
+    }}
     .phase-2 {{ background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }}
+
+    /* Stats grid */
     .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px; }}
-    .stat-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; transition: transform 0.2s, border-color 0.2s; }}
-    .stat-card:hover {{ transform: translateY(-2px); border-color: var(--accent); }}
-    .stat-value {{ font-size: 2.5rem; font-weight: 800; margin-bottom: 6px; }}
-    .stat-label {{ color: var(--muted); font-size: 0.875rem; }}
+    .stat-card {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px;
+        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+    }}
+    .stat-card:hover {{ transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 8px 32px var(--glow); }}
+    .stat-card.stat-clickable {{ cursor: pointer; }}
+    .stat-value {{ font-size: 2.75rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.02em; }}
+    .stat-label {{ color: var(--muted); font-size: 0.875rem; font-weight: 500; }}
     .stat-value.danger {{ color: var(--danger); }}
     .stat-value.success {{ color: var(--success); }}
     .stat-value.warn {{ color: var(--warning); }}
+    .stat-value.accent {{ color: var(--accent); }}
 
+    /* Sections */
     .section {{ margin-bottom: 32px; }}
-    .section-title {{ display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }}
-    .section-title h2 {{ font-size: 1.25rem; font-weight: 700; }}
-    .section-title .dot {{ width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }}
+    .section-title {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }}
+    .section-title h2 {{
+        font-size: 1.125rem;
+        font-weight: 700;
+    }}
+    .section-title .dot {{
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 12px var(--accent-glow);
+    }}
 
-    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }}
-    .goal-card {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; cursor: pointer; transition: all 0.2s; }}
-    .goal-card:hover {{ transform: translateY(-4px); border-color: var(--accent); }}
-    .goal-card.blocked {{ border-color: var(--danger); }}
-    .goal-card.blocked:hover {{ border-color: var(--danger); box-shadow: 0 0 20px rgba(239, 68, 68, 0.15); }}
-    .goal-header {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }}
-    .goal-header h3 {{ font-size: 1.1rem; font-weight: 700; }}
-    .prob-badge {{ display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; }}
+    /* Goals grid - patient vitals cards */
+    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }}
+    .vital-card {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 28px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }}
+    .vital-card::before {{
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, var(--accent), #a855f7);
+        opacity: 0;
+        transition: opacity 0.3s;
+    }}
+    .vital-card:hover {{ transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }}
+    .vital-card:hover::before {{ opacity: 1; }}
+    .vital-card.blocked {{ border-color: var(--danger); }}
+    .vital-card.blocked:hover {{ border-color: var(--danger); box-shadow: 0 12px 40px rgba(239, 68, 68, 0.2); }}
+
+    .vital-header {{
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 18px;
+    }}
+    .vital-left {{ display: flex; align-items: center; gap: 12px; }}
+    .vital-agent-icon {{
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }}
+    .vital-title h3 {{ font-size: 1.1rem; font-weight: 700; margin-bottom: 2px; }}
+    .prob-badge {{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }}
     .prob-high {{ background: rgba(34, 197, 94, 0.15); color: var(--success); }}
     .prob-med {{ background: rgba(132, 204, 22, 0.15); color: var(--warning); }}
     .prob-low {{ background: rgba(245, 158, 11, 0.15); color: var(--warning); }}
     .prob-verylow {{ background: rgba(239, 68, 68, 0.15); color: var(--danger); }}
-    .status-chip {{ font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }}
-    .goal-body {{ margin-bottom: 16px; }}
-    .goal-meta {{ font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }}
-    .goal-meta span {{ display: inline-block; margin-right: 16px; }}
+    .status-chip {{
+        font-size: 0.68rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        font-weight: 600;
+    }}
+
+    .vital-body {{ }}
+    .goal-meta {{ font-size: 0.82rem; color: var(--muted); margin-bottom: 18px; }}
+    .goal-meta span {{ display: inline-block; margin-right: 18px; }}
     .prob-container {{ }}
-    .prob-label {{ font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }}
+    .prob-label {{ font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }}
     .prob-bar {{ height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; }}
-    .prob-fill {{ height: 100%; border-radius: 5px; transition: width 1s ease; }}
-    .prob-value {{ font-size: 0.9rem; font-weight: 700; margin-top: 6px; }}
-    .goal-detail {{ margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.875rem; color: var(--muted); }}
+    .prob-fill {{ height: 100%; border-radius: 5px; transition: width 1.2s ease; }}
+    .prob-value {{ font-size: 0.95rem; font-weight: 700; margin-top: 8px; }}
+
+    .goal-detail {{
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        font-size: 0.875rem;
+        color: var(--muted);
+    }}
     .goal-detail p {{ margin-bottom: 6px; }}
 
-    .matrix-table {{ width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }}
-    .matrix-table th {{ background: rgba(255,255,255,0.03); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }}
-    .matrix-table td {{ padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }}
-    .matrix-table tr:last-child td {{ border-bottom: none; }}
+    /* Tables */
+    .section-subtitle {{ color: var(--muted); font-size: 0.875rem; margin-bottom: 16px; }}
+    .table-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }}
+    table {{ width: 100%; border-collapse: collapse; }}
+    th {{
+        background: rgba(255,255,255,0.03);
+        color: var(--muted);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 14px 20px;
+        text-align: left;
+        font-weight: 600;
+    }}
+    td {{ padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }}
+    tr:last-child td {{ border-bottom: none; }}
+    tr:hover {{ background: rgba(255,255,255,0.03); }}
+
+    .rank-badge {{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.05);
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--muted);
+    }}
+
+    .agent-cell {{ display: flex; align-items: center; gap: 8px; }}
+    .agent-dot {{
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }}
+
     .risk-critical {{ color: var(--danger); font-weight: 700; }}
     .risk-elevated {{ color: #f97316; font-weight: 700; }}
     .risk-watch {{ color: var(--warning); font-weight: 600; }}
     .risk-maintain {{ color: var(--success); font-weight: 600; }}
 
-    .alert-table {{ width: 100%; background: rgba(127, 29, 29, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 16px; overflow: hidden; }}
-    .alert-table th {{ background: rgba(239, 68, 68, 0.1); color: var(--danger); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }}
-    .alert-table td {{ padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.875rem; }}
+    .alert-table {{ width: 100%; background: rgba(127, 29, 29, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 20px; overflow: hidden; }}
+    .alert-table th {{
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--danger);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 14px 20px;
+        text-align: left;
+        font-weight: 600;
+    }}
+    .alert-table td {{ padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.875rem; }}
 
-    .recent-table {{ width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }}
-    .recent-table th {{ background: rgba(255,255,255,0.03); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }}
-    .recent-table td {{ padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.875rem; }}
+    .friction-high {{ color: var(--danger); font-weight: 700; }}
+    .friction-med {{ color: #f59e0b; font-weight: 600; }}
+    .friction-low {{ color: var(--success); font-weight: 600; }}
+
     .status-success {{ color: var(--success); }}
     .status-partial {{ color: var(--warning); }}
     .status-fail {{ color: var(--danger); }}
 
-    .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; }}
-    .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 16px; }}
+    .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; margin-bottom: 24px; }}
+    .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 20px; font-weight: 600; }}
 
-    .footer {{ margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.875rem; text-align: center; }}
+    .footer {{
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.875rem;
+        text-align: center;
+    }}
+    .footer code {{ background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--accent); }}
 
     .toggle-hint {{ font-size: 0.75rem; color: var(--muted); margin-top: 8px; }}
 </style>
@@ -607,7 +847,13 @@ def build_html(entries: list[dict], phase_info: dict,
 <body>
 <div class="container">
     <div class="header">
-        <h1>7-Agent <span>Predictive Dashboard</span></h1>
+        <div class="logo-badge">
+            <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
+            <div class="header-text">
+                <h1>7-Agent <span>Dashboard</span></h1>
+                <p>Predictive Health Monitor • {now.strftime('%Y-%m-%d %H:%M')}</p>
+            </div>
+        </div>
         <div class="phase-badge phase-{phase_key}">
             {phase_info['name']}
             <span style="font-weight:400; opacity:0.8;">· {phase_info['confidence'].title()} confidence</span>
@@ -615,31 +861,31 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 
     <div class="grid">
-        <div class="stat-card">
+        <div class="stat-card stat-clickable">
             <div class="stat-value">{len(entries):,}</div>
             <div class="stat-label">Total Log Entries</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card stat-clickable">
             <div class="stat-value">{len(recent_30d)}</div>
             <div class="stat-label">Entries (30 Days)</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card stat-clickable">
             <div class="stat-value {'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}">{avg_f:.1f}</div>
             <div class="stat-label">Avg Friction (30d)</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card stat-clickable">
             <div class="stat-value {'stat-value-danger' if hf_count > 0 else 'stat-value-success'}">{hf_count}</div>
             <div class="stat-label">High Friction (≥4)</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card stat-clickable">
             <div class="stat-value">{len(acute)}</div>
             <div class="stat-label">Acute Circuit-Breakers</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card stat-clickable">
             <div class="stat-value">{status_30d.get('Success', 0)}</div>
             <div class="stat-label">Successes (30d)</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card stat-clickable">
             <div class="stat-value">{status_30d.get('Partial', 0) + status_30d.get('Fail', 0)}</div>
             <div class="stat-label">Partial + Fail (30d)</div>
         </div>
@@ -648,16 +894,17 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS -->
     <div class="section">
         <div class="section-title"><div class="dot"></div><h2>Goal Completion Probability</h2></div>
-        <p style="color:var(--muted); font-size:0.875rem; margin-bottom:16px;">
-            Bayesian-smoothed success rate per <em>predictive.md</em>. Reduced ×0.4 if any recent (30d) entry has friction ≥ 4 (<em>goals.md</em> Rule 3). Status stays "Partial" until completion telemetry = "Success" (Rule 4).
+        <p class="section-subtitle">
+            Bayesian-smoothed success rate per <em>predictive.md</em>. Reduced ×0.4 if any recent (30d) entry has friction ≥ 4 (<em>goals.md</em> Rule 3).
         </p>
         <div class="goals-grid">
             {goal_cards}
         </div>
+        <p class="toggle-hint">Click any goal card to expand details</p>
     </div>
 
     <!-- CHARTS -->
-    <div class="section" style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+    <div class="section" style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
         <div class="chart-wrap">
             <h3>Monthly Entry Volume</h3>
             <canvas id="monthlyChart"></canvas>
@@ -671,61 +918,69 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- MATRIX -->
     <div class="section">
         <div class="section-title"><div class="dot" style="background:var(--warning);"></div><h2>Probability Matrix — Trend Risk</h2></div>
-        <p style="color:var(--muted); font-size:0.875rem; margin-bottom:16px;">
+        <p class="section-subtitle">
             Smoothed failure rate = (raw × n + 0.16 × 5) / (n + 5). Status: CRITICAL ≥75% | ELEVATED ≥40% | WATCH ≥20% | MAINTAIN &lt;20%
         </p>
-        <table class="matrix-table">
-            <thead>
-                <tr>
-                    <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>Raw Fail Rate</th><th>Smoothed Failure</th><th>Smoothed Success</th><th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {matrix_rows}
-            </tbody>
-        </table>
+        <div class="table-wrap">
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>Raw Fail Rate</th><th>Smoothed Failure</th><th>Smoothed Success</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {matrix_rows}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- ACUTE TRIGGERS -->
     <div class="section">
         <div class="section-title"><div class="dot" style="background:var(--danger);"></div><h2>Acute Circuit-Breakers</h2></div>
-        <p style="color:var(--muted); font-size:0.875rem; margin-bottom:16px;">
-            Agent 2 (Biological) or Agent 3 (Cognitive). Triggered when latest entry has friction ≥ 4 or BPM telemetry &gt; 95 (predictive.md Step 3b).
+        <p class="section-subtitle">
+            Agent 2 (Biological) or Agent 3 (Cognitive). Triggered when latest entry has friction ≥ 4 or BPM telemetry &gt; 95.
         </p>
-        <table class="alert-table">
-            <thead>
-                <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th><th>Reason</th></tr>
-            </thead>
-            <tbody>
-                {acute_rows}
-            </tbody>
-        </table>
+        <div class="table-wrap">
+            <table class="alert-table">
+                <thead>
+                    <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th><th>Reason</th></tr>
+                </thead>
+                <tbody>
+                    {acute_rows}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- HIGH FRICTION -->
     <div class="section">
         <div class="section-title"><div class="dot" style="background:var(--danger);"></div><h2>High Friction Alerts (30d)</h2></div>
-        <table class="matrix-table">
-            <thead>
-                <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
-            </thead>
-            <tbody>
-                {hf_rows}
-            </tbody>
-        </table>
+        <div class="table-wrap">
+            <table class="matrix-table">
+                <thead>
+                    <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
+                </thead>
+                <tbody>
+                    {hf_rows}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <!-- RECENT -->
     <div class="section">
         <div class="section-title"><div class="dot"></div><h2>Recent Entries (14 Days)</h2></div>
-        <table class="recent-table">
-            <thead>
-                <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Status</th><th>Friction</th></tr>
-            </thead>
-            <tbody>
-                {recent_rows}
-            </tbody>
-        </table>
+        <div class="table-wrap">
+            <table class="recent-table">
+                <thead>
+                    <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Status</th><th>Friction</th></tr>
+                </thead>
+                <tbody>
+                    {recent_rows}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <div class="footer">
