@@ -299,6 +299,27 @@ def build_html(entries: list[dict], phase_info: dict,
     avg_f = sum(f30d) / len(f30d) if f30d else 0
     hf_count = sum(1 for x in f30d if x >= 4)
 
+    # Stat cards (6 total, shown 4 at a time with left/right nav)
+    STAT_WINDOW = 4
+    stats_items = [
+        {"value": f"{len(entries):,}", "label": "Total Log Entries", "cls": ""},
+        {"value": f"{len(recent_30d):,}", "label": "Entries (30 Days)", "cls": ""},
+        {"value": f"{avg_f:.1f}", "label": "Avg Friction (30d)", "cls": "stat-value-danger" if avg_f > 2 else "stat-value-warn" if avg_f > 1 else "stat-value-success"},
+        {"value": f"{hf_count:,}", "label": "High Friction (≥4)", "cls": "stat-value-danger" if hf_count > 0 else "stat-value-success"},
+        {"value": f"{status_30d.get('Success', 0):,}", "label": "Successes (30d)", "cls": "stat-value-success"},
+        {"value": f"{status_30d.get('Partial', 0) + status_30d.get('Fail', 0):,}", "label": "Partial + Fail (30d)", "cls": "stat-value-warn"},
+    ]
+
+    STAT_WINDOW = 4
+    stat_cards_html = ""
+    for i, item in enumerate(stats_items):
+        stat_cards_html += f"""
+        <div class="stat-card" data-index="{i}">
+            <div class="stat-value {item['cls']}">{item['value']}</div>
+            <div class="stat-label">{item['label']}</div>
+        </div>
+        """
+
     monthly: dict[str, int] = defaultdict(int)
     for e in entries:
         monthly[e["date"][:7]] += 1
@@ -516,6 +537,43 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 16px;
         padding: 20px;
         box-shadow: var(--shadow);
+    }}
+    .stat-nav {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 24px;
+    }}
+    .stat-cards {{
+        display: flex;
+        gap: 16px;
+        overflow: hidden;
+        min-width: 0;
+    }}
+    .stat-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }}
+    .stat-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--accent);
+    }}
+    .stat-nav-btn:disabled {{
+        opacity: 0.4;
+        cursor: not-allowed;
     }}
     .stat-value {{ font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
@@ -831,31 +889,10 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 
     <!-- STAT GRID -->
-    <div class="grid">
-        <div class="stat-card">
-            <div class="stat-value">{len(entries):,}</div>
-            <div class="stat-label">Total Log Entries</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{len(recent_30d)}</div>
-            <div class="stat-label">Entries (30 Days)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value {'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}">{avg_f:.1f}</div>
-            <div class="stat-label">Avg Friction (30d)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value {'stat-value-danger' if hf_count > 0 else 'stat-value-success'}">{hf_count}</div>
-            <div class="stat-label">High Friction (≥4)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{status_30d.get('Success', 0)}</div>
-            <div class="stat-label">Successes (30d)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{status_30d.get('Partial', 0) + status_30d.get('Fail', 0)}</div>
-            <div class="stat-label">Partial + Fail (30d)</div>
-        </div>
+    <div class="stat-nav">
+        <button class="stat-nav-btn" id="stat-prev" aria-label="Previous stats">‹</button>
+        <div class="stat-cards" id="stat-cards"></div>
+        <button class="stat-nav-btn" id="stat-next" aria-label="Next stats">›</button>
     </div>
 
     <div class="footer">
@@ -919,6 +956,51 @@ def build_html(entries: list[dict], phase_info: dict,
     }});
 
     updateMonthlyNav();
+
+    // Stats cards — sliding window of 4
+    const STAT_ITEMS_COUNT = {len(stats_items)};
+    const STAT_WINDOW = {STAT_WINDOW};
+    let statStart = 0;
+
+    function renderStatCards() {{
+        const cards = document.getElementById('stat-cards');
+        cards.innerHTML = '';
+        const end = Math.min(statStart + STAT_WINDOW, STAT_ITEMS_COUNT);
+        for (let i = statStart; i < end; i++) {{
+            const item = statsItems[i];
+            const card = document.createElement('div');
+            card.className = 'stat-card';
+            card.innerHTML = '<div class="stat-value ' + item.cls + '">' + item.value + '</div><div class="stat-label">' + item.label + '</div>';
+            cards.appendChild(card);
+        }}
+        updateStatNav();
+    }}
+
+    const statsItems = [
+        {{ value: "{len(entries):,}", label: "Total Log Entries", cls: "" }},
+        {{ value: "{len(recent_30d):,}", label: "Entries (30 Days)", cls: "" }},
+        {{ value: "{avg_f:.1f}", label: "Avg Friction (30d)", cls: "{'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}" }},
+        {{ value: "{hf_count:,}", label: "High Friction (≥4)", cls: "{'stat-value-danger' if hf_count > 0 else 'stat-value-success'}" }},
+        {{ value: "{status_30d.get('Success', 0):,}", label: "Successes (30d)", cls: "stat-value-success" }},
+        {{ value: "{status_30d.get('Partial', 0) + status_30d.get('Fail', 0):,}", label: "Partial + Fail (30d)", cls: "stat-value-warn" }},
+    ];
+
+    function updateStatNav() {{
+        document.getElementById('stat-prev').disabled = statStart <= 0;
+        document.getElementById('stat-next').disabled = statStart + STAT_WINDOW >= STAT_ITEMS_COUNT;
+    }}
+
+    document.getElementById('stat-prev').addEventListener('click', () => {{
+        statStart = Math.max(0, statStart - STAT_WINDOW);
+        renderStatCards();
+    }});
+
+    document.getElementById('stat-next').addEventListener('click', () => {{
+        statStart = Math.min(STAT_ITEMS_COUNT - STAT_WINDOW, statStart + STAT_WINDOW);
+        renderStatCards();
+    }});
+
+    renderStatCards();
 
     // Agent distribution chart — dynamic range selector
     const agentData = {{
