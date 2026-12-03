@@ -41,8 +41,16 @@
     .status-success { color: #009933; }
     .status-partial { color: #cc9900; }
     .status-fail { color: #cc0000; }
-    .alert { background: #2a1a1a; border: 1px solid #cc0000; border-radius: 6px; padding: 15px; margin-bottom: 20px; }
-    .alert h3 { color: #ff6666; margin-top: 0; }
+    .prob-high { color: #00ff41; font-weight: bold; }
+    .prob-med { color: #cc9900; font-weight: bold; }
+    .prob-low { color: #cc6600; font-weight: bold; }
+    .prob-verylow { color: #cc0000; font-weight: bold; }
+    .blocked { background: #2a1a1a; border: 2px solid #cc0000; border-radius: 6px; padding: 15px; margin-bottom: 20px; }
+    .blocked h3 { color: #ff6666; margin-top: 0; }
+    .goal-card { background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 15px; margin-bottom: 15px; }
+    .goal-card.blocked { border-color: #cc0000; }
+    .prob-bar { background: #333; height: 20px; border-radius: 10px; margin-top: 8px; overflow: hidden; }
+    .prob-fill { height: 100%; }
     .generated { text-align: center; color: #666; font-size: 0.85em; margin-top: 30px; }
     .phase-note { font-style: italic; color: #888; }
 </style>
@@ -82,6 +90,197 @@
         </div>
     </div>
 
+    <!-- GOALS SECTION — PRIMARY FOCUS -->
+    <h2>Goal Completion Probability (per goals.md)</h2>
+    <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
+        Base probability = Bayesian-smoothed success rate per predictive.md.
+        Reduced ×0.4 if any recent (30d) entry has friction ≥ 4 (Rule 3).
+        Status remains "Partial" until completion telemetry = "Success" (Rule 4).
+    </p>
+
+    <div class="goal-card">
+        <h3 style="margin-top: 0;">Physical Substrate Optimisation
+            
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div><strong>Parent Node:</strong> Agent 2: `Biological` \ `Exercise`</div>
+            <div><strong>Target:</strong> 32-Inch Waistline & Peak Physical Fitness</div>
+            <div><strong>Window:</strong> 2026-10-20 → 2027-04-20 (6-Months)</div>
+            <div><strong>Status:</strong> <span class="status-partial">`Partial` (Active)</span></div>
+            <div><strong>Entries:</strong> 144 (S:140 F:1 P:3)</div>
+            <div><strong>Recent High Friction:</strong> 0</div>
+            
+        </div>
+        <div style="margin-bottom: 8px;">
+            <strong>Completion Probability: 100% — High</strong>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-fill" style="width: 100.0%; background: #00ff41;"></div>
+        </div>
+        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
+            Smoothed success: 96.8% | Raw: 97.2% |
+            Recent (30d): 17 entries, 82% success |
+            Time elapsed: 0%
+        </p>
+    </div>
+
+    <div class="goal-card">
+        <h3 style="margin-top: 0;">Exit Strategy & Jurisdiction Relocation
+            
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div><strong>Parent Node:</strong> Agent 1: `Environmental` \ `Relocation`</div>
+            <div><strong>Target:</strong> Execute Departure Plan from England to Primary Target Jurisdiction (Malta / Cayman Islands)</div>
+            <div><strong>Window:</strong> 2026-10-20 → 2027-04-20 (6-Months)</div>
+            <div><strong>Status:</strong> <span class="status-partial">`Partial` (Active)</span></div>
+            <div><strong>Entries:</strong> 51 (S:50 F:0 P:1)</div>
+            <div><strong>Recent High Friction:</strong> 0</div>
+            <div style="color:#ff9900;"><strong>Note:</strong> Matched by agent name only (node reclassified in vault)</div>
+        </div>
+        <div style="margin-bottom: 8px;">
+            <strong>Completion Probability: 100% — High</strong>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-fill" style="width: 100.0%; background: #00ff41;"></div>
+        </div>
+        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
+            Smoothed success: 96.8% | Raw: 98.0% |
+            Recent (30d): 1 entries, 100% success |
+            Time elapsed: 0%
+        </p>
+    </div>
+
+    <div class="goal-card">
+        <h3 style="margin-top: 0;">Systemic Architecture Automation
+            
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div><strong>Parent Node:</strong> Agent 3: `Cognitive` \ `7Agent`</div>
+            <div><strong>Target:</strong> Complete Transition from Passive Framework to Autonomous Action-Agent Infrastructure</div>
+            <div><strong>Window:</strong> 2026-10-20 → 2027-04-20 (6-Months)</div>
+            <div><strong>Status:</strong> <span class="status-partial">`Partial` (Active)</span></div>
+            <div><strong>Entries:</strong> 112 (S:108 F:0 P:4)</div>
+            <div><strong>Recent High Friction:</strong> 0</div>
+            
+        </div>
+        <div style="margin-bottom: 8px;">
+            <strong>Completion Probability: 100% — High</strong>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-fill" style="width: 100.0%; background: #00ff41;"></div>
+        </div>
+        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
+            Smoothed success: 95.9% | Raw: 96.4% |
+            Recent (30d): 6 entries, 67% success |
+            Time elapsed: 0%
+        </p>
+    </div>
+
+    <div class="goal-card">
+        <h3 style="margin-top: 0;">Queue Elimination & Friction Stabilization
+            
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div><strong>Parent Node:</strong> Agent 5: `Pending` \ `Task Sequencing`</div>
+            <div><strong>Target:</strong> Maintain < 24-Hour Task Queue Backlog & Zero Administrative Backlog Drift</div>
+            <div><strong>Window:</strong> 2026-10-20 → 2027-04-20 (6-Month Operational Window)</div>
+            <div><strong>Status:</strong> <span class="status-partial">`Partial` (Active)</span></div>
+            <div><strong>Entries:</strong> 101 (S:94 F:0 P:7)</div>
+            <div><strong>Recent High Friction:</strong> 0</div>
+            <div style="color:#ff9900;"><strong>Note:</strong> Matched by agent name only (node reclassified in vault)</div>
+        </div>
+        <div style="margin-bottom: 8px;">
+            <strong>Completion Probability: 100% — High</strong>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-fill" style="width: 100.0%; background: #00ff41;"></div>
+        </div>
+        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
+            Smoothed success: 92.6% | Raw: 93.1% |
+            Recent (30d): 70 entries, 96% success |
+            Time elapsed: 0%
+        </p>
+    </div>
+
+    <div class="goal-card blocked">
+        <h3 style="margin-top: 0;">Boundary Containment & Institutional Audit
+             <span style="color:#ff6666;">⚠ BLOCKED</span>
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div><strong>Parent Node:</strong> Agent 6: `Social` \ `Interpersonal` `Institutional`</div>
+            <div><strong>Target:</strong> Zero High-Friction Environmental Static & Fully Documented Institutional Audit Trails</div>
+            <div><strong>Window:</strong> 2026-10-20 → 2027-04-20 (6-Month Operational Window)</div>
+            <div><strong>Status:</strong> <span class="status-partial">`Partial` (Active)</span></div>
+            <div><strong>Entries:</strong> 22 (S:21 F:1 P:0)</div>
+            <div><strong>Recent High Friction:</strong> 1</div>
+            
+        </div>
+        <div style="margin-bottom: 8px;">
+            <strong>Completion Probability: 49% — Low</strong>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-fill" style="width: 49.33333333333334%; background: #cc6600;"></div>
+        </div>
+        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
+            Smoothed success: 93.3% | Raw: 95.5% |
+            Recent (30d): 2 entries, 100% success |
+            Time elapsed: 0%
+        </p>
+    </div>
+
+    <div class="goal-card">
+        <h3 style="margin-top: 0;">Capital Generation
+            
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div><strong>Parent Node:</strong> Agent 4: `Financial` \ `Revenue`</div>
+            <div><strong>Target:</strong> £500,000</div>
+            <div><strong>Window:</strong> 2026-10-20 → 2027-04-20 (6-Months)</div>
+            <div><strong>Status:</strong> <span class="status-partial">`Partial` (Active)</span></div>
+            <div><strong>Entries:</strong> 2 (S:2 F:0 P:0)</div>
+            <div><strong>Recent High Friction:</strong> 0</div>
+            
+        </div>
+        <div style="margin-bottom: 8px;">
+            <strong>Completion Probability: 33% — Low</strong>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-fill" style="width: 32.77142857142857%; background: #cc6600;"></div>
+        </div>
+        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
+            Smoothed success: 88.6% | Raw: 100.0% |
+            Recent (30d): 0 entries, 0% success |
+            Time elapsed: 0%
+        </p>
+    </div>
+
+    <div class="goal-card">
+        <h3 style="margin-top: 0;">Compound Execution & Telemetry Velocity
+            
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+            <div><strong>Parent Node:</strong> Agent 7: `Temporal` -> `Momentum`</div>
+            <div><strong>Target:</strong> 90%+ Consistency Across Active Goal Telemetry Logs & Continuous Compound Gains</div>
+            <div><strong>Window:</strong> 2026-10-20 → 2027-04-20 (6-Month Operational Window)</div>
+            <div><strong>Status:</strong> <span class="status-partial">`Partial` (Active)</span></div>
+            <div><strong>Entries:</strong> 1 (S:1 F:0 P:0)</div>
+            <div><strong>Recent High Friction:</strong> 0</div>
+            
+        </div>
+        <div style="margin-bottom: 8px;">
+            <strong>Completion Probability: 29% — Low</strong>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-fill" style="width: 29.03333333333333%; background: #cc6600;"></div>
+        </div>
+        <p style="color: #888; font-size: 0.85em; margin: 5px 0 0 0;">
+            Smoothed success: 86.7% | Raw: 100.0% |
+            Recent (30d): 0 entries, 0% success |
+            Time elapsed: 0%
+        </p>
+    </div>
+
+    <!-- PROBABILITY MATRIX (agent/node level) -->
     <h2>Probability Matrix — Trend Risk (Bayesian-Smoothed)</h2>
     <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
         Smoothed = (failure_rate × n + 0.16 × 5) / (n + 5) per predictive.md.
@@ -89,7 +288,7 @@
     </p>
     <table>
         <tr>
-            <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>High Friction</th><th>Raw Rate</th><th>Smoothed</th><th>Status</th><th>Confidence</th>
+            <th>Rank</th><th>Agent / Node</th><th>Entries</th><th>Fails</th><th>Partials</th><th>High Friction</th><th>Raw Fail Rate</th><th>Smoothed Failure</th><th>Smoothed Success</th><th>Status</th><th>Confidence</th>
         </tr>
 
         <tr>
@@ -101,6 +300,7 @@
             <td>0</td>
             <td>58.2%</td>
             <td>56.9%</td>
+            <td>43.1%</td>
             <td class="risk-elevated">ELEVATED</td>
             <td class="conf-high">high</td>
         </tr>
@@ -114,6 +314,7 @@
             <td>3</td>
             <td>66.7%</td>
             <td>48.6%</td>
+            <td>51.4%</td>
             <td class="risk-elevated">ELEVATED</td>
             <td class="conf-medium">medium</td>
         </tr>
@@ -127,6 +328,7 @@
             <td>4</td>
             <td>33.3%</td>
             <td>30.0%</td>
+            <td>70.0%</td>
             <td class="risk-watch">WATCH</td>
             <td class="conf-high">high</td>
         </tr>
@@ -140,6 +342,7 @@
             <td>10</td>
             <td>25.0%</td>
             <td>24.1%</td>
+            <td>75.9%</td>
             <td class="risk-watch">WATCH</td>
             <td class="conf-high">high</td>
         </tr>
@@ -153,6 +356,7 @@
             <td>4</td>
             <td>18.2%</td>
             <td>17.5%</td>
+            <td>82.5%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-medium">medium</td>
         </tr>
@@ -166,6 +370,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>13.3%</td>
+            <td>86.7%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -179,6 +384,7 @@
             <td>1</td>
             <td>0.0%</td>
             <td>13.3%</td>
+            <td>86.7%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -192,6 +398,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>13.3%</td>
+            <td>86.7%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -205,6 +412,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>13.3%</td>
+            <td>86.7%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -218,6 +426,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>13.3%</td>
+            <td>86.7%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -231,6 +440,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>13.3%</td>
+            <td>86.7%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -244,6 +454,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>13.3%</td>
+            <td>86.7%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -257,6 +468,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>11.4%</td>
+            <td>88.6%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -270,6 +482,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>11.4%</td>
+            <td>88.6%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -283,6 +496,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>11.4%</td>
+            <td>88.6%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-low">low</td>
         </tr>
@@ -296,6 +510,7 @@
             <td>0</td>
             <td>10.0%</td>
             <td>10.5%</td>
+            <td>89.5%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -309,6 +524,7 @@
             <td>1</td>
             <td>7.1%</td>
             <td>9.5%</td>
+            <td>90.5%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-medium">medium</td>
         </tr>
@@ -322,6 +538,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>8.0%</td>
+            <td>92.0%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-medium">medium</td>
         </tr>
@@ -335,6 +552,7 @@
             <td>49</td>
             <td>7.5%</td>
             <td>7.6%</td>
+            <td>92.4%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -348,6 +566,7 @@
             <td>0</td>
             <td>6.5%</td>
             <td>7.5%</td>
+            <td>92.5%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -361,6 +580,7 @@
             <td>4</td>
             <td>4.5%</td>
             <td>6.7%</td>
+            <td>93.3%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -374,6 +594,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>6.7%</td>
+            <td>93.3%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-medium">medium</td>
         </tr>
@@ -387,6 +608,7 @@
             <td>0</td>
             <td>4.3%</td>
             <td>6.4%</td>
+            <td>93.6%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -400,6 +622,7 @@
             <td>0</td>
             <td>3.6%</td>
             <td>4.2%</td>
+            <td>95.8%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -413,6 +636,7 @@
             <td>1</td>
             <td>3.1%</td>
             <td>4.0%</td>
+            <td>96.0%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -426,6 +650,7 @@
             <td>5</td>
             <td>2.8%</td>
             <td>3.2%</td>
+            <td>96.8%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -439,6 +664,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>2.5%</td>
+            <td>97.5%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -452,6 +678,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>1.5%</td>
+            <td>98.5%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -465,6 +692,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>1.4%</td>
+            <td>98.6%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -478,6 +706,7 @@
             <td>0</td>
             <td>0.0%</td>
             <td>0.9%</td>
+            <td>99.1%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
@@ -491,11 +720,13 @@
             <td>0</td>
             <td>0.0%</td>
             <td>0.0%</td>
+            <td>100.0%</td>
             <td class="risk-maintain">MAINTAIN</td>
             <td class="conf-high">high</td>
         </tr>
     </table>
 
+    <!-- ACUTE TRIGGERS -->
     <h2>Acute Circuit-Breakers (Instantaneous Triggers)</h2>
     <p style="color: #888; font-size: 0.9em; margin-bottom: 10px;">
         Agent 2 (Biological) or Agent 3 (Cognitive) only. Triggered when latest entry has friction ≥ 4
@@ -526,74 +757,6 @@
             <td>Activation</td>
             <td class="friction-high">5</td>
             <td>friction 5 >= 4</td>
-        </tr>
-    </table>
-
-    <h2>Goals — Agent 0: Horizon / Goals Node</h2>
-    <table>
-        <tr><th>DateTime</th><th>Event</th><th>Status</th><th>Friction</th></tr>
-
-        <tr>
-            <td>2026-10-20 08:30</td>
-            <td>6-month goals established across architecture</td>
-            <td class="status-success">Success</td>
-            <td class="friction-med">3</td>
-        </tr>
-
-        <tr>
-            <td>2026-10-20 08:30</td>
-            <td>Agent 1/Relocation: Execute departure from England toward Malta/Cayman Islands</td>
-            <td class="status-partial">Partial</td>
-            <td class="friction-high">4</td>
-        </tr>
-
-        <tr>
-            <td>2026-10-20 08:30</td>
-            <td>Agent 2/Exercise: Daily physical output and exercise routine for weight loss</td>
-            <td class="status-partial">Partial</td>
-            <td class="friction-med">3</td>
-        </tr>
-
-        <tr>
-            <td>2026-10-20 08:30</td>
-            <td>Agent 3/7Agent: Transition AI from pseudo-agents to functional action agents</td>
-            <td class="status-partial">Partial</td>
-            <td class="friction-med">3</td>
-        </tr>
-
-        <tr>
-            <td>2026-10-20 08:30</td>
-            <td>Agent 4/TradingAI: Generate relocation capital within 6 months</td>
-            <td class="status-partial">Partial</td>
-            <td class="friction-high">4</td>
-        </tr>
-
-        <tr>
-            <td>2026-10-20 08:30</td>
-            <td>Agent 6/Static Filter: Refine institutional logic and manage external interfaces</td>
-            <td class="status-partial">Partial</td>
-            <td class="friction-med">3</td>
-        </tr>
-
-        <tr>
-            <td>2026-10-20 08:30</td>
-            <td>Agent 7/Momentum: Increase active utilization of temporal tracking</td>
-            <td class="status-partial">Partial</td>
-            <td class="friction-low">2</td>
-        </tr>
-
-        <tr>
-            <td>2026-10-20 08:00</td>
-            <td>Goals financial</td>
-            <td class="status-success">Success</td>
-            <td class="friction-low">1</td>
-        </tr>
-
-        <tr>
-            <td>2026-03-20 18:27</td>
-            <td>32" Waistline and Environmental Stability now primary.</td>
-            <td class="status-success">Success</td>
-            <td class="friction-high">4</td>
         </tr>
     </table>
 
@@ -863,7 +1026,7 @@
         </tr>
 
     <div class="generated">
-        Generated: 2026-12-04 20:00 | Source: Obsidian Vault logs/
+        Generated: 2026-12-04 20:00 | Source: Obsidian Vault logs/ + SeedAI goals.md
         <br>Run <code>python scripts/dashboard.py</code> to refresh daily.
     </div>
 </div>
