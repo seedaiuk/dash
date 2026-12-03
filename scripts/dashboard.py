@@ -950,7 +950,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <div class="footer">
         Generated {now.strftime('%Y-%m-%d %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md<br>
-        Run <code>python scripts/dashboard.py</code> to refresh daily.
+        <span style="margin-top:8px; display:block;">© seedAIuk Ltd 2026. All rights reserved.</span>
     </div>
 </div>
 
