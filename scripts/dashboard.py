@@ -666,7 +666,7 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 24px;
         box-shadow: var(--shadow);
         position: relative;
-        overflow: hidden;
+        overflow: visible;
     }}
     .goal-panel:hover {{ box-shadow: var(--shadow-hover); }}
     .goal-panel.blocked {{ border-color: #fca5a5; }}
