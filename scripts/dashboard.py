@@ -407,12 +407,12 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="ring-side">{ring}</div>
                 <div class="stats-side">
                     <div class="stat-item">
-                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                        <div class="stat-label">Smoothed Success</div>
-                    </div>
-                    <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
                         <div class="stat-label">Recent Success (30d)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
+                        <div class="stat-label">Smoothed Success</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['time_factor']*100:.0f}%</div>
