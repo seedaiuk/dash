@@ -457,7 +457,7 @@ def build_html(entries: list[dict], phase_info: dict,
             rag_label = "Very Low"
 
         html = f"""
-        <article class="goal-panel {'blocked' if blocked else ''}">
+        <article class="goal-panel {'blocked' if blocked else ''} {'warn-low' if pct < 60 else ''}">
             <div class="panel-header">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
@@ -720,6 +720,10 @@ def build_html(entries: list[dict], phase_info: dict,
         position: absolute;
         top: 0; left: 0; right: 0; height: 4px;
         background: var(--danger);
+    }}
+    .goal-panel.warn-low {{
+        background: #fffbeb;
+        border-color: #fde68a;
     }}
 
     .panel-header {{
