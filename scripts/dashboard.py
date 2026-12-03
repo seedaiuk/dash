@@ -971,33 +971,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <div class="grid">
-        <div class="stat-card">
-            <div class="stat-value">{len(entries):,}</div>
-            <div class="stat-label">Total Log Entries</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{len(recent_30d)}</div>
-            <div class="stat-label">Entries (30 Days)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value {'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}">{avg_f:.1f}</div>
-            <div class="stat-label">Avg Friction (30d)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value {'stat-value-danger' if hf_count > 0 else 'stat-value-success'}">{hf_count}</div>
-            <div class="stat-label">High Friction (≥4)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{status_30d.get('Success', 0)}</div>
-            <div class="stat-label">Successes (30d)</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value">{status_30d.get('Partial', 0) + status_30d.get('Fail', 0)}</div>
-            <div class="stat-label">Partial + Fail (30d)</div>
-        </div>
-    </div>
-
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="section-title"><div class="dot"></div><h2>Goal Completion Probability</h2></div>
@@ -1025,6 +998,34 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 
 
+
+    <!-- STAT GRID -->
+    <div class="grid">
+        <div class="stat-card">
+            <div class="stat-value">{len(entries):,}</div>
+            <div class="stat-label">Total Log Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{len(recent_30d)}</div>
+            <div class="stat-label">Entries (30 Days)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value {'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}">{avg_f:.1f}</div>
+            <div class="stat-label">Avg Friction (30d)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value {'stat-value-danger' if hf_count > 0 else 'stat-value-success'}">{hf_count}</div>
+            <div class="stat-label">High Friction (≥4)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{status_30d.get('Success', 0)}</div>
+            <div class="stat-label">Successes (30d)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{status_30d.get('Partial', 0) + status_30d.get('Fail', 0)}</div>
+            <div class="stat-label">Partial + Fail (30d)</div>
+        </div>
+    </div>
 
     <div class="footer">
         Generated {now.strftime('%d/%m/%Y %H:%M')} | Source: Obsidian Vault logs/ + SeedAI goals.md<br>
