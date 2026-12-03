@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>7-Agent Vault Dashboard</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0a0a0a; color: #e0e0e0; padding: 20px; }
+    h1 { color: #00ff41; text-align: center; margin-bottom: 10px; }
+    h2 { color: #00ccff; border-bottom: 1px solid #333; padding-bottom: 5px; margin: 25px 0 15px 0; }
+    h3 { color: #ff9900; margin: 15px 0 8px 0; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    .phase-badge { display: inline-block; padding: 8px 16px; border-radius: 4px; font-weight: bold; margin-bottom: 20px; }
+    .phase-0 { background: #0066cc; color: white; }
+    .phase-1 { background: #009933; color: white; }
+    .phase-2 { background: #cc6600; color: white; }
+    .phase-3 { background: #660099; color: white; }
+    .phase-4 { background: #990066; color: white; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+    .stat-card { background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 15px; }
+    .stat-value { font-size: 2em; font-weight: bold; color: #00ff41; }
+    .stat-label { color: #aaa; font-size: 0.9em; }
+    .agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 25px; }
+    .agent-item { background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 12px; text-align: center; }
+    .agent-count { font-size: 1.5em; font-weight: bold; }
+    .agent-name { color: #aaa; font-size: 0.85em; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #333; }
+    th { background: #1a1a1a; color: #00ff41; font-size: 0.9em; }
+    tr:hover { background: #1a1a1a; }
+    .friction-high { color: #cc0000; font-weight: bold; }
+    .friction-med { color: #cc9900; font-weight: bold; }
+    .friction-low { color: #009933; }
+    .status-success { color: #009933; }
+    .status-partial { color: #cc9900; }
+    .status-fail { color: #cc0000; }
+    .alert { background: #2a1a1a; border: 1px solid #cc0000; border-radius: 6px; padding: 15px; margin-bottom: 20px; }
+    .alert h3 { color: #ff6666; margin-top: 0; }
+    .generated { text-align: center; color: #666; font-size: 0.85em; margin-top: 30px; }
+    .phase-note { font-style: italic; color: #888; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>7-Agent Vault Dashboard</h1>
+    <div class="phase-badge phase-3">
+        Phase 3: Integration — Confidence: High
+        <span class="phase-note">(1145 entries in last 30 days)</span>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">5,698</div>
+            <div class="stat-label">Total Log Entries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">1145</div>
+            <div class="stat-label">Entries (Last 30 Days)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">1.07</div>
+            <div class="stat-label">Avg Friction (30d)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value friction-high">2</div>
+            <div class="stat-label">High Friction (≥4)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">1071</div>
+            <div class="stat-label">Success (30d)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">73</div>
+            <div class="stat-label">Partial + Fail (30d)</div>
+        </div>
+    </div>
+
+    <h2>Agent Breakdown (Last 30 Days)</h2>
+    <div class="agent-grid">
+
+        <div class="agent-item" style="border-left: 4px solid #0066cc;">
+            <div class="agent-count" style="color: #0066cc;">85</div>
+            <div class="agent-name">Horizon</div>
+            <div style="font-size: 0.8em; color: #666;">7%</div>
+        </div>
+
+        <div class="agent-item" style="border-left: 4px solid #009933;">
+            <div class="agent-count" style="color: #009933;">1</div>
+            <div class="agent-name">Environmental</div>
+            <div style="font-size: 0.8em; color: #666;">0%</div>
+        </div>
+
+        <div class="agent-item" style="border-left: 4px solid #cc0000;">
+            <div class="agent-count" style="color: #cc0000;">48</div>
+            <div class="agent-name">Biological</div>
+            <div style="font-size: 0.8em; color: #666;">4%</div>
+        </div>
+
+        <div class="agent-item" style="border-left: 4px solid #cc6600;">
+            <div class="agent-count" style="color: #cc6600;">917</div>
+            <div class="agent-name">Cognitive</div>
+            <div style="font-size: 0.8em; color: #666;">80%</div>
+        </div>
+
+        <div class="agent-item" style="border-left: 4px solid #660099;">
+            <div class="agent-count" style="color: #660099;">16</div>
+            <div class="agent-name">Financial</div>
+            <div style="font-size: 0.8em; color: #666;">1%</div>
+        </div>
+
+        <div class="agent-item" style="border-left: 4px solid #996600;">
+            <div class="agent-count" style="color: #996600;">70</div>
+            <div class="agent-name">Pending</div>
+            <div style="font-size: 0.8em; color: #666;">6%</div>
+        </div>
+
+        <div class="agent-item" style="border-left: 4px solid #006699;">
+            <div class="agent-count" style="color: #006699;">7</div>
+            <div class="agent-name">Social</div>
+            <div style="font-size: 0.8em; color: #666;">1%</div>
+        </div>
+
+        <div class="agent-item" style="border-left: 4px solid #990066;">
+            <div class="agent-count" style="color: #990066;">1</div>
+            <div class="agent-name">Temporal</div>
+            <div style="font-size: 0.8em; color: #666;">0%</div>
+        </div>
+    </div>
+
+    <h2>Top Nodes (Last 30 Days)</h2>
+    <table>
+        <tr><th>Agent</th><th>Node</th><th>Entries</th></tr>
+<tr><td>Cognitive</td><td>Entertainment</td><td>884</td></tr><tr><td>Horizon</td><td>Logic Filter</td><td>85</td></tr><tr><td>Pending</td><td>Task Sequencing</td><td>67</td></tr><tr><td>Cognitive</td><td>Relaxation</td><td>25</td></tr><tr><td>Biological</td><td>Exercise</td><td>17</td></tr><tr><td>Financial</td><td>Procurement</td><td>14</td></tr><tr><td>Biological</td><td>Hydration</td><td>13</td></tr><tr><td>Biological</td><td>Food</td><td>11</td></tr><tr><td>Cognitive</td><td>7Agent</td><td>6</td></tr><tr><td>Biological</td><td>Hygiene</td><td>5</td></tr><tr><td>Social</td><td>Institutional</td><td>5</td></tr><tr><td>Pending</td><td>Queue</td><td>3</td></tr>    </table>
+
+    <h2>Monthly Entry Trend (Last 6 Months)</h2>
+    <table>
+        <tr><th>Month</th><th>Entries</th></tr>
+<tr><td>2026-11</td><td>1082</td></tr><tr><td>2026-12</td><td>63</td></tr>    </table>
+
+    <h2>Recent Entries (Last 14 Days, Newest First)</h2>
+    <table>
+        <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Status</th><th>Friction</th></tr>
+
+        <tr>
+            <td>2026-12-04 20:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>stop drinking 2 hours before bed.</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-04 19:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Chamomile</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-04 16:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Taper drink down sharply</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-04 14:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Stop coffee</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-04 13:00</td>
+            <td>Cognitive / Entertainment</td>
+            <td>🏎 FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026 - Practice 2 @ United Ar...</td>
+            <td class="status-success">Success</td>
+            <td class="friction-low">1</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-04 12:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Phone call from PIP</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-04 09:30</td>
+            <td>Cognitive / Entertainment</td>
+            <td>🏎 FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2026 - Practice 1 @ United Ar...</td>
+            <td class="status-success">Success</td>
+            <td class="friction-low">1</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-04 08:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Shoulder excercises</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 21:30</td>
+            <td>Horizon / Logic Filter</td>
+            <td>HealthKit import crewate new vault to test first</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 20:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>stop drinking 2 hours before bed.</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 19:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Chamomile</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 17:15</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Passport</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 16:30</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Solicitors</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 16:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Taper drink down sharply</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 14:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>SPARK Yoga @ Virgin Active Fulham Pools, Normand Park, Lillie Rd, London SW6 ...</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 14:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Stop coffee</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 12:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Lauren: Warm Home Discount</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 10:30</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Sort redress. need to be an esier way of inputing data - skill?</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 09:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>sainsburys refund</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 08:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Shoulder excercises</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 08:00</td>
+            <td>Biological / Exercise</td>
+            <td>shoulder excercises</td>
+            <td class="status-success">Success</td>
+            <td class="friction-low">1</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-03 06:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>import watch+hositroy of old aiproductions</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 20:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>stop drinking 2 hours before bed.</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 20:00</td>
+            <td>Biological / Hydration</td>
+            <td>stop drinking 2 hours before bed.</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 19:00</td>
+            <td>Horizon / Logic Filter</td>
+            <td>Chamomile</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 18:00</td>
+            <td>Social / Institutional</td>
+            <td>Solicitors</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 16:30</td>
+            <td>Horizon / Logic Filter</td>
+            <td>new razor</td>
+            <td class="status-partial">Partial</td>
+            <td class="friction-low">2</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 16:00</td>
+            <td>Biological / Hydration</td>
+            <td>Taper drink down sharply</td>
+            <td class="status-success">Success</td>
+            <td class="friction-low">1</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 15:00</td>
+            <td>Biological / Telemetry</td>
+            <td>fix iphone phots. need to id content in turn with gps data</td>
+            <td class="status-success">Success</td>
+            <td class="friction-low">1</td>
+        </tr>
+
+        <tr>
+            <td>2026-12-02 14:00</td>
+            <td>Biological / Hydration</td>
+            <td>Stop coffee</td>
+            <td class="status-success">Success</td>
+            <td class="friction-low">1</td>
+        </tr>
+
+    <div class="alert">
+        <h3>⚠ High Friction Alerts (Last 30 Days)</h3>
+        <table>
+            <tr><th>DateTime</th><th>Agent / Node</th><th>Event</th><th>Friction</th></tr>
+
+            <tr>
+                <td>2026-11-29 10:02</td>
+                <td>Biological / Night Reset</td>
+                <td>Bad sleep, very irritable</td>
+                <td class="friction-high">5</td>
+            </tr>
+
+            <tr>
+                <td>2026-11-07 23:53</td>
+                <td>Social / Interpersonal</td>
+                <td>Welcome to the Google Drive app Here you'll get notifications for new comments,</td>
+                <td class="friction-high">4</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="generated">
+        Generated: 2026-12-04 20:00 | Source: Obsidian Vault logs/
+        <br>Run <code>python scripts/dashboard.py</code> to refresh daily.
+    </div>
+</div>
+</body>
+</html>
