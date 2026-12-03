@@ -15,6 +15,7 @@ Output: dashboard.html (vault root + Desktop copy)
 from __future__ import annotations
 
 import base64
+import json
 import re
 import subprocess
 import sys
@@ -449,6 +450,8 @@ def build_html(entries: list[dict], phase_info: dict,
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>7-Agent Predictive Dashboard</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="shortcut icon" href="favicon.ico">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -1005,35 +1008,66 @@ def build_html(entries: list[dict], phase_info: dict,
 NETLIFY_DIR = Path(r"C:\darren")
 NETLIFY_INDEX = NETLIFY_DIR / "index.html"
 NETLIFY_LOGO = NETLIFY_DIR / "logo.png"
+NETLIFY_FAVICON = NETLIFY_DIR / "favicon.ico"
 NETLIFY_CMD = r"C:\Users\vivobook\AppData\Roaming\npm\netlify.cmd"
 
 
-def deploy_to_netlify(html: str) -> None:
-    """Copy dashboard + logo to C:\\darren and deploy to Netlify production.
+def file_exists_on_netlify(filename: str) -> bool:
+    """Check if a file exists in the current Netlify production deploy."""
+    try:
+        result = subprocess.run(
+            [NETLIFY_CMD, "api", "listSiteFiles", "--data", '{}'],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=30,
+            shell=True,
+        )
+        if result.returncode == 0:
+            data = json.loads(result.stdout)
+            files = data if isinstance(data, list) else data.get("files", [])
+            return any(
+                f.get("name") == filename or f.get("path") == filename
+                for f in files
+            )
+    except Exception:
+        pass
+    return True  # Default to upload if check fails
 
-    logo.png is only (re)written if it differs from the source — Netlify
-    deduplicates unchanged assets on deploy, so re-uploading an identical
-    image is skipped automatically.
-    """
+
+def upload_if_needed(local_path: Path, remote_name: str) -> bool:
+    """Copy local file to C:\\darren only if it doesn't exist remotely
+    or differs from what's already there. Returns True if written, False if skipped."""
+    if not local_path.exists():
+        print(f"WARNING: {local_path} not found, skipping {remote_name}")
+        return False
+
+    if file_exists_on_netlify(remote_name):
+        dest = NETLIFY_DIR / remote_name
+        if dest.exists():
+            existing = dest.read_bytes()
+            source = local_path.read_bytes()
+            if existing == source:
+                print(f"Skipping {remote_name} — already on Netlify")
+                return False
+
+    dest = NETLIFY_DIR / remote_name
+    dest.write_bytes(local_path.read_bytes())
+    print(f"Written: {dest}")
+    return True
+
+
+def deploy_to_netlify(html: str) -> None:
+    """Copy dashboard + logo + favicon to C:\\darren and deploy to Netlify production."""
     try:
         NETLIFY_DIR.mkdir(parents=True, exist_ok=True)
 
         NETLIFY_INDEX.write_text(html, encoding="utf-8")
         print(f"Written: {NETLIFY_INDEX}")
 
-        logo_needs_upload = True
-        if NETLIFY_LOGO.exists() and LOGO_FILE.exists():
-            existing = NETLIFY_LOGO.read_bytes()
-            source = LOGO_FILE.read_bytes()
-            if existing == source:
-                logo_needs_upload = False
-                print(f"Skipping logo — already on Netlify ({NETLIFY_LOGO})")
-
-        if logo_needs_upload and LOGO_FILE.exists():
-            NETLIFY_LOGO.write_bytes(LOGO_FILE.read_bytes())
-            print(f"Written: {NETLIFY_LOGO}")
-        elif logo_needs_upload:
-            print(f"WARNING: {LOGO_FILE} not found, skipping logo copy")
+        upload_if_needed(LOGO_FILE, "logo.png")
+        upload_if_needed(LOGO_FILE, "favicon.ico")
 
         result = subprocess.run(
             [NETLIFY_CMD, "deploy", "--dir", str(NETLIFY_DIR), "--prod"],
