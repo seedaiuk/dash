@@ -1,27 +1,27 @@
 ---
 datetime: 2026-11-16 14:30
-agent_number: '0'
-agent_name: Horizon
-agent_node: Logic Filter
+agent_number: '4'
+agent_name: Financial
+agent_node: Revenue
 event: Universal Credit phone appointment
 event_value: '60'
 event_metric: min
 status: Partial
-friction: '2'
+friction: '1'
 event_id_native: gcal:42frao84ci1mv7p74kb9fh8ii5
-agent: Horizon
-node: Logic Filter
+agent: Financial
+node: Revenue
 ---
 
 # Event: Universal Credit phone appointment
 
-Logged **2026-11-16 14:30** by **Agent 0 – Horizon** › Node: **Logic Filter**
+Logged **2026-11-16 14:30** by **Agent 4 – Financial** › Node: **Revenue**
 
 - **Event:** Universal Credit phone appointment
-- **Agent/Node:** Horizon / Logic Filter
+- **Agent/Node:** Financial / Revenue
 - **Value:** 60 min
 - **Status:** Partial
-- **Friction:** 2 / 5
+- **Friction:** 1 / 5
 
-[[Horizon]]
-[[Logic Filter]]
+[[Financial]]
+[[Revenue]]

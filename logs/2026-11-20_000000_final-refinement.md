@@ -1,27 +1,27 @@
 ---
 datetime: 2026-11-20 00:00
-agent_number: '0'
-agent_name: Horizon
-agent_node: Logic Filter
+agent_number: '3'
+agent_name: Cognitive
+agent_node: 7Agent
 event: Final Refinement
 event_value: '30240'
 event_metric: min
 status: Partial
-friction: '2'
+friction: '1'
 event_id_native: gcal:76de1tvql3nf2vi2pg1knqome0
-agent: Horizon
-node: Logic Filter
+agent: Cognitive
+node: 7Agent
 ---
 
 # Event: Final Refinement
 
-Logged **2026-11-20 00:00** by **Agent 0 – Horizon** › Node: **Logic Filter**
+Logged **2026-11-20 00:00** by **Agent 3 – Cognitive** › Node: **7Agent**
 
 - **Event:** Final Refinement
-- **Agent/Node:** Horizon / Logic Filter
+- **Agent/Node:** Cognitive / 7Agent
 - **Value:** 30240 min
 - **Status:** Partial
-- **Friction:** 2 / 5
+- **Friction:** 1 / 5
 
-[[Horizon]]
-[[Logic Filter]]
+[[Cognitive]]
+[[7Agent]]

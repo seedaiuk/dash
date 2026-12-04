@@ -7,7 +7,7 @@ event: Travel to Blackfriars station @ West Brompton
 event_value: '9'
 event_metric: min
 status: Partial
-friction: '2'
+friction: '3'
 event_id_native: gcal:eb1nrebgp6o5e8938r3h1iagj8
 agent: Horizon
 node: Logic Filter
@@ -21,7 +21,7 @@ Logged **2026-11-07 17:00** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Agent/Node:** Horizon / Logic Filter
 - **Value:** 9 min
 - **Status:** Partial
-- **Friction:** 2 / 5
+- **Friction:** 3 / 5
 
 [[Horizon]]
 [[Logic Filter]]

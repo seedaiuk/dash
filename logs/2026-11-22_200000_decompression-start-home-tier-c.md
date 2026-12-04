@@ -7,7 +7,7 @@ event: Decompression Start (Home Tier C)
 event_value: '2940'
 event_metric: min
 status: Partial
-friction: '2'
+friction: '1'
 event_id_native: gcal:7fd4n77t3embluch9nr51v0mn5
 agent: Horizon
 node: Logic Filter
@@ -21,7 +21,7 @@ Logged **2026-11-22 20:00** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Agent/Node:** Horizon / Logic Filter
 - **Value:** 2940 min
 - **Status:** Partial
-- **Friction:** 2 / 5
+- **Friction:** 1 / 5
 
 [[Horizon]]
 [[Logic Filter]]

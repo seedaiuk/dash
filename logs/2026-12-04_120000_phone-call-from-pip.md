@@ -4,7 +4,7 @@ agent_number: '5'
 agent_name: Pending
 agent_node: Task Sequencing
 event: Phone call from PIP
-event_value: '60'
+event_value: '30'
 event_metric: min
 status: Success
 friction: '1'
@@ -19,7 +19,7 @@ Logged **2026-12-04 12:00** by **Agent 5 – Pending** › Node: **Task Sequenci
 
 - **Event:** Phone call from PIP
 - **Agent/Node:** Pending / Task Sequencing
-- **Value:** 60 min
+- **Value:** 30 min
 - **Status:** Success
 - **Friction:** 1 / 5
 

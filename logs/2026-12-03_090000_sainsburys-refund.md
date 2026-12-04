@@ -1,27 +1,27 @@
 ---
-datetime: 2026-12-04 17:45
-agent_number: '0'
-agent_name: Horizon
-agent_node: Logic Filter
+datetime: 2026-12-04 16:45
+agent_number: '2'
+agent_name: Biological
+agent_node: Food
 event: sainsburys refund
 event_value: '75'
 event_metric: min
 status: Partial
-friction: '2'
+friction: '1'
 event_id_native: gcal:52fluaaefhnmgg27o432ulmp3e
-agent: Horizon
-node: Logic Filter
+agent: Biological
+node: Food
 ---
 
 # Event: sainsburys refund
 
-Logged **2026-12-04 17:45** by **Agent 0 – Horizon** › Node: **Logic Filter**
+Logged **2026-12-04 16:45** by **Agent 2 – Biological** › Node: **Food**
 
 - **Event:** sainsburys refund
-- **Agent/Node:** Horizon / Logic Filter
+- **Agent/Node:** Biological / Food
 - **Value:** 75 min
 - **Status:** Partial
-- **Friction:** 2 / 5
+- **Friction:** 1 / 5
 
-[[Horizon]]
-[[Logic Filter]]
+[[Biological]]
+[[Food]]

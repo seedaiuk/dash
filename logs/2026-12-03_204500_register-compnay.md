@@ -7,7 +7,7 @@ event: register  compnay
 event_value: '60'
 event_metric: min
 status: Partial
-friction: '2'
+friction: '1'
 event_id_native: gcal:56ncrm2tdompp7qsgq4jcfd27v
 agent: Horizon
 node: Logic Filter
@@ -21,7 +21,7 @@ Logged **2026-12-04 21:00** by **Agent 0 – Horizon** › Node: **Logic Filter*
 - **Agent/Node:** Horizon / Logic Filter
 - **Value:** 60 min
 - **Status:** Partial
-- **Friction:** 2 / 5
+- **Friction:** 1 / 5
 
 [[Horizon]]
 [[Logic Filter]]

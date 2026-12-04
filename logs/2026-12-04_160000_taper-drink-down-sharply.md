@@ -1,27 +1,27 @@
 ---
 datetime: 2026-12-04 16:00
-agent_number: '0'
-agent_name: Horizon
-agent_node: Logic Filter
+agent_number: '2'
+agent_name: Biological
+agent_node: Hydration
 event: Taper drink down sharply
 event_value: '30'
 event_metric: min
 status: Partial
-friction: '2'
+friction: '1'
 event_id_native: gcal:447csujl2kbblsvq14q353s87j_20261204T160000Z
-agent: Horizon
-node: Logic Filter
+agent: Biological
+node: Hydration
 ---
 
 # Event: Taper drink down sharply
 
-Logged **2026-12-04 16:00** by **Agent 0 – Horizon** › Node: **Logic Filter**
+Logged **2026-12-04 16:00** by **Agent 2 – Biological** › Node: **Hydration**
 
 - **Event:** Taper drink down sharply
-- **Agent/Node:** Horizon / Logic Filter
+- **Agent/Node:** Biological / Hydration
 - **Value:** 30 min
 - **Status:** Partial
-- **Friction:** 2 / 5
+- **Friction:** 1 / 5
 
-[[Horizon]]
-[[Logic Filter]]
+[[Biological]]
+[[Hydration]]
