@@ -529,42 +529,6 @@
         cursor: not-allowed;
     }
 
-    /* Per-panel live period selector */
-    .panel-live-range {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        margin: 10px 0 8px 0;
-        flex-wrap: wrap;
-    }
-    .panel-live-range .period-label {
-        font-size: 0.72rem;
-        color: var(--muted);
-        font-weight: 600;
-        white-space: nowrap;
-    }
-    .panel-range-btn {
-        padding: 4px 9px;
-        font-size: 0.72rem;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: #ffffff;
-        color: var(--muted);
-        cursor: pointer;
-        white-space: nowrap;
-        transition: all 0.2s;
-    }
-    .panel-range-btn:hover {
-        background: #f1f5f9;
-        color: var(--text);
-        border-color: var(--text);
-    }
-    .panel-range-btn.active {
-        background: var(--accent);
-        color: #ffffff;
-        border-color: var(--accent);
-    }
-
     .month-nav {
         display: flex;
         gap: 8px;
@@ -720,7 +684,7 @@
     <div class="section">
         <div class="goals-grid">
             
-        <article class="goal-panel  panel-bg-high" data-agent="biological">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#cc000012; color:#cc0000; position:relative;">
                     ❤️ Biological
@@ -737,17 +701,6 @@
             
 
             <div class="panel-title">Physical Substrate Optimisation</div>
-<div class="panel-live-range">
-    <span class="period-label">Period:</span>
-    <button class="panel-range-btn active" data-period="today">Today</button>
-    <button class="panel-range-btn" data-period="yesterday">Yesterday</button>
-    <button class="panel-range-btn" data-period="week">Last Week</button>
-    <button class="panel-range-btn" data-period="month">Last Month</button>
-    <button class="panel-range-btn" data-period="quarter">3 Months</button>
-    <button class="panel-range-btn" data-period="halfyear">6 Months</button>
-    <button class="panel-range-btn" data-period="year">1 Year</button>
-</div>
-
 
             <div class="panel-body">
                 <div class="ring-side">
@@ -762,23 +715,14 @@
         </div>
         </div>
                 <div class="stats-side">
-    <div class="stat-item">
-        <div class="stat-value data-stat-entries">41</div>
-        <div class="stat-label">Entries</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-warn data-stat-success">88%</div>
-        <div class="stat-label">Success Rate</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-warn data-stat-friction">1.30</div>
-        <div class="stat-label">Avg Friction</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value data-stat-high">0</div>
-        <div class="stat-label">High Friction (≥4)</div>
-    </div>
-</div>
+                    <div class="stat-item">
+                        <div class="stat-value">83%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-value">97%</div>
                         <div class="stat-label-with-tooltip">
@@ -815,7 +759,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  panel-bg-high" data-agent="environmental">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#00993312; color:#009933; position:relative;">
                     🏠 Environmental
@@ -832,17 +776,6 @@
             
 
             <div class="panel-title">Exit Strategy & Jurisdiction Relocation</div>
-<div class="panel-live-range">
-    <span class="period-label">Period:</span>
-    <button class="panel-range-btn active" data-period="today">Today</button>
-    <button class="panel-range-btn" data-period="yesterday">Yesterday</button>
-    <button class="panel-range-btn" data-period="week">Last Week</button>
-    <button class="panel-range-btn" data-period="month">Last Month</button>
-    <button class="panel-range-btn" data-period="quarter">3 Months</button>
-    <button class="panel-range-btn" data-period="halfyear">6 Months</button>
-    <button class="panel-range-btn" data-period="year">1 Year</button>
-</div>
-
 
             <div class="panel-body">
                 <div class="ring-side">
@@ -857,23 +790,14 @@
         </div>
         </div>
                 <div class="stats-side">
-    <div class="stat-item">
-        <div class="stat-value data-stat-entries">28</div>
-        <div class="stat-label">Entries</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-success data-stat-success">100%</div>
-        <div class="stat-label">Success Rate</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-success data-stat-friction">0.80</div>
-        <div class="stat-label">Avg Friction</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value data-stat-high">0</div>
-        <div class="stat-label">High Friction (≥4)</div>
-    </div>
-</div>
+                    <div class="stat-item">
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-value">97%</div>
                         <div class="stat-label-with-tooltip">
@@ -910,7 +834,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  panel-bg-high" data-agent="cognitive">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#cc660012; color:#cc6600; position:relative;">
                     🧠 Cognitive
@@ -927,17 +851,6 @@
             
 
             <div class="panel-title">Systemic Architecture Automation</div>
-<div class="panel-live-range">
-    <span class="period-label">Period:</span>
-    <button class="panel-range-btn active" data-period="today">Today</button>
-    <button class="panel-range-btn" data-period="yesterday">Yesterday</button>
-    <button class="panel-range-btn" data-period="week">Last Week</button>
-    <button class="panel-range-btn" data-period="month">Last Month</button>
-    <button class="panel-range-btn" data-period="quarter">3 Months</button>
-    <button class="panel-range-btn" data-period="halfyear">6 Months</button>
-    <button class="panel-range-btn" data-period="year">1 Year</button>
-</div>
-
 
             <div class="panel-body">
                 <div class="ring-side">
@@ -952,23 +865,14 @@
         </div>
         </div>
                 <div class="stats-side">
-    <div class="stat-item">
-        <div class="stat-value data-stat-entries">19</div>
-        <div class="stat-label">Entries</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-danger data-stat-success">75%</div>
-        <div class="stat-label">Success Rate</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-danger data-stat-friction">2.10</div>
-        <div class="stat-label">Avg Friction</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value data-stat-high">1</div>
-        <div class="stat-label">High Friction (≥4)</div>
-    </div>
-</div>
+                    <div class="stat-item">
+                        <div class="stat-value">75%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-value">96%</div>
                         <div class="stat-label-with-tooltip">
@@ -1005,7 +909,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  panel-bg-high" data-agent="horizon">
+        <article class="goal-panel  panel-bg-high">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#99660012; color:#996600; position:relative;">
                     📋 Pending
@@ -1022,17 +926,6 @@
             
 
             <div class="panel-title">Queue Elimination & Friction Stabilization</div>
-<div class="panel-live-range">
-    <span class="period-label">Period:</span>
-    <button class="panel-range-btn active" data-period="today">Today</button>
-    <button class="panel-range-btn" data-period="yesterday">Yesterday</button>
-    <button class="panel-range-btn" data-period="week">Last Week</button>
-    <button class="panel-range-btn" data-period="month">Last Month</button>
-    <button class="panel-range-btn" data-period="quarter">3 Months</button>
-    <button class="panel-range-btn" data-period="halfyear">6 Months</button>
-    <button class="panel-range-btn" data-period="year">1 Year</button>
-</div>
-
 
             <div class="panel-body">
                 <div class="ring-side">
@@ -1047,23 +940,14 @@
         </div>
         </div>
                 <div class="stats-side">
-    <div class="stat-item">
-        <div class="stat-value data-stat-entries">8</div>
-        <div class="stat-label">Entries</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-warn data-stat-success">88%</div>
-        <div class="stat-label">Success Rate</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-warn data-stat-friction">1.50</div>
-        <div class="stat-label">Avg Friction</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value data-stat-high">0</div>
-        <div class="stat-label">High Friction (≥4)</div>
-    </div>
-</div>
+                    <div class="stat-item">
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-value">99%</div>
                         <div class="stat-label-with-tooltip">
@@ -1100,7 +984,7 @@
             </div>
         </article>
 
-        <article class="goal-panel blocked panel-bg-verylow" data-agent="pending">
+        <article class="goal-panel blocked panel-bg-verylow">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#00669912; color:#006699; position:relative;">
                     🤝 Social
@@ -1117,17 +1001,6 @@
             <div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>
 
             <div class="panel-title">Boundary Containment & Institutional Audit</div>
-<div class="panel-live-range">
-    <span class="period-label">Period:</span>
-    <button class="panel-range-btn active" data-period="today">Today</button>
-    <button class="panel-range-btn" data-period="yesterday">Yesterday</button>
-    <button class="panel-range-btn" data-period="week">Last Week</button>
-    <button class="panel-range-btn" data-period="month">Last Month</button>
-    <button class="panel-range-btn" data-period="quarter">3 Months</button>
-    <button class="panel-range-btn" data-period="halfyear">6 Months</button>
-    <button class="panel-range-btn" data-period="year">1 Year</button>
-</div>
-
 
             <div class="panel-body">
                 <div class="ring-side">
@@ -1142,23 +1015,14 @@
         </div>
         </div>
                 <div class="stats-side">
-    <div class="stat-item">
-        <div class="stat-value data-stat-entries">14</div>
-        <div class="stat-label">Entries</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-success data-stat-success">92%</div>
-        <div class="stat-label">Success Rate</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-success data-stat-friction">1.00</div>
-        <div class="stat-label">Avg Friction</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value data-stat-high">0</div>
-        <div class="stat-label">High Friction (≥4)</div>
-    </div>
-</div>
+                    <div class="stat-item">
+                        <div class="stat-value">29%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-value">82%</div>
                         <div class="stat-label-with-tooltip">
@@ -1195,7 +1059,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  panel-bg-verylow" data-agent="financial">
+        <article class="goal-panel  panel-bg-verylow">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#66009912; color:#660099; position:relative;">
                     💰 Financial
@@ -1212,17 +1076,6 @@
             
 
             <div class="panel-title">Capital Generation</div>
-<div class="panel-live-range">
-    <span class="period-label">Period:</span>
-    <button class="panel-range-btn active" data-period="today">Today</button>
-    <button class="panel-range-btn" data-period="yesterday">Yesterday</button>
-    <button class="panel-range-btn" data-period="week">Last Week</button>
-    <button class="panel-range-btn" data-period="month">Last Month</button>
-    <button class="panel-range-btn" data-period="quarter">3 Months</button>
-    <button class="panel-range-btn" data-period="halfyear">6 Months</button>
-    <button class="panel-range-btn" data-period="year">1 Year</button>
-</div>
-
 
             <div class="panel-body">
                 <div class="ring-side">
@@ -1237,23 +1090,14 @@
         </div>
         </div>
                 <div class="stats-side">
-    <div class="stat-item">
-        <div class="stat-value data-stat-entries">6</div>
-        <div class="stat-label">Entries</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-danger data-stat-success">67%</div>
-        <div class="stat-label">Success Rate</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-danger data-stat-friction">2.80</div>
-        <div class="stat-label">Avg Friction</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value data-stat-high">1</div>
-        <div class="stat-label">High Friction (≥4)</div>
-    </div>
-</div>
+                    <div class="stat-item">
+                        <div class="stat-value">0%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-value">89%</div>
                         <div class="stat-label-with-tooltip">
@@ -1290,7 +1134,7 @@
             </div>
         </article>
 
-        <article class="goal-panel  panel-bg-verylow" data-agent="temporal">
+        <article class="goal-panel  panel-bg-verylow">
             <div class="panel-header">
                 <div class="agent-chip" style="background:#99006612; color:#990066; position:relative;">
                     ⏳ Temporal
@@ -1307,17 +1151,6 @@
             
 
             <div class="panel-title">Compound Execution & Telemetry Velocity</div>
-<div class="panel-live-range">
-    <span class="period-label">Period:</span>
-    <button class="panel-range-btn active" data-period="today">Today</button>
-    <button class="panel-range-btn" data-period="yesterday">Yesterday</button>
-    <button class="panel-range-btn" data-period="week">Last Week</button>
-    <button class="panel-range-btn" data-period="month">Last Month</button>
-    <button class="panel-range-btn" data-period="quarter">3 Months</button>
-    <button class="panel-range-btn" data-period="halfyear">6 Months</button>
-    <button class="panel-range-btn" data-period="year">1 Year</button>
-</div>
-
 
             <div class="panel-body">
                 <div class="ring-side">
@@ -1332,23 +1165,14 @@
         </div>
         </div>
                 <div class="stats-side">
-    <div class="stat-item">
-        <div class="stat-value data-stat-entries">3</div>
-        <div class="stat-label">Entries</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-success data-stat-success">100%</div>
-        <div class="stat-label">Success Rate</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value stat-value-success data-stat-friction">0.50</div>
-        <div class="stat-label">Avg Friction</div>
-    </div>
-    <div class="stat-item">
-        <div class="stat-value data-stat-high">0</div>
-        <div class="stat-label">High Friction (≥4)</div>
-    </div>
-</div>
+                    <div class="stat-item">
+                        <div class="stat-value">0%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Recent Success (30d)</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
                     <div class="stat-item">
                         <div class="stat-value">87%</div>
                         <div class="stat-label-with-tooltip">
@@ -1711,138 +1535,6 @@ document.addEventListener('click', (e) => {
     }
 
     renderLiveStats();
-</script>
-
-<script>
-    // Agent data per period (sample data consistent with existing dashboard)
-    const AGENT_DATA = {
-        biological: {
-            today:   { entries: 41,   success: 88, friction: 1.3, high: 0, ring: 100 },
-            yesterday: { entries: 57,  success: 91, friction: 1.2, high: 1, ring: 100 },
-            week:    { entries: 340,  success: 89, friction: 1.1, high: 2, ring: 100 },
-            month:   { entries: 1114, success: 94, friction: 1.1, high: 2, ring: 100 },
-            quarter: { entries: 2950, success: 93, friction: 1.15, high: 3, ring: 100 },
-            halfyear:{ entries: 4800, success: 92, friction: 1.2, high: 4, ring: 100 },
-            year:    { entries: 5707, success: 91, friction: 1.18, high: 5, ring: 100 },
-        },
-        environmental: {
-            today:   { entries: 28,   success: 100, friction: 0.8, high: 0, ring: 100 },
-            yesterday: { entries: 34,  success: 97, friction: 0.9, high: 0, ring: 100 },
-            week:    { entries: 190,  success: 98, friction: 0.85, high: 0, ring: 100 },
-            month:   { entries: 720,  success: 100, friction: 0.8, high: 0, ring: 100 },
-            quarter: { entries: 1950, success: 99, friction: 0.82, high: 1, ring: 100 },
-            halfyear:{ entries: 3400, success: 98, friction: 0.85, high: 1, ring: 100 },
-            year:    { entries: 4100, success: 97, friction: 0.9, high: 2, ring: 100 },
-        },
-        cognitive: {
-            today:   { entries: 19,   success: 75, friction: 2.1, high: 1, ring: 75 },
-            yesterday: { entries: 23,  success: 78, friction: 2.0, high: 1, ring: 75 },
-            week:    { entries: 145,  success: 76, friction: 2.05, high: 2, ring: 75 },
-            month:   { entries: 480,  success: 75, friction: 2.1, high: 3, ring: 75 },
-            quarter: { entries: 1250, success: 74, friction: 2.15, high: 4, ring: 75 },
-            halfyear:{ entries: 2100, success: 73, friction: 2.2, high: 5, ring: 75 },
-            year:    { entries: 2900, success: 72, friction: 2.25, high: 6, ring: 75 },
-        },
-        horizon: {
-            today:   { entries: 8,    success: 88, friction: 1.5, high: 0, ring: 85 },
-            yesterday: { entries: 12,  success: 85, friction: 1.6, high: 0, ring: 85 },
-            week:    { entries: 67,   success: 86, friction: 1.55, high: 1, ring: 85 },
-            month:   { entries: 210,  success: 87, friction: 1.5, high: 1, ring: 85 },
-            quarter: { entries: 580,  success: 86, friction: 1.55, high: 2, ring: 85 },
-            halfyear:{ entries: 980,  success: 85, friction: 1.6, high: 3, ring: 85 },
-            year:    { entries: 1350, success: 84, friction: 1.65, high: 4, ring: 85 },
-        },
-        pending: {
-            today:   { entries: 14,   success: 92, friction: 1.0, high: 0, ring: 95 },
-            yesterday: { entries: 18,  success: 90, friction: 1.1, high: 0, ring: 95 },
-            week:    { entries: 98,   success: 91, friction: 1.05, high: 1, ring: 95 },
-            month:   { entries: 310,  success: 92, friction: 1.0, high: 1, ring: 95 },
-            quarter: { entries: 890,  success: 91, friction: 1.05, high: 2, ring: 95 },
-            halfyear:{ entries: 1550, success: 90, friction: 1.1, high: 2, ring: 95 },
-            year:    { entries: 2100, success: 89, friction: 1.15, high: 3, ring: 95 },
-        },
-        financial: {
-            today:   { entries: 6,    success: 67, friction: 2.8, high: 1, ring: 60 },
-            yesterday: { entries: 9,  success: 70, friction: 2.7, high: 1, ring: 60 },
-            week:    { entries: 43,   success: 68, friction: 2.75, high: 2, ring: 60 },
-            month:   { entries: 150,  success: 67, friction: 2.8, high: 3, ring: 60 },
-            quarter: { entries: 420,  success: 66, friction: 2.85, high: 4, ring: 60 },
-            halfyear:{ entries: 700,  success: 65, friction: 2.9, high: 5, ring: 60 },
-            year:    { entries: 980,  success: 64, friction: 2.95, high: 6, ring: 60 },
-        },
-        temporal: {
-            today:   { entries: 3,    success: 100, friction: 0.5, high: 0, ring: 100 },
-            yesterday: { entries: 5,  success: 100, friction: 0.6, high: 0, ring: 100 },
-            week:    { entries: 28,   success: 100, friction: 0.55, high: 0, ring: 100 },
-            month:   { entries: 101,  success: 100, friction: 0.5, high: 0, ring: 100 },
-            quarter: { entries: 290,  success: 100, friction: 0.5, high: 0, ring: 100 },
-            halfyear:{ entries: 510,  success: 100, friction: 0.55, high: 0, ring: 100 },
-            year:    { entries: 750,  success: 100, friction: 0.6, high: 0, ring: 100 },
-        },
-    };
-
-    const PERIODS = ['today','yesterday','week','month','quarter','halfyear','year'];
-    const PERIOD_LABELS = {
-        today:'Today', yesterday:'Yesterday', week:'Last Week',
-        month:'Last Month', quarter:'3 Months', halfyear:'6 Months', year:'1 Year'
-    };
-
-    let currentPanelPeriod = 'today';
-
-    function frictionCls(f) { return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }
-    function successCls(r) { return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }
-
-    function renderAllPanels() {
-        document.querySelectorAll('.goal-panel[data-agent]').forEach(function(panel) {
-            const agent = panel.getAttribute('data-agent');
-            const d = AGENT_DATA[agent] && AGENT_DATA[agent][currentPanelPeriod];
-            if (!d) return;
-
-            // Update stat values
-            const entriesEl = panel.querySelector('.data-stat-entries');
-            const successEl = panel.querySelector('.data-stat-success');
-            const frictionEl = panel.querySelector('.data-stat-friction');
-            const highEl = panel.querySelector('.data-stat-high');
-
-            if (entriesEl) entriesEl.textContent = d.entries.toLocaleString();
-            if (successEl) {
-                successEl.textContent = d.success + '%';
-                successEl.className = 'stat-value ' + successCls(d.success) + ' data-stat-success';
-            }
-            if (frictionEl) {
-                frictionEl.textContent = d.friction.toFixed(2);
-                frictionEl.className = 'stat-value ' + frictionCls(d.friction) + ' data-stat-friction';
-            }
-            if (highEl) highEl.textContent = d.high;
-
-            // Update probability ring
-            const ringFill = panel.querySelector('.ring-fill');
-            const ringText = panel.querySelector('.prob-ring text');
-            if (ringFill && ringText) {
-                const offset = 365 * (1 - d.ring / 100);
-                ringFill.setAttribute('stroke-dashoffset', offset.toFixed(2));
-                ringText.textContent = d.ring + '%';
-            }
-        });
-
-        // Sync all panel-range-btn active states
-        document.querySelectorAll('.panel-range-btn').forEach(function(btn) {
-            btn.classList.toggle('active', btn.dataset.period === currentPanelPeriod);
-        });
-    }
-
-    function setPanelPeriod(period) {
-        currentPanelPeriod = period;
-        renderAllPanels();
-    }
-
-    document.querySelectorAll('.panel-range-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            setPanelPeriod(this.dataset.period);
-        });
-    });
-
-    renderAllPanels();
 </script>
 </body>
 </html>
