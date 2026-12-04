@@ -1438,105 +1438,33 @@ document.addEventListener('click', (e) => {
 </script>
 
 <script>
-    // Today's Live Stats — comparative periods.
-    // NOTE: This uses sample data so the view works immediately on GitHub Pages.
-    // To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
-    const liveStatsData = {
-        today:   { label: "Today (live)", entries: 41, successes: 36, failures: 3, partials: 2, successRate: 88, avgFriction: 1.3, highFriction: 0 },
-        yesterday: { label: "Yesterday", entries: 57, successes: 52, failures: 3, partials: 2, successRate: 91, avgFriction: 1.2, highFriction: 1 },
-        week: { label: "Last 7 Days", entries: 340, successes: 302, failures: 18, partials: 20, successRate: 89, avgFriction: 1.1, highFriction: 2 },
-        month: { label: "Last 30 Days", entries: 1114, successes: 1044, failures: 33, partials: 37, successRate: 94, avgFriction: 1.1, highFriction: 2 },
-        quarter: { label: "Last 3 Months", entries: 2950, successes: 2743, failures: 88, partials: 119, successRate: 93, avgFriction: 1.15, highFriction: 3 },
-        halfyear: { label: "Last 6 Months", entries: 4800, successes: 4416, failures: 192, partials: 192, successRate: 92, avgFriction: 1.2, highFriction: 4 },
-        year: { label: "Last 12 Months", entries: 5707, successes: 5193, failures: 228, partials: 286, successRate: 91, avgFriction: 1.18, highFriction: 5 }
-    };
+// London timestamp (static — set once on load, refreshed with the dashboard)
+var londonClock = document.getElementById('london-clock');
+function setLondonClock() {
+    if (!londonClock) return;
+    var now = new Date();
+    var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London',
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    }).formatToParts(now);
+    var map = {};
+    parts.forEach(function(p) { map[p.type] = p.value; });
+    londonClock.textContent = map.weekday + ' ' + map.day + ' ' + map.month + ' ' + map.year + ' ' + map.hour + ':' + map.minute;
+}
+setLondonClock();
 
-    const LIVE_PERIODS = ['today','yesterday','week','month','quarter','halfyear','year'];
-    let livePeriod = 'today';
-
-    function frictionCls(f) { return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }
-    function successCls(r) { return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }
-
-    function renderLiveStats() {
-        const d = liveStatsData[livePeriod];
-        const grid = document.getElementById('live-stats-grid');
-        grid.innerHTML = '';
-        const cards = [
-            { value: d.entries.toLocaleString(), label: 'Entries', cls: '' },
-            { value: d.successRate + '%', label: 'Success Rate', cls: successCls(d.successRate) },
-            { value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction) },
-            { value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '' }
-        ];
-        cards.forEach(function(c) {
-            var card = document.createElement('div');
-            card.className = 'stat-card';
-            card.innerHTML = '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>';
-            grid.appendChild(card);
-        });
-        document.getElementById('live-stats-note').textContent = d.label + ' — ' + d.successes.toLocaleString() + ' succeeded, ' + d.failures.toLocaleString() + ' failed, ' + d.partials.toLocaleString() + ' partial of ' + d.entries.toLocaleString() + ' entries.';
-        updateLiveNav();
-    }
-
-    function setLivePeriod(period) {
-        livePeriod = period;
-        document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) { b.classList.remove('active'); });
-        document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]').classList.add('active');
-        renderLiveStats();
-    }
-
-    function updateLiveNav() {
-        var idx = LIVE_PERIODS.indexOf(livePeriod);
-        document.getElementById('live-range-prev').disabled = idx <= 0;
-        document.getElementById('live-range-next').disabled = idx >= LIVE_PERIODS.length - 1;
-    }
-
-    document.getElementById('live-range-prev').addEventListener('click', function() {
-        var idx = Math.max(0, LIVE_PERIODS.indexOf(livePeriod) - 1);
-        setLivePeriod(LIVE_PERIODS[idx]);
-    });
-    document.getElementById('live-range-next').addEventListener('click', function() {
-        var idx = Math.min(LIVE_PERIODS.length - 1, LIVE_PERIODS.indexOf(livePeriod) + 1);
-        setLivePeriod(LIVE_PERIODS[idx]);
-    });
-    document.querySelectorAll('#live-range-selector .range-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() { setLivePeriod(btn.dataset.period); });
-    });
-
-    // Mobile scroll arrows for live range selector
-    var liveWrap = document.getElementById('live-range-wrap');
-    var livePrev = document.getElementById('live-range-prev');
-    var liveNext = document.getElementById('live-range-next');
-    if (liveWrap && livePrev && liveNext) {
-        livePrev.addEventListener('click', function() { liveWrap.querySelector('.live-range-selector').scrollBy({ left: -140, behavior: 'smooth' }); });
-        liveNext.addEventListener('click', function() { liveWrap.querySelector('.live-range-selector').scrollBy({ left: 140, behavior: 'smooth' }); });
-    }
-
-    renderLiveStats();
-
-// London-time clock
-(function() {
-    var clock = document.getElementById('london-clock');
-    if (!clock) return;
-    function update() {
-        var now = new Date();
-        var parts = new Intl.DateTimeFormat('en-GB', {
-            timeZone: 'Europe/London',
-            weekday: 'short',
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false
-        }).formatToParts(now);
-        var map = {};
-        parts.forEach(function(p) { map[p.type] = p.value; });
-        clock.textContent = map.weekday + ' ' + map.day + ' ' + map.month + ' ' + map.year + ' ' + map.hour + ':' + map.minute + ':' + map.second + ' GMT';
-    }
-    update();
-    setInterval(update, 1000);
-})();
+// Auto-refresh dashboard content every 5 minutes without reloading the page.
+setInterval(function() {
+    if (typeof monthlyChart !== 'undefined') monthlyChart.update();
+    if (typeof agentChart !== 'undefined') agentChart.update();
+    setLondonClock();
+}, 5 * 60 * 1000);
 </script>
 </body>
 </html>
