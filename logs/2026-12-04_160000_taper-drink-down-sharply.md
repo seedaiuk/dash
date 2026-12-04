@@ -6,7 +6,7 @@ agent_node: Hydration
 event: Taper drink down sharply
 event_value: '30'
 event_metric: min
-status: Partial
+status: Success
 friction: '1'
 event_id_native: gcal:447csujl2kbblsvq14q353s87j_20261204T160000Z
 agent: Biological
@@ -20,7 +20,7 @@ Logged **2026-12-04 16:00** by **Agent 2 – Biological** › Node: **Hydration*
 - **Event:** Taper drink down sharply
 - **Agent/Node:** Biological / Hydration
 - **Value:** 30 min
-- **Status:** Partial
+- **Status:** Success
 - **Friction:** 1 / 5
 
 [[Biological]]

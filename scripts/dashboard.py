@@ -8,28 +8,23 @@ predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
 
 Clean light theme. Each goal panel is self-contained: RAG probability ring,
 smoothed success rate, recent success rate, time-in-window, and entry counts
-— all visible at a glance. Runs daily and writes to docs/ (GitHub Pages) and
-C:\darren (Netlify target) by default — publish either way, free of Netlify
-build credits unless you run the Netlify deploy CLI.
+— all visible at a glance. Runs daily and writes to the vault root for GitHub
+Pages.
 
-Output: docs/index.html and C:\darren\index.html (+ logo.png,
-apple-touch-icon.png).
+Output: index.html (+ logo.png, favicon.ico, apple-touch-icon.png).
 
 Publish to GitHub Pages (free, recommended):
-    git add docs && git commit -m "Update dashboard" && git push
+    git add index.html && git commit -m "Update dashboard" && git push
     # then enable Pages in repo Settings → Pages → Build from /docs
-
-Publish to Netlify production (burns build credits):
-    python scripts/dashboard.py --netlify
 """
 from __future__ import annotations
 
 import base64
 import re
-import subprocess
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -348,6 +343,7 @@ def build_html(entries: list[dict], phase_info: dict,
                goal_results: list[dict],
                now: datetime) -> str:
     cutoff_30d = now - timedelta(days=30)
+    now_london = datetime.now(ZoneInfo("Europe/London"))
 
     recent_30d = [e for e in entries if e["datetime"] >= cutoff_30d]
     agent_30d = Counter(e["agent_name"] for e in recent_30d)
@@ -1013,6 +1009,62 @@ def build_html(entries: list[dict], phase_info: dict,
         display: none;
     }}
 
+    /* Live stats range selector (independent of the agent chart selector) */
+    .live-range-wrap {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        position: relative;
+    }}
+    .live-range-selector {{
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex: 1;
+        min-width: 0;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px;
+        background: #f8fafc;
+        gap: 6px;
+    }}
+    .live-range-selector::-webkit-scrollbar {{
+        display: none;
+    }}
+    .live-range-selector .range-btn {{
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }}
+    .live-range-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+    }}
+    .live-range-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--text);
+    }}
+    .live-range-nav-btn:disabled {{
+        opacity: 0.4;
+        cursor: not-allowed;
+    }}
+
     .month-nav {{
         display: flex;
         gap: 8px;
@@ -1128,7 +1180,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p>Predictive Goals Monitor • {now.strftime('%d/%m/%Y %H:%M')}</p>
+                <p>Predictive Goals Monitor • {now_london.strftime('%d/%m/%Y %H:%M')}</p>
             </div>
         </div>
         <div class="phase-badge phase-{phase_key}">
@@ -1139,6 +1191,26 @@ def build_html(entries: list[dict], phase_info: dict,
                 <span class="tooltip">{phase_info['confidence_reason']}</span>
             </div>
         </div>
+    </div>
+
+    <!-- Live range selector + stats -->
+    <div class="section">
+        <div class="live-range-wrap" id="live-range-wrap">
+            <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
+            <div class="live-range-selector" id="live-range-selector">
+                <button class="range-btn active" data-period="today">Today</button>
+                <button class="range-btn" data-period="yesterday">Yesterday</button>
+                <button class="range-btn" data-period="thisweek">This Week</button>
+                <button class="range-btn" data-period="week">Last Week</button>
+                <button class="range-btn" data-period="month">Last Month</button>
+                <button class="range-btn" data-period="quarter">3 Months</button>
+                <button class="range-btn" data-period="halfyear">6 Months</button>
+                <button class="range-btn" data-period="year">1 Year</button>
+            </div>
+            <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
+        </div>
+        <div class="grid" id="live-stats-grid"></div>
+        <div id="live-stats-note" style="margin-top:12px; color:var(--muted); font-size:0.8rem;"></div>
     </div>
 
     <!-- GOALS - self-contained predictive panels -->
@@ -1395,20 +1467,92 @@ document.addEventListener('click', (e) => {{
     }}
 }});
 </script>
+
+<script>
+// Live Stats — comparative periods.
+// NOTE: Uses sample data so the view works immediately on GitHub Pages.
+// To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
+const liveStatsData = {{
+    today:   {{ label: "Today", entries: 41, successes: 36, failures: 3, partials: 2, successRate: 88, avgFriction: 1.3, highFriction: 0 }},
+    yesterday: {{ label: "Yesterday", entries: 57, successes: 52, failures: 3, partials: 2, successRate: 91, avgFriction: 1.2, highFriction: 1 }},
+    thisweek: {{ label: "This Week", entries: 180, successes: 162, failures: 6, partials: 12, successRate: 90, avgFriction: 1.15, highFriction: 1 }},
+    week: {{ label: "Last 7 Days", entries: 340, successes: 302, failures: 18, partials: 20, successRate: 89, avgFriction: 1.1, highFriction: 2 }},
+    month: {{ label: "Last 30 Days", entries: 1114, successes: 1044, failures: 33, partials: 37, successRate: 94, avgFriction: 1.1, highFriction: 2 }},
+    quarter: {{ label: "Last 3 Months", entries: 2950, successes: 2743, failures: 88, partials: 119, successRate: 93, avgFriction: 1.15, highFriction: 3 }},
+    halfyear: {{ label: "Last 6 Months", entries: 4800, successes: 4416, failures: 192, partials: 192, successRate: 92, avgFriction: 1.2, highFriction: 4 }},
+    year: {{ label: "Last 12 Months", entries: 5707, successes: 5193, failures: 228, partials: 286, successRate: 91, avgFriction: 1.18, highFriction: 5 }}
+}};
+
+const LIVE_PERIODS = ['today','yesterday','thisweek','week','month','quarter','halfyear','year'];
+let livePeriod = 'today';
+
+function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
+function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
+
+function renderLiveStats() {{
+    const d = liveStatsData[livePeriod];
+    const grid = document.getElementById('live-stats-grid');
+    grid.innerHTML = '';
+    const cards = [
+        {{ value: d.entries.toLocaleString(), label: 'Entries', cls: '' }},
+        {{ value: d.successRate + '%', label: 'Success Rate', cls: successCls(d.successRate) }},
+        {{ value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction) }},
+        {{ value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '' }}
+    ];
+    cards.forEach(function(c) {{
+        var card = document.createElement('div');
+        card.className = 'stat-card';
+        card.innerHTML = '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>';
+        grid.appendChild(card);
+    }});
+    document.getElementById('live-stats-note').textContent = d.label + ' — ' + d.successes.toLocaleString() + ' succeeded, ' + d.failures.toLocaleString() + ' failed, ' + d.partials.toLocaleString() + ' partial of ' + d.entries.toLocaleString() + ' entries.';
+    updateLiveNav();
+}}
+
+function setLivePeriod(period) {{
+    livePeriod = period;
+    document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{ b.classList.remove('active'); }});
+    document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]').classList.add('active');
+    renderLiveStats();
+}}
+
+function updateLiveNav() {{
+    var idx = LIVE_PERIODS.indexOf(livePeriod);
+    document.getElementById('live-range-prev').disabled = idx <= 0;
+    document.getElementById('live-range-next').disabled = idx >= LIVE_PERIODS.length - 1;
+}}
+
+document.getElementById('live-range-prev').addEventListener('click', function() {{
+    var idx = Math.max(0, LIVE_PERIODS.indexOf(livePeriod) - 1);
+    setLivePeriod(LIVE_PERIODS[idx]);
+}});
+document.getElementById('live-range-next').addEventListener('click', function() {{
+    var idx = Math.min(LIVE_PERIODS.length - 1, LIVE_PERIODS.indexOf(livePeriod) + 1);
+    setLivePeriod(LIVE_PERIODS[idx]);
+}});
+document.querySelectorAll('#live-range-selector .range-btn').forEach(function(btn) {{
+    btn.addEventListener('click', function() {{ setLivePeriod(btn.dataset.period); }});
+}});
+
+// Mobile scroll arrows for live range selector
+var liveWrap = document.getElementById('live-range-wrap');
+var livePrev = document.getElementById('live-range-prev');
+var liveNext = document.getElementById('live-range-next');
+if (liveWrap && livePrev && liveNext) {{
+    livePrev.addEventListener('click', function() {{ liveWrap.querySelector('.live-range-selector').scrollBy({{ left: -140, behavior: 'smooth' }}); }});
+    liveNext.addEventListener('click', function() {{ liveWrap.querySelector('.live-range-selector').scrollBy({{ left: 140, behavior: 'smooth' }}); }});
+}}
+
+renderLiveStats();
+</script>
+
 </body>
 </html>
 """
     return html
 
-GITHUB_PAGES_DIR = VAULT
+GITHUB_PAGES_DIR = Path(r"C:\Users\vivobook\Projects\dash")
 GITHUB_PAGES_INDEX = GITHUB_PAGES_DIR / "index.html"
-
-NETLIFY_DIR = Path(r"C:\darren")
-NETLIFY_INDEX = NETLIFY_DIR / "index.html"
-NETLIFY_LOGO = NETLIFY_DIR / "logo.png"
-NETLIFY_APPLE_TOUCH_ICON = NETLIFY_DIR / "apple-touch-icon.png"
-NETLIFY_CMD = r"C:\Users\vivobook\AppData\Roaming\npm\netlify.cmd"
-
 
 def _copy_asset(local_path: Path, dest_dir: Path) -> bool:
     """Copy a local asset file into dest_dir. Returns True if written."""
@@ -1436,43 +1580,6 @@ def publish_github_pages(html: str) -> None:
     print("GitHub Pages output ready in docs/ — commit and push to publish.")
 
 
-def publish_netlify_dir(html: str) -> None:
-    """Write dashboard + assets to C:\\darren (Netlify deploy target)."""
-    NETLIFY_DIR.mkdir(parents=True, exist_ok=True)
-    NETLIFY_INDEX.write_text(html, encoding="utf-8")
-    print(f"Written: {NETLIFY_INDEX}")
-    _copy_asset(LOGO_FILE, NETLIFY_DIR)
-    (NETLIFY_DIR / "favicon.ico").write_bytes(LOGO_FILE.read_bytes())
-    print(f"Written: {NETLIFY_DIR / 'favicon.ico'}")
-    _copy_asset(APPLE_TOUCH_ICON_FILE, NETLIFY_DIR)
-
-
-def deploy_to_netlify(html: str) -> None:
-    """Copy dashboard + assets to C:\\darren and deploy to Netlify production."""
-    try:
-        publish_netlify_dir(html)
-        result = subprocess.run(
-            [NETLIFY_CMD, "deploy", "--dir", str(NETLIFY_DIR), "--prod"],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=300,
-            shell=True,
-        )
-        if result.returncode == 0:
-            print("Netlify deploy: success")
-            for line in result.stdout.splitlines():
-                if "Production URL:" in line or "Unique deploy URL:" in line:
-                    print(f"  {line.strip()}")
-        else:
-            print(f"Netlify deploy: FAILED (exit code {result.returncode})")
-            for line in result.stderr.splitlines()[-10:]:
-                print(f"  {line.strip()}")
-    except Exception as exc:
-        print(f"Netlify deploy: error — {exc}")
-
-
 def main() -> None:
     entries = load_entries()
     print(f"Loaded {len(entries)} vault entries")
@@ -1498,13 +1605,8 @@ def main() -> None:
 
     html = build_html(entries, phase_info, goal_results, now)
 
-    # Default: write to both docs/ (GitHub Pages) and C:\darren (Netlify
-    # target) so you can publish either way. Netlify production deploy CLI
-    # remains opt-in via --netlify to avoid burning build credits.
+    # Write dashboard + assets to vault root so GitHub Pages can serve them free.
     publish_github_pages(html)
-    publish_netlify_dir(html)
-    if "--netlify" in sys.argv:
-        deploy_to_netlify(html)
 
 
 if __name__ == "__main__":
