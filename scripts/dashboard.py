@@ -1495,20 +1495,21 @@ def build_html(entries: list[dict], phase_info: dict,
         border-top: 1px solid var(--border);
         margin: 1.5rem 0;
     }}
-    .readme-content ul {{ margin-left: 0; margin: 1rem 0; padding-left: 0; }}
-    .readme-content li {{ margin-left: 0; padding-left: 1.2rem; text-indent: -1.2rem; }}
-    .readme-content blockquote {{
-        margin: 0 0 1rem 0;
-        padding: 8px 12px;
-        background: #f1f5f9;
-        border-left: 4px solid var(--accent);
-        color: var(--muted);
-        font-size: 0.85rem;
-        border-radius: 0 6px 6px 0;
+    .readme-content ul {{
+        margin-left: 0;
+        margin: 1rem 0;
+        padding-left: 1.5rem;
     }}
-    .readme-content p {{ margin: 1rem 0; }}
-    .readme-content ol {{ margin-left: 0; margin: 1rem 0; padding-left: 0; }}
-    .readme-content li {{ margin: 0.25rem 0; }}
+    .readme-content ol {{
+        margin-left: 0;
+        margin: 1rem 0;
+        padding-left: 1.5rem;
+    }}
+    .readme-content li {{
+        margin-left: 0;
+        margin: 0.25rem 0;
+        list-style-position: outside;
+    }}
 
     /* ReadMe sub-section panels — collapsible per emoji heading */
     .readme-subsection {{
