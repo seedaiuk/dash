@@ -89,6 +89,15 @@ NODE_EMOJI = {
 # User-stated phase
 USER_STATED_PHASE = "Phase 2: Load Test (end)"
 
+# Logs changelog — GitHub-style descriptions shown in the Logs panel
+LOGS_CHANGELOG: list[str] = [
+    "Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied",
+    "Live range selector dynamically generated from data availability; All option added; year increments after 6 months",
+    "README converted to HTML with index.html-style header, logo palette colors, and header emojis",
+    "ReadMe content embedded in dashboard with collapsible emoji heading panels",
+    "Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view",
+]
+
 AGENT_CONFIG = {
     "Horizon": {"color": "#0066cc", "accent": "#4da6ff", "icon": "🎯", "desc": "Macro trajectory steering, long-horizon goals, logic filtering, and structural phase transitions."},
     "Environmental": {"color": "#009933", "accent": "#66cc66", "icon": "🏠", "desc": "The physical substrate (living areas, bedroom, flat, balcony)."},
@@ -450,6 +459,57 @@ def markdown_to_html(text: str) -> str:
     return html_text
 
 
+def wrap_readme_sections(html_text: str) -> str:
+    """Wrap each <h2> heading section of the converted README in a collapsible
+    panel (icon card + toggleable content below), matching the parent ReadMe
+    panel style. Returns the HTML with sub-section panels."""
+    import re as _re
+
+    # Split on h2 opening tags, keeping the delimiter
+    chunks = _re.split(r"(?=<h2[^>]*>)", html_text)
+
+    result: list[str] = []
+    section_idx = 0
+    first = True
+
+    for chunk in chunks:
+        if not chunk.strip():
+            continue
+
+        # Close previous section's two divs before opening a new one
+        if not first:
+            result.append("</div></div>")  # close sub-content, close subsection
+        first = False
+
+        if _re.match(r"<h2[^>]*>", chunk):
+            m = _re.match(r"(<h2[^>]*>.*?</h2>)", chunk, _re.DOTALL)
+            heading_html = m.group(1) if m else chunk
+            rest = chunk[m.end():] if m else ""
+            heading_text = _re.sub(r"<[^>]+>", "", heading_html).strip()
+        else:
+            heading_html = ""
+            rest = chunk
+            heading_text = "Overview"
+
+        result.append(
+            f"""
+        <div class="readme-subsection">
+            <div class="readme-sub-toggle" onclick="toggleReadmeSub('readme-sub-{section_idx}')">
+                <span class="readme-sub-label">{heading_text}</span>
+                <span class="readme-sub-arrow" id="readme-sub-arrow-{section_idx}">▼</span>
+            </div>
+            <div class="readme-sub-content" id="readme-sub-{section_idx}" style="display:none;">
+            {heading_html}{rest}
+        """
+        )
+        section_idx += 1
+
+    # Close the last section's two divs
+    result.append("</div></div>")
+
+    return "".join(result)
+
+
 def p_color(prob: float) -> str:
     if prob >= 0.75:
         return "#10b981"   # green — go
@@ -634,7 +694,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     # Goal panels - self-contained predictive section per goal
     goal_panels = ""
-    for g in goal_results:
+    for gi, g in enumerate(goal_results):
         pct = g["probability"] * 100
         blocked = g["is_blocked"]
         pc = p_color(g["probability"])
@@ -702,15 +762,16 @@ def build_html(entries: list[dict], phase_info: dict,
 
         html = f"""
         <article class="goal-panel {'blocked' if blocked else ''} {bg_class}">
-            <div class="panel-header">
+            <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color}; position:relative;">
                     {agent_icon} {agent_display_name}
                 </div>
+                <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
             </div>
 
             {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
 
-            <div class="panel-body">
+            <div class="panel-body" id="goal-body-{gi}" style="display:none;">
                 <div class="ring-side">{ring}</div>
                 <div class="stats-side">
                     <div class="stat-item">
@@ -757,6 +818,21 @@ def build_html(entries: list[dict], phase_info: dict,
     agent_labels_90d, agent_values_90d, agent_colors_90d = _agent_dataset(agent_90d)
     agent_labels_180d, agent_values_180d, agent_colors_180d = _agent_dataset(agent_180d)
     agent_labels_all, agent_values_all, agent_colors_all = _agent_dataset(agent_all)
+
+    # --- Build Logs panel HTML (GitHub-style changelog + recent runs) ---
+    log_entries = []
+    for i, change in enumerate(LOGS_CHANGELOG):
+        log_entries.append(
+            f'<li><strong>v{i+1}.0</strong> — {change}</li>'
+        )
+    # Add recent run summaries from entries
+    recent_for_logs = sorted(entries, key=lambda e: e["datetime"], reverse=True)[:5]
+    for e in recent_for_logs:
+        log_entries.append(
+            f'<li><strong>{e["datetime"]}</strong> — {e["agent_name"]} / {e["agent_node"]}: '
+            f'{e["event"]} ({e["status"]}, friction {e["friction"]})</li>'
+        )
+    logs_html = "<ul>" + "".join(log_entries) + "</ul>"
 
     # Read logo as base64 for embedding
     logo_b64 = ""
@@ -1430,6 +1506,100 @@ def build_html(entries: list[dict], phase_info: dict,
     .readme-content ol {{ margin-left: 0; margin: 1rem 0; padding-left: 0; }}
     .readme-content li {{ margin: 0.25rem 0; }}
 
+    /* ReadMe sub-section panels — collapsible per emoji heading */
+    .readme-subsection {{
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin: 16px 0;
+    }}
+    .readme-sub-toggle {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 18px;
+        cursor: pointer;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+    }}
+    .readme-sub-toggle:hover {{
+        background: #f1f5f9;
+    }}
+    .readme-sub-label {{
+        font-weight: 700;
+        color: var(--text);
+        flex: 1;
+        font-size: 0.95rem;
+    }}
+    .readme-sub-arrow {{
+        font-size: 0.75rem;
+        color: var(--muted);
+        transition: transform 0.2s, color 0.2s;
+    }}
+    .readme-sub-arrow.open {{
+        transform: rotate(180deg);
+        color: var(--accent);
+    }}
+    .readme-sub-content {{
+        padding: 18px 22px;
+        border-top: 1px solid var(--border);
+        background: #ffffff;
+    }}
+    .readme-sub-content h2 {{
+        margin-top: 0;
+        font-size: 1.1rem;
+    }}
+
+    /* Goal panel arrow */
+    .goal-arrow {{
+        font-size: 0.75rem;
+        color: var(--muted);
+        transition: transform 0.2s, color 0.2s;
+        margin-left: auto;
+    }}
+    .goal-arrow.open {{
+        transform: rotate(180deg);
+        color: var(--accent);
+    }}
+
+    /* Chart panels — collapsible */
+    .chart-panel {{
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin: 16px 0;
+    }}
+    .chart-toggle {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 22px;
+        cursor: pointer;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+    }}
+    .chart-toggle:hover {{
+        background: #f1f5f9;
+    }}
+    .chart-arrow {{
+        font-size: 0.75rem;
+        color: var(--muted);
+        transition: transform 0.2s, color 0.2s;
+    }}
+    .chart-arrow.open {{
+        transform: rotate(180deg);
+        color: var(--accent);
+    }}
+    .chart-content {{
+        background: #ffffff;
+    }}
+
     /* Logs panel — same card style as ReadMe */
     .logs-section {{
         border: 1px solid var(--border);
@@ -1646,29 +1816,45 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- CHARTS -->
     <div class="section charts-grid">
-        <div class="chart-wrap">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
-                <h3>Monthly Entry Volume</h3>
-                <div class="month-nav">
-                    <button class="month-nav-btn" id="month-prev" aria-label="Previous months">‹</button>
-                    <button class="month-nav-btn" id="month-next" aria-label="Next months">›</button>
+        <div class="chart-panel">
+            <div class="chart-toggle" onclick="toggleChart('chart-monthly')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:#f8fafc; border-bottom:1px solid var(--border);">
+                <span style="font-weight:700; color:var(--text);">📊 Monthly Entry Volume</span>
+                <span class="chart-arrow" id="chart-arrow-monthly">▼</span>
+            </div>
+            <div class="chart-content" id="chart-content-monthly" style="display:none; padding:24px;">
+                <div class="chart-wrap">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                        <h3 style="margin:0;">Monthly Entry Volume</h3>
+                        <div class="month-nav">
+                            <button class="month-nav-btn" id="month-prev" aria-label="Previous months">‹</button>
+                            <button class="month-nav-btn" id="month-next" aria-label="Next months">›</button>
+                        </div>
+                    </div>
+                    <canvas id="monthlyChart"></canvas>
                 </div>
             </div>
-            <canvas id="monthlyChart"></canvas>
         </div>
-        <div class="chart-wrap">
-            <h3>Agent Distribution</h3>
-            <div class="range-selector-wrap">
-                <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
-                <div class="range-selector">
-                    <button class="range-btn active" data-range="30d">30 Days</button>
-                    <button class="range-btn" data-range="90d">3 Months</button>
-                    <button class="range-btn" data-range="180d">6 Months</button>
-                    <button class="range-btn" data-range="all">All</button>
-                </div>
-                <button class="range-nav-btn range-next" aria-label="Next ranges">›</button>
+        <div class="chart-panel">
+            <div class="chart-toggle" onclick="toggleChart('chart-agent')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:#f8fafc; border-bottom:1px solid var(--border);">
+                <span style="font-weight:700; color:var(--text);">📈 Agent Distribution</span>
+                <span class="chart-arrow" id="chart-arrow-agent">▼</span>
             </div>
-            <canvas id="agentChart"></canvas>
+            <div class="chart-content" id="chart-content-agent" style="display:none; padding:24px;">
+                <div class="chart-wrap">
+                    <h3 style="margin:0 0 16px 0;">Agent Distribution</h3>
+                    <div class="range-selector-wrap">
+                        <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
+                        <div class="range-selector">
+                            <button class="range-btn active" data-range="30d">30 Days</button>
+                            <button class="range-btn" data-range="90d">3 Months</button>
+                            <button class="range-btn" data-range="180d">6 Months</button>
+                            <button class="range-btn" data-range="all">All</button>
+                        </div>
+                        <button class="range-nav-btn range-next" aria-label="Next ranges">›</button>
+                    </div>
+                    <canvas id="agentChart"></canvas>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1687,7 +1873,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="readme-arrow" id="readme-arrow">▼</span>
         </div>
         <div class="readme-content" id="readme-content" style="display:none;">
-            {readme_html}
+            {wrap_readme_sections(readme_html)}
         </div>
     </div>
 
@@ -1699,7 +1885,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <p>System logs and pipeline run reports will appear here.</p>
+            {logs_html}
         </div>
     </div>
 
@@ -2112,6 +2298,43 @@ function toggleLogs() {{
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
     arrow.textContent = isHidden ? '▲' : '▼';
+}}
+
+// ReadMe sub-section toggle — click heading to expand/collapse content below
+function toggleReadmeSub(id) {{
+    const content = document.getElementById(id);
+    const arrow = document.getElementById(id.replace('readme-sub-', 'readme-sub-arrow-'));
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▼';
+}}
+
+// Goal panel toggle — click agent header to expand/collapse panel body
+function toggleGoalPanel(id) {{
+    const body = document.getElementById(id.replace('goal-', 'goal-body-'));
+    const arrow = document.getElementById(id.replace('goal-', 'goal-arrow-'));
+    const isHidden = body.style.display === 'none' || body.style.display === '';
+    body.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▼';
+}}
+
+// Chart panel toggle — click header to expand/collapse chart content
+function toggleChart(id) {{
+    const content = document.getElementById(id.replace('chart-', 'chart-content-'));
+    const arrow = document.getElementById(id.replace('chart-', 'chart-arrow-'));
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▼';
+    // Resize chart when shown so Chart.js renders correctly
+    if (!isHidden) {{
+        setTimeout(() => {{
+            if (window.monthlyChart) window.monthlyChart.resize();
+            if (window.agentChart) window.agentChart.resize();
+        }}, 100);
+    }}
 }}
 
 </script>
