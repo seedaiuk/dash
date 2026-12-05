@@ -775,30 +775,33 @@ def build_html(entries: list[dict], phase_info: dict,
 
             {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
 
+            <!-- Ring always visible (big SVG + text label by default) -->
+            <div class="ring-strip">
+                <div class="ring-side">{ring}</div>
+            </div>
+
+            <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-{gi}" style="display:none;">
-                <div class="panel-wrap">
-                    <div class="ring-side">{ring}</div>
-                    <div class="stats-side">
-                        <div class="stat-item">
-                            <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
-                            <div class="stat-label">30d Success</div>
-                        </div>
-                        <div class="stat-item confidence-item" onclick="showConfidencePopup('{conf_json}')">
-                            <div class="stat-value">{g['confidence']*100:.0f}%</div>
-                            <div class="stat-label">Confidence</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                            <div class="stat-label">Smoothed Success</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value">{g['time_factor']*100:.0f}%</div>
-                            <div class="stat-label">Time in Window</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-value">{g['n']}</div>
-                            <div class="stat-label">Entries</div>
-                        </div>
+                <div class="stats-side">
+                    <div class="stat-item">
+                        <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
+                        <div class="stat-label">30d Success</div>
+                    </div>
+                    <div class="stat-item confidence-item" onclick="showConfidencePopup('{conf_json}')">
+                        <div class="stat-value">{g['confidence']*100:.0f}%</div>
+                        <div class="stat-label">Confidence</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
+                        <div class="stat-label">Smoothed Success</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['time_factor']*100:.0f}%</div>
+                        <div class="stat-label">Time in Window</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['n']}</div>
+                        <div class="stat-label">Entries</div>
                     </div>
                 </div>
             </div>
@@ -1151,6 +1154,14 @@ def build_html(entries: list[dict], phase_info: dict,
         align-items: flex-start;
         gap: 20px;
         flex-wrap: wrap;
+    }}
+    /* Ring strip — big SVG + label always visible by default */
+    .ring-strip {{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
     }}
     .ring-side {{ width: 120px; max-width: 100%; }}
     .prob-ring {{ text-align: center; }}
@@ -1696,6 +1707,11 @@ def build_html(entries: list[dict], phase_info: dict,
             flex-direction: column;
             gap: 16px;
         }}
+        .ring-strip {{
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px 0;
+        }}
         .ring-side {{ width: 100%; }}
         .stats-side {{ width: 100%; flex: none; }}
         .grid {{
@@ -1821,18 +1837,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- README panel — clickable icon card that expands README content dynamically below -->
-    <div class="readme-section">
-        <div class="readme-toggle" onclick="toggleReadme()">
-            <span role="img" aria-label="README" class="readme-icon">📄</span>
-            <span class="readme-label">ReadMe</span>
-            <span class="readme-arrow" id="readme-arrow">▼</span>
-        </div>
-        <div class="readme-content" id="readme-content" style="display:none;">
-            {wrap_readme_sections(readme_html)}
-        </div>
-    </div>
-
     <!-- Logs panel — clickable icon card that expands log content dynamically below -->
     <div class="logs-section">
         <div class="logs-toggle" onclick="toggleLogs()">
@@ -1842,6 +1846,18 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
             {logs_html}
+        </div>
+    </div>
+
+    <!-- README panel — clickable icon card that expands README content dynamically below -->
+    <div class="readme-section">
+        <div class="readme-toggle" onclick="toggleReadme()">
+            <span role="img" aria-label="README" class="readme-icon">📄</span>
+            <span class="readme-label">ReadMe</span>
+            <span class="readme-arrow" id="readme-arrow">▼</span>
+        </div>
+        <div class="readme-content" id="readme-content" style="display:none;">
+            {wrap_readme_sections(readme_html)}
         </div>
     </div>
 
