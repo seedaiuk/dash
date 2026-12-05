@@ -1634,7 +1634,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="readme-section">
         <div class="readme-toggle" onclick="toggleReadme()">
             <span role="img" aria-label="README" class="readme-icon">📄</span>
-            <span class="readme-label">View README</span>
+            <span class="readme-label">ReadMe</span>
             <span class="readme-arrow" id="readme-arrow">▼</span>
         </div>
         <div class="readme-content" id="readme-content" style="display:none;">
