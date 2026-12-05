@@ -582,7 +582,7 @@ def build_html(entries: list[dict], phase_info: dict,
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
-                    <div class="stat-item confidence-item" onclick='showConfidencePopup({conf_json})'>
+                    <div class="stat-item confidence-item" onclick="showConfidencePopup('{conf_json}')">
                         <div class="stat-value">{g['confidence']*100:.0f}%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Confidence</span>
@@ -673,12 +673,12 @@ def build_html(entries: list[dict], phase_info: dict,
         --bg: #ffffff;
         --card: #ffffff;
         --text: #0f172a;
-        --muted: #64748b;
-        --accent: #0ea5e9;
+        --muted: #475569;
+        --accent: #11585b;
         --success: #10b981;
         --warning: #f59e0b;
         --danger: #ef4444;
-        --border: #e2e8f0;
+        --border: #dbe5ed;
         --shadow: 0 4px 20px rgba(0,0,0,0.06);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.1);
     }}
@@ -1095,9 +1095,9 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: all 0.2s;
     }}
     .range-btn.active {{
-        background: #f1f5f9;
-        color: var(--text);
-        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        background: var(--accent);
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }}
     .range-btn:hover:not(.active) {{
         background: #f1f5f9;
@@ -1375,7 +1375,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p>Predictive Goals Monitor • {now_london.strftime('%d/%m/%Y %H:%M')}</p>
+                <p><strong>{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</p>
             </div>
         </div>
         <div class="phase-badge phase-{phase_key}">
@@ -1752,7 +1752,7 @@ function showConfidencePopup(confJson) {{
 
     // Metrics
     document.getElementById('conf-data').textContent = dataConfPct + '%';
-    document.getElementById('conf-data').previousElementSibling.previousElementSibling.textContent = 'Data Confidence (' + conf.n + '/20 entries)';
+    document.getElementById('conf-data').previousElementSibling.textContent = 'Data Confidence (' + conf.n + '/20 entries)';
     document.getElementById('conf-capped').textContent = wasCapped ? 'Yes' : 'No';
     document.getElementById('conf-capped').style.color = wasCapped ? '#ef4444' : '#10b981';
     document.getElementById('conf-breakdown').textContent = conf.successes + ' / ' + conf.fails + ' / ' + conf.partials;
