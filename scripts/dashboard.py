@@ -20,6 +20,7 @@ Publish to GitHub Pages (free, recommended):
 from __future__ import annotations
 
 import base64
+import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -277,7 +278,11 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
         if is_blocked:
             base_prob *= 0.4
 
-        prob = max(0.0, min(1.0, base_prob))
+        was_capped = base_prob > 0.99
+        prob = max(0.0, min(0.99, base_prob))  # never show 100% — always some residual risk
+
+        # Confidence: data volume (n/20) halved when probability was capped (overconfident model)
+        confidence = data_confidence * (0.5 if was_capped else 1.0)
 
         # Clean parent node for display: show emoji + node names (agent shown in chip)
         pn_display = " / ".join(_node_label(n) for n in nodes) if nodes else pn.replace("`", "").replace(" \\ ", " / ").replace(" -> ", " / ")
@@ -299,6 +304,7 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "partials": partials,
             "smoothed_success": smoothed_success,
             "probability": prob,
+            "confidence": confidence,
             "time_factor": time_factor,
             "recent_high_friction": len(recent_hf),
             "recent_success_rate": recent_success_rate,
@@ -346,6 +352,100 @@ def build_html(entries: list[dict], phase_info: dict,
     now_london = datetime.now(ZoneInfo("Europe/London"))
 
     recent_30d = [e for e in entries if e["datetime"] >= cutoff_30d]
+
+    # ---------------------------------------------------------------------------
+    # London-time-scoped live stats
+    # ---------------------------------------------------------------------------
+    today_date = now_london.date()
+    yesterday_date = today_date - timedelta(days=1)
+
+    # This week: Monday to now (London time)
+    this_week_start = today_date - timedelta(days=now_london.weekday())
+    # Last week: Monday to Sunday (London time)
+    last_week_start = this_week_start - timedelta(days=7)
+    last_week_end = this_week_start - timedelta(days=1)
+
+    # Last month: first day to last day of last month (London time)
+    if today_date.month == 1:
+        last_month_first = today_date.replace(year=today_date.year - 1, month=12, day=1)
+    else:
+        last_month_first = today_date.replace(month=today_date.month - 1, day=1)
+    this_month_first = today_date.replace(day=1)
+    last_month_last = this_month_first - timedelta(days=1)
+
+    def entries_on_date(ents, target_date):
+        ds = target_date.strftime("%Y-%m-%d")
+        return [e for e in ents if e["date"] == ds]
+
+    def entries_in_date_range(ents, start_date, end_date=None):
+        if end_date is None:
+            end_date = today_date
+        start_str = start_date.strftime("%Y-%m-%d")
+        end_str = end_date.strftime("%Y-%m-%d")
+        return [e for e in ents if start_str <= e["date"] <= end_str]
+
+    def compute_period_stats(period_ents):
+        total = len(period_ents)
+        if total == 0:
+            return {
+                "entries": 0, "successes": 0, "failures": 0, "partials": 0,
+                "successRate": 0, "avgFriction": 0.0, "highFriction": 0,
+            }
+        successes = sum(1 for e in period_ents if e["status"] == "Success")
+        fails = sum(1 for e in period_ents if e["status"] == "Fail")
+        partials = sum(1 for e in period_ents if e["status"] == "Partial")
+        success_rate = round(successes / total * 100)
+        frictions = [int(e["friction"]) for e in period_ents if e["friction"]]
+        avg_friction = sum(frictions) / len(frictions) if frictions else 0.0
+        high_friction = sum(1 for f in frictions if f >= 4)
+        return {
+            "entries": total,
+            "successes": successes,
+            "failures": fails,
+            "partials": partials,
+            "successRate": success_rate,
+            "avgFriction": round(avg_friction, 2),
+            "highFriction": high_friction,
+        }
+
+    # Build live stats data scoped to London time
+    live_stats_data = {}
+    live_stats_data["today"] = compute_period_stats(entries_on_date(entries, today_date))
+    live_stats_data["today"]["label"] = "Today"
+
+    live_stats_data["yesterday"] = compute_period_stats(entries_on_date(entries, yesterday_date))
+    live_stats_data["yesterday"]["label"] = "Yesterday"
+
+    live_stats_data["thisweek"] = compute_period_stats(
+        entries_in_date_range(entries, this_week_start, today_date)
+    )
+    live_stats_data["thisweek"]["label"] = "This Week"
+
+    live_stats_data["week"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=6), today_date)
+    )
+    live_stats_data["week"]["label"] = "Last 7 Days"
+
+    live_stats_data["month"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=29), today_date)
+    )
+    live_stats_data["month"]["label"] = "Last 30 Days"
+
+    live_stats_data["quarter"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=89), today_date)
+    )
+    live_stats_data["quarter"]["label"] = "Last 3 Months"
+
+    live_stats_data["halfyear"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=179), today_date)
+    )
+    live_stats_data["halfyear"]["label"] = "Last 6 Months"
+
+    live_stats_data["year"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=364), today_date)
+    )
+    live_stats_data["year"]["label"] = "Last 12 Months"
+    live_stats_json = json.dumps(live_stats_data)
     agent_30d = Counter(e["agent_name"] for e in recent_30d)
     agent_90d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=90))
     agent_180d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=180))
@@ -396,11 +496,12 @@ def build_html(entries: list[dict], phase_info: dict,
 
         ring = f"""
         <div class="prob-ring">
-            <svg width="140" height="140" viewBox="0 0 140 140">
-                <circle class="ring-bg" cx="70" cy="70" r="58" stroke="#e2e8f0" stroke-width="10" fill="none"/>
-                <circle class="ring-fill" cx="70" cy="70" r="58" stroke="{pc}" stroke-width="10" fill="none"
-                    stroke-dasharray="365" stroke-dashoffset="{365 * (1 - pct/100):.2f}" stroke-linecap="round"/>
-                <text x="70" y="74" text-anchor="middle" font-family="Inter, sans-serif" font-size="26"
+            <svg width="110" height="110" viewBox="0 0 110 110">
+                <!-- Outer ring: Probability -->
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#e2e8f0" stroke-width="8" fill="none"/>
+                <circle class="ring-fill" cx="55" cy="55" r="45" stroke="{pc}" stroke-width="8" fill="none"
+                    stroke-dasharray="283" stroke-dashoffset="{283 * (1 - pct/100):.2f}" stroke-linecap="round"/>
+                <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
                     font-weight="800" fill="#0f172a">{pct:.0f}%</text>
             </svg>
         </div>
@@ -460,9 +561,16 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
                         <div class="stat-label-with-tooltip">
-                            <span>Recent Success (30d)</span>
+                            <span>30d Success</span>
                             <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['confidence']*100:.0f}%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Confidence</span>
+                            <span class="tooltip">Confidence in the probability estimate based on data volume. Halved when probability is capped at 99%.</span>
                         </div>
                     </div>
                     <div class="stat-item">
@@ -484,7 +592,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="stat-item">
                         <div class="stat-value">{g['n']}</div>
                         <div class="stat-label-with-tooltip">
-                            <span>Entries (S:{g['successes']} F:{g['fails']} P:{g['partials']})</span>
+                            <span>Entries</span>
                             <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
                             <span class="tooltip">Number of entries: Success / Fail / Partial</span>
                         </div>
@@ -530,6 +638,11 @@ def build_html(entries: list[dict], phase_info: dict,
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>7-Agent > Darren</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="shortcut icon" href="favicon.ico">
@@ -685,7 +798,7 @@ def build_html(entries: list[dict], phase_info: dict,
         font-weight: 500;
         white-space: normal;
         line-height: 1.4;
-        max-width: 260px;
+        max-width: min(260px, calc(100vw - 24px));
         text-align: left;
         z-index: 50;
         pointer-events: none;
@@ -741,7 +854,8 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 24px;
         box-shadow: var(--shadow);
         position: relative;
-        overflow: visible;
+        max-width: 100%;
+        overflow: hidden;
     }}
     .goal-panel:hover {{ box-shadow: var(--shadow-hover); }}
     .goal-panel.blocked {{ border-color: #fca5a5; }}
@@ -861,14 +975,16 @@ def build_html(entries: list[dict], phase_info: dict,
         align-items: center;
         gap: 20px;
         margin-bottom: 16px;
+        max-width: 100%;
+        overflow: hidden;
     }}
-    .ring-side {{ width: 150px; }}
+    .ring-side {{ width: 120px; max-width: 100%; }}
     .prob-ring {{ text-align: center; }}
     .ring-bg {{ }}
     .ring-fill {{ }}
     .stats-side {{ flex: 1; }}
     .stat-item {{ text-align: center; }}
-    .stat-value {{ font-size: 1.6rem; font-weight: 800; color: var(--text); }}
+    .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
 
     /* Tables */
@@ -1151,7 +1267,7 @@ def build_html(entries: list[dict], phase_info: dict,
             grid-template-columns: repeat(2, 1fr);
         }}
         .stat-card {{ padding: 16px; }}
-        .stat-value {{ font-size: 1.5rem; }}
+        .stat-value {{ font-size: 1.2rem; }}
         .charts-grid {{ grid-template-columns: 1fr; }}
         .help-icon {{ width: 22px; height: 22px; stroke-width: 2; }}
         .range-nav-btn {{ display: flex; }}
@@ -1210,7 +1326,6 @@ def build_html(entries: list[dict], phase_info: dict,
             <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
         </div>
         <div class="grid" id="live-stats-grid"></div>
-        <div id="live-stats-note" style="margin-top:12px; color:var(--muted); font-size:0.8rem;"></div>
     </div>
 
     <!-- GOALS - self-contained predictive panels -->
@@ -1472,16 +1587,7 @@ document.addEventListener('click', (e) => {{
 // Live Stats — comparative periods.
 // NOTE: Uses sample data so the view works immediately on GitHub Pages.
 // To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
-const liveStatsData = {{
-    today:   {{ label: "Today", entries: 41, successes: 36, failures: 3, partials: 2, successRate: 88, avgFriction: 1.3, highFriction: 0 }},
-    yesterday: {{ label: "Yesterday", entries: 57, successes: 52, failures: 3, partials: 2, successRate: 91, avgFriction: 1.2, highFriction: 1 }},
-    thisweek: {{ label: "This Week", entries: 180, successes: 162, failures: 6, partials: 12, successRate: 90, avgFriction: 1.15, highFriction: 1 }},
-    week: {{ label: "Last 7 Days", entries: 340, successes: 302, failures: 18, partials: 20, successRate: 89, avgFriction: 1.1, highFriction: 2 }},
-    month: {{ label: "Last 30 Days", entries: 1114, successes: 1044, failures: 33, partials: 37, successRate: 94, avgFriction: 1.1, highFriction: 2 }},
-    quarter: {{ label: "Last 3 Months", entries: 2950, successes: 2743, failures: 88, partials: 119, successRate: 93, avgFriction: 1.15, highFriction: 3 }},
-    halfyear: {{ label: "Last 6 Months", entries: 4800, successes: 4416, failures: 192, partials: 192, successRate: 92, avgFriction: 1.2, highFriction: 4 }},
-    year: {{ label: "Last 12 Months", entries: 5707, successes: 5193, failures: 228, partials: 286, successRate: 91, avgFriction: 1.18, highFriction: 5 }}
-}};
+const liveStatsData = {live_stats_json};
 
 const LIVE_PERIODS = ['today','yesterday','thisweek','week','month','quarter','halfyear','year'];
 let livePeriod = 'today';
@@ -1505,7 +1611,6 @@ function renderLiveStats() {{
         card.innerHTML = '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>';
         grid.appendChild(card);
     }});
-    document.getElementById('live-stats-note').textContent = d.label + ' — ' + d.successes.toLocaleString() + ' succeeded, ' + d.failures.toLocaleString() + ' failed, ' + d.partials.toLocaleString() + ' partial of ' + d.entries.toLocaleString() + ' entries.';
     updateLiveNav();
 }}
 
