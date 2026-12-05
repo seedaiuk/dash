@@ -312,7 +312,7 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "recent_success_rate": recent_success_rate,
         })
 
-    results.sort(key=lambda x: x["probability"], reverse=True)
+    results.sort(key=lambda x: x["probability"])
     return results
 
 # ---------------------------------------------------------------------------
@@ -558,69 +558,37 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color}; position:relative;">
                     {agent_icon} {agent_display_name}
                 </div>
-                <div class="panel-actions">
-                    <span class="rag-badge" style="background:{rag_color}12; color:{rag_color}; border-color:{rag_color};">
-                        {pct:.0f}% {rag_label}
-                    </span>
-                </div>
             </div>
 
             {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
-
-            <div class="panel-title">{g['name']}</div>
 
             <div class="panel-body">
                 <div class="ring-side">{ring}</div>
                 <div class="stats-side">
                     <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
-                        <div class="stat-label-with-tooltip">
-                            <span>30d Success</span>
-                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
-                        </div>
+                        <div class="stat-label">30d Success</div>
                     </div>
                     <div class="stat-item confidence-item" onclick="showConfidencePopup('{conf_json}')">
                         <div class="stat-value">{g['confidence']*100:.0f}%</div>
-                        <div class="stat-label-with-tooltip">
-                            <span>Confidence</span>
-                            <span class="tooltip">Click for detailed confidence breakdown</span>
-                        </div>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                        <div class="stat-label-with-tooltip">
-                            <span>Smoothed Success</span>
-                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                            <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
-                        </div>
+                        <div class="stat-label">Smoothed Success</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['time_factor']*100:.0f}%</div>
-                        <div class="stat-label-with-tooltip">
-                            <span>Time in Window</span>
-                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                            <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
-                        </div>
+                        <div class="stat-label">Time in Window</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['n']}</div>
-                        <div class="stat-label-with-tooltip">
-                            <span>Entries</span>
-                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                            <span class="tooltip">Number of entries: Success / Fail / Partial</span>
-                        </div>
+                        <div class="stat-label">Entries</div>
                     </div>
                 </div>
             </div>
 
-            <button class="info-toggle" onclick='const m=this.parentNode.querySelector(".panel-meta");m.classList.toggle("open");const o=m.classList.contains("open");this.innerHTML=o?`Less <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l6-6 6 6"/></svg>`:`More <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l6 6 6-6"/></svg>`;'>More <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l6 6 6-6"/></svg></button>
-            <div class="panel-meta">
-                <span class="meta-row"><strong>Node:</strong> {g['parent_node_display']}</span>
-                <span class="meta-row"><strong>Target:</strong> {g['target_value']}</span>
-                <span class="meta-row"><strong>Window:</strong> {uk_date(g['start_date'])} → {uk_date(g['target_end_date'])}</span>
-                <span class="meta-row"><strong>Status:</strong> <span class="status-chip">{g['status']}</span></span>
-            </div>
+            <button class="details-btn" onclick="const s=this.parentNode.querySelector('.stats-side');const o=s.style.display==='';s.style.display=o?'none':'';this.textContent=o?'Details':'Less';">Details</button>
         </article>
 """
         goal_panels += html
@@ -862,14 +830,14 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }}
     .goal-panel {{
-        background: var(--card);
         border: 1px solid var(--border);
         border-radius: 20px;
-        padding: 24px;
+        padding: 24px 24px 28px 24px;
         box-shadow: var(--shadow);
         position: relative;
         max-width: 100%;
         overflow: hidden;
+        color: var(--text);
     }}
     .goal-panel:hover {{ box-shadow: var(--shadow-hover); }}
     .goal-panel.blocked {{ border-color: #fca5a5; }}
@@ -879,11 +847,11 @@ def build_html(entries: list[dict], phase_info: dict,
         top: 0; left: 0; right: 0; height: 4px;
         background: var(--danger);
     }}
-    /* Panel background tint matching RAG probability colour (light pastel) */
-    .panel-bg-high {{ background: #f0fdf4; border-color: #86efac; }}
-    .panel-bg-medium {{ background: #fefdf2; border-color: #dcfca7; }}
-    .panel-bg-low {{ background: #fffbf0; border-color: #fde68a; }}
-    .panel-bg-verylow {{ background: #fef5f5; border-color: #fecaca; }}
+    /* Panel background: light RAG tint fading to dark green from logo palette */
+    .panel-bg-high {{ background: linear-gradient(to bottom, #f0fdf4, #11585b); border-color: #86efac; }}
+    .panel-bg-medium {{ background: linear-gradient(to bottom, #fefdf2, #11585b); border-color: #dcfca7; }}
+    .panel-bg-low {{ background: linear-gradient(to bottom, #fffbf0, #11585b); border-color: #fde68a; }}
+    .panel-bg-verylow {{ background: linear-gradient(to bottom, #fef5f5, #11585b); border-color: #fecaca; }}
 
     .panel-header {{
         display: flex;
@@ -946,43 +914,22 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-left: 6px;
     }}
 
-    .info-toggle {{
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin: 14px 0 10px 0;
-        padding: 6px 12px;
-        font-size: 0.75rem;
-        font-weight: 600;
+    .details-btn {{
+        display: block;
+        margin: 16px auto 0 auto;
+        padding: 12px 28px;
+        font-size: 0.9rem;
+        font-weight: 700;
         border: 1px solid var(--border);
-        border-radius: 8px;
+        border-radius: 10px;
         background: #ffffff;
-        color: var(--muted);
+        color: var(--text);
         cursor: pointer;
         transition: all 0.2s;
-        align-self: flex-start;
     }}
-    .info-toggle:hover {{
+    .details-btn:hover {{
         background: #f1f5f9;
         border-color: var(--accent);
-        color: var(--text);
-    }}
-    .info-toggle .arrow {{
-        width: 12px;
-        height: 12px;
-        flex-shrink: 0;
-        stroke-width: 2;
-    }}
-    .panel-meta {{
-        display: none;
-        flex-direction: column;
-        gap: 6px;
-        margin-bottom: 16px;
-        padding-top: 10px;
-        border-top: 1px solid var(--border);
-    }}
-    .panel-meta.open {{
-        display: flex;
     }}
     .panel-body {{
         display: flex;
@@ -996,7 +943,19 @@ def build_html(entries: list[dict], phase_info: dict,
     .prob-ring {{ text-align: center; }}
     .ring-bg {{ }}
     .ring-fill {{ }}
-    .stats-side {{ flex: 1; }}
+    .stats-side {{
+        display: none;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        max-width: 100%;
+    }}
+    .stats-side.open {{
+        display: block;
+    }}
+    .stat-item {{ text-align: center; }}
+    .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
+    .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
     .stat-item {{ text-align: center; }}
     .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
