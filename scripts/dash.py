@@ -775,9 +775,22 @@ def build_html(entries: list[dict], phase_info: dict,
 
             {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
 
-            <!-- Ring always visible (big SVG + text label by default) -->
+            <!-- Probability ring (large SVG, left-aligned) with its label below,
+                 and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
-                <div class="ring-side">{ring}</div>
+                <div class="ring-side">{ring}
+                    <div class="ring-label">Probability</div>
+                </div>
+                <div class="side-stats">
+                    <div class="stat-item half confidence-item" onclick="showConfidencePopup('{conf_json}')">
+                        <div class="stat-value">{g['confidence']*100:.0f}%</div>
+                        <div class="stat-label">Confidence</div>
+                    </div>
+                    <div class="stat-item half">
+                        <div class="stat-value">{g['time_factor']*100:.0f}%</div>
+                        <div class="stat-label">Time in Window</div>
+                    </div>
+                </div>
             </div>
 
             <!-- Expanded content (stats) revealed on toggle -->
@@ -787,17 +800,9 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
                         <div class="stat-label">30d Success</div>
                     </div>
-                    <div class="stat-item confidence-item" onclick="showConfidencePopup('{conf_json}')">
-                        <div class="stat-value">{g['confidence']*100:.0f}%</div>
-                        <div class="stat-label">Confidence</div>
-                    </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['smoothed_success']:.0%}</div>
                         <div class="stat-label">Smoothed Success</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['time_factor']*100:.0f}%</div>
-                        <div class="stat-label">Time in Window</div>
                     </div>
                     <div class="stat-item">
                         <div class="stat-value">{g['n']}</div>
@@ -1158,12 +1163,19 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Ring strip — big SVG + label always visible by default */
     .ring-strip {{
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 16px;
         padding: 16px 0;
         border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
     }}
-    .ring-side {{ width: 120px; max-width: 100%; }}
+    .ring-side {{ width: 120px; max-width: 100%; text-align: left; }}
+    .ring-side svg {{ display: block; margin: 0; }}
+    .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }}
+    .side-stats {{ display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }}
+    .side-stats .stat-item.half {{ width: 56px; text-align: center; }}
+    .side-stats .stat-item.half .stat-value {{ font-size: 0.95rem; }}
+    .side-stats .stat-item.half .stat-label {{ font-size: 0.58rem; line-height: 1.15; }}
     .prob-ring {{ text-align: center; }}
     .ring-bg {{ }}
     .ring-fill {{ }}
@@ -1454,7 +1466,6 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: transform 0.2s, color 0.2s;
     }}
     .readme-arrow.open {{
-        transform: rotate(180deg);
         color: var(--accent);
     }}
     .readme-content {{
@@ -1539,7 +1550,6 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: transform 0.2s, color 0.2s;
     }}
     .readme-sub-arrow.open {{
-        transform: rotate(180deg);
         color: var(--accent);
     }}
     .readme-sub-content {{
@@ -1560,7 +1570,6 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-left: auto;
     }}
     .goal-arrow.open {{
-        transform: rotate(180deg);
         color: var(--accent);
     }}
 
@@ -1592,7 +1601,6 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: transform 0.2s, color 0.2s;
     }}
     .chart-arrow.open {{
-        transform: rotate(180deg);
         color: var(--accent);
     }}
     .chart-content {{
@@ -1638,7 +1646,6 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: transform 0.2s, color 0.2s;
     }}
     .logs-arrow.open {{
-        transform: rotate(180deg);
         color: var(--accent);
     }}
     .logs-content {{
@@ -1691,6 +1698,23 @@ def build_html(entries: list[dict], phase_info: dict,
         .header-text h1 {{
             font-size: 1.25rem;
             white-space: nowrap;
+        }}
+        /* Center-aligned goal panel header on mobile */
+        .panel-header {{
+            justify-content: center;
+            text-align: center;
+        }}
+        .goal-arrow {{
+            margin-left: 0;
+        }}
+        /* Side stats sit side-by-side under the ring on mobile */
+        .side-stats {{
+            flex-direction: row;
+            justify-content: center;
+            width: 100%;
+        }}
+        .side-stats .stat-item.half {{
+            width: 46px;
         }}
         .goals-grid {{
             grid-template-columns: 1fr;
