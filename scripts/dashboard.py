@@ -765,7 +765,7 @@ def build_html(entries: list[dict], phase_info: dict,
         conf_json = json.dumps(conf_data).replace('"', '&quot;')
 
         html = f"""
-        <article class="goal-panel {'blocked' if blocked else ''} {bg_class}">
+        <article class="goal-panel {'blocked' if blocked else ''}">
             <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
@@ -1059,8 +1059,9 @@ def build_html(entries: list[dict], phase_info: dict,
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }}
     .goal-panel {{
         border: 1px solid var(--border);
-        border-radius: 20px;
+        border-radius: 16px;
         padding: 24px 24px 28px 24px;
+        background: #ffffff;
         box-shadow: var(--shadow);
         position: relative;
         max-width: 100%;
@@ -1075,11 +1076,7 @@ def build_html(entries: list[dict], phase_info: dict,
         top: 0; left: 0; right: 0; height: 4px;
         background: var(--danger);
     }}
-    /* Panel background: light RAG tint fading to dark green from logo palette */
-    .panel-bg-high {{ background: linear-gradient(to bottom, #f0fdf4, #11585b); border-color: #86efac; }}
-    .panel-bg-medium {{ background: linear-gradient(to bottom, #fefdf2, #11585b); border-color: #dcfca7; }}
-    .panel-bg-low {{ background: linear-gradient(to bottom, #fffbf0, #11585b); border-color: #fde68a; }}
-    .panel-bg-verylow {{ background: linear-gradient(to bottom, #fef5f5, #11585b); border-color: #fecaca; }}
+    /* Goal panels use plain white background — no RAG gradient on agent name panels */
 
     .panel-header {{
         display: flex;
@@ -1802,6 +1799,13 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="grid" id="live-stats-grid"></div>
     </div>
 
+    <!-- GOALS - self-contained predictive panels -->
+    <div class="section">
+        <div class="goals-grid">
+            {goal_panels}
+        </div>
+    </div>
+
     <!-- README panel — clickable icon card that expands README content dynamically below -->
     <div class="readme-section">
         <div class="readme-toggle" onclick="toggleReadme()">
@@ -1823,13 +1827,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
             {logs_html}
-        </div>
-    </div>
-
-    <!-- GOALS - self-contained predictive panels -->
-    <div class="section">
-        <div class="goals-grid">
-            {goal_panels}
         </div>
     </div>
 
