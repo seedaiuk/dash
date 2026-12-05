@@ -501,7 +501,7 @@ def wrap_readme_sections(html_text: str) -> str:
                 <span class="readme-sub-arrow" id="readme-sub-arrow-{section_idx}">▼</span>
             </div>
             <div class="readme-sub-content" id="readme-sub-{section_idx}" style="display:none;">
-            {heading_html}{rest}
+            {rest}
         """
         )
         section_opened = True
