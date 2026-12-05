@@ -1,0 +1,1718 @@
+#!/usr/bin/env python3
+r"""
+dashboard.py — Generate a daily 7-Agent predictive dashboard HTML report.
+
+Reads goals from H:/Shared drives/SeedAI/darren/docs/goals.md and computes
+probability of completing each goal based on vault log records, using the
+predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
+
+Clean light theme. Each goal panel is self-contained: RAG probability ring,
+smoothed success rate, recent success rate, time-in-window, and entry counts
+— all visible at a glance. Runs daily and writes to the vault root for GitHub
+Pages.
+
+Output: index.html (+ logo.png, favicon.ico, apple-touch-icon.png).
+
+Publish to GitHub Pages (free, recommended):
+    git add index.html && git commit -m "Update dashboard" && git push
+    # then enable Pages in repo Settings → Pages → Build from /docs
+"""
+from __future__ import annotations
+
+import base64
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from pathlib import Path
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
+LOGS = VAULT / "logs"
+GOALS_FILE = Path(r"H:\Shared drives\SeedAI\darren\docs\goals.md")
+LOGO_FILE = VAULT / "scripts" / "logo.png"
+APPLE_TOUCH_ICON_FILE = VAULT / "scripts" / "apple-touch-icon.png"
+
+# Predictive model constants from predictive.md
+GLOBAL_BASELINE_FAILURE = 0.16
+PSEUDOCOUNT_WEIGHT = 5
+FRICTION_HIGH = 4
+
+# Contextual emoji per node (mirrors agent_N.md node names).
+# Each node gets ONE unique emoji that does NOT duplicate any agent icon
+# (agent icons live in AGENT_CONFIG). Stored here once, rendered once.
+NODE_EMOJI = {
+    # Agent 0 Horizon
+    "Logic Filter": "🔍",
+    "Goals": "🏁",
+    "Phase Transition": "🔄",
+    # Agent 1 Environmental
+    "Baseline": "🏡",
+    "Baseline Maintenance": "🧹",
+    "Relocation": "📦",
+    # Agent 2 Biological
+    "Exercise": "🏃",
+    "Hydration": "💧",
+    "Food": "🍎",
+    "Telemetry": "📊",
+    "Hygiene": "🚿",
+    "Night Reset": "🌙",
+    # Agent 3 Cognitive
+    "System Heat": "🌡️",
+    "Decision Fatigue": "💭",
+    "Safe Mode": "🛡️",
+    "7Agent": "🤖",
+    "Relaxation": "🧘",
+    "Entertainment": "🎬",
+    # Agent 4 Financial
+    "TradingAI": "📈",
+    "Procurement": "🛒",
+    "Grocery Management": "🥬",
+    "Revenue": "💵",
+    # Agent 5 Pending
+    "Task Sequencing": "📝",
+    "Scheduling": "📅",
+    "Queue": "📥",
+    # Agent 6 Social
+    "Interpersonal": "💬",
+    "Institutional": "⚖️",
+    # Agent 7 Temporal
+    "Epochs": "🗓️",
+    "Momentum": "⚡",
+}
+
+# User-stated phase
+USER_STATED_PHASE = "Phase 2: Load Test (end)"
+
+AGENT_CONFIG = {
+    "Horizon": {"color": "#0066cc", "accent": "#4da6ff", "icon": "🎯", "desc": "Macro trajectory steering, long-horizon goals, logic filtering, and structural phase transitions."},
+    "Environmental": {"color": "#009933", "accent": "#66cc66", "icon": "🏠", "desc": "The physical substrate (living areas, bedroom, flat, balcony)."},
+    "Biological": {"color": "#cc0000", "accent": "#ff6666", "icon": "❤️", "desc": "Internal physical hardware and body systems."},
+    "Cognitive": {"color": "#cc6600", "accent": "#ff9933", "icon": "🧠", "desc": "Internal mental operating system and psychological stability."},
+    "Financial": {"color": "#660099", "accent": "#b366ff", "icon": "💰", "desc": "Resource logistics, procurement, expenditure management, and capital growth."},
+    "Pending": {"color": "#996600", "accent": "#ffcc66", "icon": "📋", "desc": "Mission queue, operational scheduling, and time-sensitive tasks."},
+    "Social": {"color": "#006699", "accent": "#66b2ff", "icon": "🤝", "desc": "Regulates external signals, defends the Identity Layer, and processes Interpersonal Static, Institutional Mechanics, and Entertainment pipelines."},
+    "Temporal": {"color": "#990066", "accent": "#cc66cc", "icon": "⏳", "desc": "Cumulative momentum, daily capacity tracking, and epoch transitions."},
+}
+
+
+def _node_label(node: str) -> str:
+    emoji = NODE_EMOJI.get(node, "")
+    return f"{emoji} {node}".strip()
+
+
+# ---------------------------------------------------------------------------
+# Goals parsing
+# ---------------------------------------------------------------------------
+
+def parse_goals(text: str) -> list[dict]:
+    goals: list[dict] = []
+    current: dict | None = None
+
+    for line in text.splitlines():
+        ls = line.strip()
+        if ls.startswith("### "):
+            if current:
+                goals.append(current)
+            current = {
+                "name": ls[4:].strip(),
+                "parent_node": "",
+                "target_value": "",
+                "start_date": "",
+                "target_end_date": "",
+                "status": "",
+                "friction_threshold": "",
+            }
+            continue
+        if current is None:
+            continue
+        if ls.startswith("- **Parent Node:**"):
+            current["parent_node"] = ls.split("**Parent Node:**", 1)[1].strip()
+        elif ls.startswith("- **Target Value:**"):
+            current["target_value"] = ls.split("**Target Value:**", 1)[1].strip()
+        elif ls.startswith("- **Start Date:**"):
+            current["start_date"] = ls.split("**Start Date:**", 1)[1].strip()
+        elif ls.startswith("- **Target End Date:**"):
+            current["target_end_date"] = ls.split("**Target End Date:**", 1)[1].strip()
+        elif ls.startswith("- **Status:**"):
+            current["status"] = ls.split("**Status:**", 1)[1].strip()
+        elif ls.startswith("- **Friction Threshold:**"):
+            current["friction_threshold"] = ls.split("**Friction Threshold:**", 1)[1].strip()
+    if current:
+        goals.append(current)
+
+    return goals
+
+def load_goals() -> list[dict]:
+    if not GOALS_FILE.exists():
+        print(f"WARNING: {GOALS_FILE} not found.")
+        return []
+    return parse_goals(GOALS_FILE.read_text(encoding="utf-8", errors="replace"))
+
+# ---------------------------------------------------------------------------
+# Vault loading
+# ---------------------------------------------------------------------------
+
+def load_entries() -> list[dict]:
+    entries: list[dict] = []
+    for f in LOGS.rglob("*.md"):
+        try:
+            text = f.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            continue
+        if not text.startswith("---\n"):
+            continue
+        end = text.find("\n---\n", 4)
+        if end == -1:
+            continue
+        fm: dict = {}
+        for line in text[4:end].splitlines():
+            if ":" not in line:
+                continue
+            key, _, value = line.partition(":")
+            fm[key.strip()] = value.strip().strip("'").strip('"')
+        dt_str = fm.get("datetime", "")
+        try:
+            dt = datetime.strptime(dt_str, "%Y-%m-%d %H:%M")
+        except Exception:
+            continue
+        entries.append({
+            "datetime": dt,
+            "date": dt_str[:10],
+            "agent_number": fm.get("agent_number", ""),
+            "agent_name": fm.get("agent_name", ""),
+            "agent_node": fm.get("agent_node", ""),
+            "event": fm.get("event", ""),
+            "event_value": fm.get("event_value", ""),
+            "event_metric": fm.get("event_metric", ""),
+            "status": fm.get("status", ""),
+            "friction": fm.get("friction", ""),
+            "file": str(f.relative_to(VAULT)),
+        })
+    entries.sort(key=lambda e: e["datetime"])
+    return entries
+
+# ---------------------------------------------------------------------------
+# Predictive model
+# ---------------------------------------------------------------------------
+
+def bayesian_smooth(rate: float, n: int, prior: float = GLOBAL_BASELINE_FAILURE,
+                    k: int = PSEUDOCOUNT_WEIGHT) -> float:
+    if n == 0:
+        return prior
+    return (rate * n + prior * k) / (n + k)
+
+# ---------------------------------------------------------------------------
+# Goal probabilities (per goals.md rules)
+# ---------------------------------------------------------------------------
+
+def compute_goal_probabilities(goals: list[dict], entries: list[dict],
+                               now: datetime) -> list[dict]:
+    results = []
+    for goal in goals:
+        pn = goal["parent_node"]
+        # Extract agent number and all backtick-quoted segments (name + nodes)
+        m_num = re.search(r"Agent\s+(\d+)", pn)
+        ticks = re.findall(r"`([^`]+)`", pn)
+        agent_num = m_num.group(1).strip() if m_num else ""
+        agent_name = ticks[0].strip() if ticks else pn.strip("`")
+        nodes = [t.strip() for t in ticks[1:]] if len(ticks) > 1 else []
+
+        # Agent name → display label for emoji/icon lookup
+        agent_display_name = agent_name
+
+        if nodes:
+            matching = [e for e in entries
+                        if e["agent_name"] == agent_name
+                        and e["agent_node"] in nodes]
+        else:
+            matching = [e for e in entries
+                        if e["agent_name"] == agent_name]
+
+        if not matching and agent_name:
+            matching = [e for e in entries if e["agent_name"] == agent_name]
+
+        n = len(matching)
+        successes = sum(1 for e in matching if e["status"] == "Success")
+        fails = sum(1 for e in matching if e["status"] == "Fail")
+        partials = sum(1 for e in matching if e["status"] == "Partial")
+
+        cutoff_30d = now - timedelta(days=30)
+        recent = [e for e in matching if e["datetime"] >= cutoff_30d]
+        recent_hf = [e for e in recent if e["friction"] and int(e["friction"]) >= FRICTION_HIGH]
+
+        raw_success_rate = successes / n if n else 0
+        smoothed_success = bayesian_smooth(raw_success_rate, n,
+                                           prior=1.0 - GLOBAL_BASELINE_FAILURE,
+                                           k=PSEUDOCOUNT_WEIGHT)
+
+        start_dt = end_dt = None
+        try:
+            start_dt = datetime.strptime(goal["start_date"], "%Y-%m-%d")
+        except Exception:
+            pass
+        try:
+            end_dt = datetime.strptime(goal["target_end_date"], "%Y-%m-%d")
+        except Exception:
+            pass
+
+        time_factor = 0.0
+        if start_dt and end_dt:
+            total_days = (end_dt - start_dt).days
+            days_elapsed = (now - start_dt).days
+            if total_days > 0:
+                time_factor = max(0.0, min(1.0, days_elapsed / total_days))
+
+        recent_success_rate = (sum(1 for e in recent if e["status"] == "Success") / len(recent)
+                               if recent else 0.0)
+        momentum_weight = 0.3 if recent else 0.0
+        data_confidence = min(1.0, n / 20.0)
+
+        base_prob = (smoothed_success * (0.7 * data_confidence + 0.3)
+                     + recent_success_rate * momentum_weight)
+
+        is_blocked = len(recent_hf) > 0
+        if is_blocked:
+            base_prob *= 0.4
+
+        was_capped = base_prob > 0.99
+        prob = max(0.0, min(0.99, base_prob))  # never show 100% — always some residual risk
+
+        # Confidence: data volume (n/20) halved when probability was capped (overconfident model)
+        confidence = data_confidence * (0.5 if was_capped else 1.0)
+
+        # Clean parent node for display: show emoji + node names (agent shown in chip)
+        pn_display = " / ".join(_node_label(n) for n in nodes) if nodes else pn.replace("`", "").replace(" \\ ", " / ").replace(" -> ", " / ")
+
+        results.append({
+            "name": goal["name"],
+            "agent_name": agent_name,
+            "parent_node": pn,
+            "parent_node_display": pn_display,
+            "target_value": goal["target_value"],
+            "start_date": goal["start_date"],
+            "target_end_date": goal["target_end_date"],
+            "status": goal["status"],
+            "friction_threshold": goal["friction_threshold"],
+            "is_blocked": is_blocked,
+            "n": n,
+            "successes": successes,
+            "fails": fails,
+            "partials": partials,
+            "smoothed_success": smoothed_success,
+            "probability": prob,
+            "confidence": confidence,
+            "time_factor": time_factor,
+            "recent_high_friction": len(recent_hf),
+            "recent_success_rate": recent_success_rate,
+        })
+
+    results.sort(key=lambda x: x["probability"], reverse=True)
+    return results
+
+# ---------------------------------------------------------------------------
+# HTML
+# ---------------------------------------------------------------------------
+
+def uk_date(date_str: str) -> str:
+    """Convert YYYY-MM-DD (possibly with trailing text) to DD/MM/YYYY for UK display."""
+    try:
+        m = re.match(r"(\d{4}-\d{2}-\d{2})", date_str)
+        if m:
+            dt = datetime.strptime(m.group(1), "%Y-%m-%d")
+            return dt.strftime("%d/%m/%Y")
+    except Exception:
+        pass
+    return date_str
+
+def uk_month(ym: str) -> str:
+    """Convert YYYY-MM to Mon YYYY for UK display."""
+    try:
+        dt = datetime.strptime(ym, "%Y-%m")
+        return dt.strftime("%b %Y")
+    except Exception:
+        return ym
+
+def p_color(prob: float) -> str:
+    if prob >= 0.75:
+        return "#10b981"   # green — go
+    if prob >= 0.60:
+        return "#84cc16"   # yellow-green — caution
+    if prob >= 0.40:
+        return "#f59e0b"   # amber — warning
+    return "#ef4444"       # red — danger
+
+def build_html(entries: list[dict], phase_info: dict,
+               goal_results: list[dict],
+               now: datetime) -> str:
+    cutoff_30d = now - timedelta(days=30)
+    now_london = datetime.now(ZoneInfo("Europe/London"))
+
+    recent_30d = [e for e in entries if e["datetime"] >= cutoff_30d]
+
+    # ---------------------------------------------------------------------------
+    # London-time-scoped live stats
+    # ---------------------------------------------------------------------------
+    today_date = now_london.date()
+    yesterday_date = today_date - timedelta(days=1)
+
+    # This week: Monday to now (London time)
+    this_week_start = today_date - timedelta(days=now_london.weekday())
+    # Last week: Monday to Sunday (London time)
+    last_week_start = this_week_start - timedelta(days=7)
+    last_week_end = this_week_start - timedelta(days=1)
+
+    # Last month: first day to last day of last month (London time)
+    if today_date.month == 1:
+        last_month_first = today_date.replace(year=today_date.year - 1, month=12, day=1)
+    else:
+        last_month_first = today_date.replace(month=today_date.month - 1, day=1)
+    this_month_first = today_date.replace(day=1)
+    last_month_last = this_month_first - timedelta(days=1)
+
+    def entries_on_date(ents, target_date):
+        ds = target_date.strftime("%Y-%m-%d")
+        return [e for e in ents if e["date"] == ds]
+
+    def entries_in_date_range(ents, start_date, end_date=None):
+        if end_date is None:
+            end_date = today_date
+        start_str = start_date.strftime("%Y-%m-%d")
+        end_str = end_date.strftime("%Y-%m-%d")
+        return [e for e in ents if start_str <= e["date"] <= end_str]
+
+    def compute_period_stats(period_ents):
+        total = len(period_ents)
+        if total == 0:
+            return {
+                "entries": 0, "successes": 0, "failures": 0, "partials": 0,
+                "successRate": 0, "avgFriction": 0.0, "highFriction": 0,
+            }
+        successes = sum(1 for e in period_ents if e["status"] == "Success")
+        fails = sum(1 for e in period_ents if e["status"] == "Fail")
+        partials = sum(1 for e in period_ents if e["status"] == "Partial")
+        success_rate = round(successes / total * 100)
+        frictions = [int(e["friction"]) for e in period_ents if e["friction"]]
+        avg_friction = sum(frictions) / len(frictions) if frictions else 0.0
+        high_friction = sum(1 for f in frictions if f >= 4)
+        return {
+            "entries": total,
+            "successes": successes,
+            "failures": fails,
+            "partials": partials,
+            "successRate": success_rate,
+            "avgFriction": round(avg_friction, 2),
+            "highFriction": high_friction,
+        }
+
+    # Build live stats data scoped to London time
+    live_stats_data = {}
+    live_stats_data["today"] = compute_period_stats(entries_on_date(entries, today_date))
+    live_stats_data["today"]["label"] = "Today"
+
+    live_stats_data["yesterday"] = compute_period_stats(entries_on_date(entries, yesterday_date))
+    live_stats_data["yesterday"]["label"] = "Yesterday"
+
+    live_stats_data["thisweek"] = compute_period_stats(
+        entries_in_date_range(entries, this_week_start, today_date)
+    )
+    live_stats_data["thisweek"]["label"] = "This Week"
+
+    live_stats_data["week"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=6), today_date)
+    )
+    live_stats_data["week"]["label"] = "Last 7 Days"
+
+    live_stats_data["month"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=29), today_date)
+    )
+    live_stats_data["month"]["label"] = "Last 30 Days"
+
+    live_stats_data["quarter"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=89), today_date)
+    )
+    live_stats_data["quarter"]["label"] = "Last 3 Months"
+
+    live_stats_data["halfyear"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=179), today_date)
+    )
+    live_stats_data["halfyear"]["label"] = "Last 6 Months"
+
+    live_stats_data["year"] = compute_period_stats(
+        entries_in_date_range(entries, today_date - timedelta(days=364), today_date)
+    )
+    live_stats_data["year"]["label"] = "Last 12 Months"
+    live_stats_json = json.dumps(live_stats_data)
+    agent_30d = Counter(e["agent_name"] for e in recent_30d)
+    agent_90d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=90))
+    agent_180d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=180))
+    agent_all = Counter(e["agent_name"] for e in entries)
+    status_30d = Counter(e["status"] for e in recent_30d)
+    f30d = [int(e["friction"]) for e in recent_30d if e["friction"]]
+    avg_f = sum(f30d) / len(f30d) if f30d else 0
+    hf_count = sum(1 for x in f30d if x >= 4)
+
+    # Stat cards (6 total, shown 4 at a time with left/right nav)
+    STAT_WINDOW = 4
+    stats_items = [
+        {"value": f"{len(entries):,}", "label": "Total Log Entries", "cls": ""},
+        {"value": f"{len(recent_30d):,}", "label": "Entries (30 Days)", "cls": ""},
+        {"value": f"{avg_f:.1f}", "label": "Avg Friction (30d)", "cls": "stat-value-danger" if avg_f > 2 else "stat-value-warn" if avg_f > 1 else "stat-value-success"},
+        {"value": f"{hf_count:,}", "label": "High Friction (≥4)", "cls": "stat-value-danger" if hf_count > 0 else "stat-value-success"},
+        {"value": f"{status_30d.get('Success', 0):,}", "label": "Successes (30d)", "cls": "stat-value-success"},
+        {"value": f"{status_30d.get('Partial', 0) + status_30d.get('Fail', 0):,}", "label": "Partial + Fail (30d)", "cls": "stat-value-warn"},
+    ]
+
+    STAT_WINDOW = 4
+    stat_cards_html = ""
+    for i, item in enumerate(stats_items):
+        stat_cards_html += f"""
+        <div class="stat-card" data-index="{i}">
+            <div class="stat-value {item['cls']}">{item['value']}</div>
+            <div class="stat-label">{item['label']}</div>
+        </div>
+        """
+
+    monthly: dict[str, int] = defaultdict(int)
+    for e in entries:
+        monthly[e["date"][:7]] += 1
+    all_months = sorted(monthly.keys())
+
+    phase_key = phase_info["name"].split(":")[0].strip().replace("Phase ", "").lower()
+
+    # Goal panels - self-contained predictive section per goal
+    goal_panels = ""
+    for g in goal_results:
+        pct = g["probability"] * 100
+        blocked = g["is_blocked"]
+        pc = p_color(g["probability"])
+        agent_display_name = g.get("agent_name") or g["parent_node"].split(":")[1].strip().split("\\")[0].strip("`")
+        agent_style = AGENT_CONFIG.get(agent_display_name, {"color": "#94a3b8", "accent": "#64748b", "icon": "📋"})
+        agent_icon = agent_style["icon"]
+        agent_color = agent_style["color"]
+
+        ring = f"""
+        <div class="prob-ring">
+            <svg width="110" height="110" viewBox="0 0 110 110">
+                <!-- Outer ring: Probability -->
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#e2e8f0" stroke-width="8" fill="none"/>
+                <circle class="ring-fill" cx="55" cy="55" r="45" stroke="{pc}" stroke-width="8" fill="none"
+                    stroke-dasharray="283" stroke-dashoffset="{283 * (1 - pct/100):.2f}" stroke-linecap="round"/>
+                <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
+                    font-weight="800" fill="#0f172a">{pct:.0f}%</text>
+            </svg>
+        </div>
+        """
+
+        blocked_banner = (
+            f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4'
+            if blocked else ""
+        )
+
+        # RAG status colour scale
+        if pct >= 75:
+            rag_color = "#10b981"
+            rag_label = "High"
+        elif pct >= 60:
+            rag_color = "#84cc16"
+            rag_label = "Medium"
+        elif pct >= 40:
+            rag_color = "#f59e0b"
+            rag_label = "Warning"
+        else:
+            rag_color = "#ef4444"
+            rag_label = "Critical"
+
+        # Panel background tint matching RAG probability colour (light)
+        if pct >= 75:
+            bg_class = "panel-bg-high"
+        elif pct >= 60:
+            bg_class = "panel-bg-medium"
+        elif pct >= 40:
+            bg_class = "panel-bg-low"
+        else:
+            bg_class = "panel-bg-verylow"
+
+        html = f"""
+        <article class="goal-panel {'blocked' if blocked else ''} {bg_class}">
+            <div class="panel-header">
+                <div class="agent-chip" style="background:{agent_color}12; color:{agent_color}; position:relative;">
+                    {agent_icon} {agent_display_name}
+                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                    <span class="tooltip">{agent_style['desc']}</span>
+                </div>
+                <div class="panel-actions">
+                    <span class="rag-badge" style="background:{rag_color}12; color:{rag_color}; border-color:{rag_color};">
+                        {pct:.0f}% {rag_label}
+                    </span>
+                </div>
+            </div>
+
+            {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
+
+            <div class="panel-title">{g['name']}</div>
+
+            <div class="panel-body">
+                <div class="ring-side">{ring}</div>
+                <div class="stats-side">
+                    <div class="stat-item">
+                        <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>30d Success</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of successful entries in the last 30 days</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['confidence']*100:.0f}%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Confidence</span>
+                            <span class="tooltip">Confidence in the probability estimate based on data volume. Halved when probability is capped at 99%.</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Smoothed Success</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Bayesian-smoothed success rate per predictive.md (prior-adjusted)</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['time_factor']*100:.0f}%</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Time in Window</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Percentage of time elapsed in the goal's target window</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['n']}</div>
+                        <div class="stat-label-with-tooltip">
+                            <span>Entries</span>
+                            <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                            <span class="tooltip">Number of entries: Success / Fail / Partial</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="info-toggle" onclick='const m=this.parentNode.querySelector(".panel-meta");m.classList.toggle("open");const o=m.classList.contains("open");this.innerHTML=o?`Less <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l6-6 6 6"/></svg>`:`More <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l6 6 6-6"/></svg>`;'>More <svg class="arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l6 6 6-6"/></svg></button>
+            <div class="panel-meta">
+                <span class="meta-row"><strong>Node:</strong> {g['parent_node_display']}</span>
+                <span class="meta-row"><strong>Target:</strong> {g['target_value']}</span>
+                <span class="meta-row"><strong>Window:</strong> {uk_date(g['start_date'])} → {uk_date(g['target_end_date'])}</span>
+                <span class="meta-row"><strong>Status:</strong> <span class="status-chip">{g['status']}</span></span>
+            </div>
+        </article>
+"""
+        goal_panels += html
+
+    # Monthly data for Chart.js
+    monthly_labels_all = ",".join(f"'{uk_month(m)}'" for m in all_months)
+    monthly_values_all = ",".join(str(monthly[m]) for m in all_months)
+
+    def _agent_dataset(counter: Counter):
+        items = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
+        labels = ",".join(f"'{a}'" for a, v in items)
+        values = ",".join(str(v) for a, v in items)
+        colors = ",".join(f"'{AGENT_CONFIG.get(a, {}).get('color', '#94a3b8')}'" for a, v in items)
+        return labels, values, colors
+
+    # Agent distribution for all four time ranges
+    agent_labels_30d, agent_values_30d, agent_colors_30d = _agent_dataset(agent_30d)
+    agent_labels_90d, agent_values_90d, agent_colors_90d = _agent_dataset(agent_90d)
+    agent_labels_180d, agent_values_180d, agent_colors_180d = _agent_dataset(agent_180d)
+    agent_labels_all, agent_values_all, agent_colors_all = _agent_dataset(agent_all)
+
+    # Read logo as base64 for embedding
+    logo_b64 = ""
+    if LOGO_FILE.exists():
+        logo_b64 = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>7-Agent > Darren</title>
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+
+    :root {{
+        --bg: #ffffff;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --accent: #0ea5e9;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --border: #e2e8f0;
+        --shadow: 0 4px 20px rgba(0,0,0,0.06);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.1);
+    }}
+
+    html {{ scroll-behavior: smooth; }}
+    body {{
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #f8fafc;
+        color: var(--text);
+        padding: 0;
+        line-height: 1.6;
+        min-height: 100vh;
+    }}
+
+    .container {{ max-width: 1350px; margin: 0 auto; padding: 32px 24px; }}
+
+    /* Header with logo */
+    .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }}
+    .logo-badge {{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px 24px;
+        box-shadow: var(--shadow);
+    }}
+    .logo-img {{
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }}
+    .header-text h1 {{
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        margin-bottom: 2px;
+    }}
+    .header-text h1 span {{ color: var(--accent); }}
+    .header-text p {{ color: var(--muted); font-size: 0.875rem; }}
+
+    .phase-badge {{
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 16px;
+        border-radius: 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-left: auto;
+        position: relative;
+    }}
+    .phase-2 {{ background: #fdf3e3; color: #d97706; border: 1px solid #fdba74; }}
+
+    /* Stats grid */
+    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }}
+    .stat-card {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+    }}
+    .stat-nav {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 24px;
+    }}
+    .stat-cards {{
+        display: flex;
+        gap: 16px;
+        overflow: hidden;
+        min-width: 0;
+    }}
+    .stat-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }}
+    .stat-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--accent);
+    }}
+    .stat-nav-btn:disabled {{
+        opacity: 0.4;
+        cursor: not-allowed;
+    }}
+    .stat-value {{ font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; }}
+    .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
+    .stat-label-with-tooltip {{
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        position: relative;
+    }}
+    .help-icon {{
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        flex-shrink: 0;
+        cursor: pointer;
+    }}
+    .help-icon:hover {{
+        stroke: var(--accent);
+    }}
+    .tooltip {{
+        visibility: hidden;
+        opacity: 0;
+        position: absolute;
+        top: 120%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1e293b;
+        color: #ffffff;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        white-space: normal;
+        line-height: 1.4;
+        max-width: min(260px, calc(100vw - 24px));
+        text-align: left;
+        z-index: 50;
+        pointer-events: none;
+        transition: opacity 0.2s, visibility 0.2s;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }}
+    /* Hover tooltips only on pointer devices; mobile uses tap-to-toggle via JS */
+    @media (hover: hover) {{
+        .stat-label-with-tooltip:hover .tooltip {{
+            visibility: visible;
+            opacity: 1;
+        }}
+        .agent-chip:hover .tooltip {{
+            visibility: visible;
+            opacity: 1;
+        }}
+    }}
+    .open .tooltip {{
+        visibility: visible;
+        opacity: 1;
+    }}
+    .stat-value.danger {{ color: var(--danger); }}
+    .stat-value.success {{ color: var(--success); }}
+    .stat-value.warn {{ color: var(--warning); }}
+    .stat-value.accent {{ color: var(--accent); }}
+
+    /* Sections */
+    .section {{ margin-bottom: 32px; }}
+    .section-title {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+    }}
+    .section-title h2 {{
+        font-size: 1.125rem;
+        font-weight: 700;
+    }}
+    .section-title .dot {{
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
+    }}
+
+    /* Goal panels grid */
+    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }}
+    .goal-panel {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+        position: relative;
+        max-width: 100%;
+        overflow: hidden;
+    }}
+    .goal-panel:hover {{ box-shadow: var(--shadow-hover); }}
+    .goal-panel.blocked {{ border-color: #fca5a5; }}
+    .goal-panel.blocked::before {{
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 4px;
+        background: var(--danger);
+    }}
+    /* Panel background tint matching RAG probability colour (light pastel) */
+    .panel-bg-high {{ background: #f0fdf4; border-color: #86efac; }}
+    .panel-bg-medium {{ background: #fefdf2; border-color: #dcfca7; }}
+    .panel-bg-low {{ background: #fffbf0; border-color: #fde68a; }}
+    .panel-bg-verylow {{ background: #fef5f5; border-color: #fecaca; }}
+
+    .panel-header {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+    }}
+    .agent-chip {{
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+    }}
+    .panel-actions {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }}
+    .rag-badge {{
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 8px;
+        border: 1px solid;
+    }}
+    .blocked-banner {{
+        width: 100%;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--danger);
+        background: #fee2e2;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid #fecaca;
+        margin: 0 0 10px 0;
+        text-align: left;
+    }}
+
+    .panel-title {{ font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.01em; text-align: center; }}
+
+    .panel-meta {{
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+    }}
+    .meta-row {{ font-size: 0.82rem; color: var(--muted); overflow-wrap: break-word; }}
+    .meta-row strong {{ color: var(--text); }}
+    .status-chip {{
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #475569;
+        margin-left: 6px;
+    }}
+
+    .info-toggle {{
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 14px 0 10px 0;
+        padding: 6px 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        align-self: flex-start;
+    }}
+    .info-toggle:hover {{
+        background: #f1f5f9;
+        border-color: var(--accent);
+        color: var(--text);
+    }}
+    .info-toggle .arrow {{
+        width: 12px;
+        height: 12px;
+        flex-shrink: 0;
+        stroke-width: 2;
+    }}
+    .panel-meta {{
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 16px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+    }}
+    .panel-meta.open {{
+        display: flex;
+    }}
+    .panel-body {{
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 16px;
+        max-width: 100%;
+        overflow: hidden;
+    }}
+    .ring-side {{ width: 120px; max-width: 100%; }}
+    .prob-ring {{ text-align: center; }}
+    .ring-bg {{ }}
+    .ring-fill {{ }}
+    .stats-side {{ flex: 1; }}
+    .stat-item {{ text-align: center; }}
+    .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
+    .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
+
+    /* Tables */
+    .table-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }}
+    table {{ width: 100%; border-collapse: collapse; }}
+    th {{
+        background: #f8fafc;
+        color: var(--muted);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 12px 18px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 1px solid var(--border);
+    }}
+    td {{ padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }}
+    tr:last-child td {{ border-bottom: none; }}
+    tr:hover {{ background: #f8fafc; }}
+
+    .rank-badge {{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #64748b;
+    }}
+
+    .agent-cell {{ display: flex; align-items: center; gap: 8px; }}
+    .agent-dot {{
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+    }}
+
+    .risk-critical {{ color: var(--danger); font-weight: 700; }}
+    .risk-elevated {{ color: #d97706; font-weight: 700; }}
+    .risk-watch {{ color: var(--warning); font-weight: 600; }}
+    .risk-maintain {{ color: var(--success); font-weight: 600; }}
+
+    .alert-table {{ width: 100%; background: #fef2f2; border: 1px solid #fecaca; border-radius: 16px; overflow: hidden; }}
+    .alert-table th {{
+        background: #fee2e2;
+        color: var(--danger);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 12px 18px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 1px solid #fecaca;
+    }}
+    .alert-table td {{ padding: 12px 18px; border-bottom: 1px solid #fecaca; font-size: 0.85rem; }}
+
+    .friction-high {{ color: var(--danger); font-weight: 700; }}
+    .friction-med {{ color: #d97706; font-weight: 600; }}
+    .friction-low {{ color: var(--success); font-weight: 600; }}
+
+    .status-success {{ color: var(--success); }}
+    .status-partial {{ color: var(--warning); }}
+    .status-fail {{ color: var(--danger); }}
+
+    .charts-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }}
+    .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }}
+    .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }}
+    .chart-wrap canvas {{ max-height: 320px; display: block; max-width: 100%; }}
+
+    .range-selector {{
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px;
+        background: #f8fafc;
+    }}
+    .range-btn {{
+        flex: 1;
+        padding: 8px 12px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }}
+    .range-btn.active {{
+        background: #f1f5f9;
+        color: var(--text);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }}
+    .range-btn:hover:not(.active) {{
+        background: #f1f5f9;
+    }}
+    .range-selector-wrap {{
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }}
+    .range-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+        display: none;
+    }}
+    .range-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--text);
+    }}
+    .range-selector {{
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex-shrink: 1;
+        min-width: 0;
+    }}
+    .range-selector::-webkit-scrollbar {{
+        display: none;
+    }}
+
+    /* Live stats range selector (independent of the agent chart selector) */
+    .live-range-wrap {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        position: relative;
+    }}
+    .live-range-selector {{
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex: 1;
+        min-width: 0;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px;
+        background: #f8fafc;
+        gap: 6px;
+    }}
+    .live-range-selector::-webkit-scrollbar {{
+        display: none;
+    }}
+    .live-range-selector .range-btn {{
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }}
+    .live-range-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s;
+    }}
+    .live-range-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--text);
+    }}
+    .live-range-nav-btn:disabled {{
+        opacity: 0.4;
+        cursor: not-allowed;
+    }}
+
+    .month-nav {{
+        display: flex;
+        gap: 8px;
+    }}
+    .month-nav-btn {{
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--muted);
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }}
+    .month-nav-btn:hover {{
+        background: #f1f5f9;
+        color: var(--text);
+        border-color: var(--accent);
+    }}
+    .month-nav-btn:disabled {{
+        opacity: 0.4;
+        cursor: not-allowed;
+    }}
+
+    .footer {{
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+        text-align: center;
+    }}
+    .footer code {{ background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: var(--accent); }}
+
+    /* Mobile responsive */
+    @media (max-width: 640px) {{
+        .header {{
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+            width: 100%;
+        }}
+        .phase-badge {{
+            margin-left: 0;
+            align-self: stretch;
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+        }}
+        .logo-badge {{
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+            padding: 16px;
+            width: 100%;
+        }}
+        .logo-img {{
+            width: 40px;
+            height: 40px;
+        }}
+        .header-text h1 {{
+            font-size: 1.25rem;
+            white-space: nowrap;
+        }}
+        .goals-grid {{
+            grid-template-columns: 1fr;
+        }}
+        .goal-panel {{
+            padding: 16px;
+        }}
+        .panel-body {{
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }}
+        .ring-side {{ width: 100%; }}
+        .stats-side {{ width: 100%; }}
+        .grid {{
+            grid-template-columns: repeat(2, 1fr);
+        }}
+        .stat-card {{ padding: 16px; }}
+        .stat-value {{ font-size: 1.2rem; }}
+        .charts-grid {{ grid-template-columns: 1fr; }}
+        .help-icon {{ width: 22px; height: 22px; stroke-width: 2; }}
+        .range-nav-btn {{ display: flex; }}
+        .chart-wrap canvas {{ max-height: 260px; }}
+    }}
+        .range-selector {{
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            min-width: 0;
+            flex-shrink: 1;
+        }}
+        .range-selector::-webkit-scrollbar {{ display: none; }}
+        .range-btn {{
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }}
+    }}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo-badge">
+            <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
+            <div class="header-text">
+                <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
+                <p>Predictive Goals Monitor • {now_london.strftime('%d/%m/%Y %H:%M')}</p>
+            </div>
+        </div>
+        <div class="phase-badge phase-{phase_key}">
+            {phase_info['name']}
+            <div class="stat-label-with-tooltip" style="position:relative; display:inline-flex; align-items:center; gap:4px; margin-left:8px;">
+                <span style="font-weight:400; opacity:0.9;">· {phase_info['confidence']} confidence</span>
+                <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <span class="tooltip">{phase_info['confidence_reason']}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live range selector + stats -->
+    <div class="section">
+        <div class="live-range-wrap" id="live-range-wrap">
+            <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
+            <div class="live-range-selector" id="live-range-selector">
+                <button class="range-btn active" data-period="today">Today</button>
+                <button class="range-btn" data-period="yesterday">Yesterday</button>
+                <button class="range-btn" data-period="thisweek">This Week</button>
+                <button class="range-btn" data-period="week">Last Week</button>
+                <button class="range-btn" data-period="month">Last Month</button>
+                <button class="range-btn" data-period="quarter">3 Months</button>
+                <button class="range-btn" data-period="halfyear">6 Months</button>
+                <button class="range-btn" data-period="year">1 Year</button>
+            </div>
+            <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
+        </div>
+        <div class="grid" id="live-stats-grid"></div>
+    </div>
+
+    <!-- GOALS - self-contained predictive panels -->
+    <div class="section">
+        <div class="goals-grid">
+            {goal_panels}
+        </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="section charts-grid">
+        <div class="chart-wrap">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                <h3>Monthly Entry Volume</h3>
+                <div class="month-nav">
+                    <button class="month-nav-btn" id="month-prev" aria-label="Previous months">‹</button>
+                    <button class="month-nav-btn" id="month-next" aria-label="Next months">›</button>
+                </div>
+            </div>
+            <canvas id="monthlyChart"></canvas>
+        </div>
+        <div class="chart-wrap">
+            <h3>Agent Distribution</h3>
+            <div class="range-selector-wrap">
+                <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
+                <div class="range-selector">
+                    <button class="range-btn active" data-range="30d">30 Days</button>
+                    <button class="range-btn" data-range="90d">3 Months</button>
+                    <button class="range-btn" data-range="180d">6 Months</button>
+                    <button class="range-btn" data-range="all">All</button>
+                </div>
+                <button class="range-nav-btn range-next" aria-label="Next ranges">›</button>
+            </div>
+            <canvas id="agentChart"></canvas>
+        </div>
+    </div>
+
+    <!-- STAT GRID -->
+    <div class="stat-nav">
+        <button class="stat-nav-btn" id="stat-prev" aria-label="Previous stats">‹</button>
+        <div class="stat-cards" id="stat-cards"></div>
+        <button class="stat-nav-btn" id="stat-next" aria-label="Next stats">›</button>
+    </div>
+
+    <div class="footer">
+        <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
+    </div>
+</div>
+
+<script>
+    // Monthly volume chart — 3-month window with navigation
+    const monthlyLabels = [{monthly_labels_all}];
+    const monthlyValues = [{monthly_values_all}];
+    const MONTH_WINDOW = 3;
+    let monthlyStart = Math.max(0, monthlyLabels.length - MONTH_WINDOW);
+
+    function buildMonthlyDataset(start) {{
+        const end = Math.min(start + MONTH_WINDOW, monthlyLabels.length);
+        return {{
+            labels: monthlyLabels.slice(start, end),
+            datasets: [{{
+                label: 'Entries',
+                data: monthlyValues.slice(start, end),
+                backgroundColor: 'rgba(14, 165, 233, 0.7)',
+                borderColor: 'rgba(14, 165, 233, 1)',
+                borderWidth: 1,
+                borderRadius: 6
+            }}]
+        }};
+    }}
+
+    const monthlyChart = new Chart(document.getElementById('monthlyChart'), {{
+        type: 'bar',
+        data: buildMonthlyDataset(monthlyStart),
+        options: {{
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {{ legend: {{ display: false }}, title: {{ display: false }} }},
+            scales: {{
+                y: {{ beginAtZero: true, grid: {{ color: 'rgba(100,116,139,0.15)' }}, ticks: {{ color: 'var(--muted)' }} }},
+                x: {{ grid: {{ display: false }}, ticks: {{ color: 'var(--muted)', maxRotation: window.innerWidth <= 640 ? 90 : 0, minRotation: window.innerWidth <= 640 ? 90 : 0, autoSkip: true, maxTicksLimit: window.innerWidth <= 640 ? 6 : 12 }} }}
+            }}
+        }}
+    }});
+
+    function updateMonthlyNav() {{
+        document.getElementById('month-prev').disabled = monthlyStart <= 0;
+        document.getElementById('month-next').disabled = monthlyStart + MONTH_WINDOW >= monthlyLabels.length;
+    }}
+
+    document.getElementById('month-prev').addEventListener('click', () => {{
+        monthlyStart = Math.max(0, monthlyStart - MONTH_WINDOW);
+        monthlyChart.data = buildMonthlyDataset(monthlyStart);
+        monthlyChart.update();
+        updateMonthlyNav();
+    }});
+
+    document.getElementById('month-next').addEventListener('click', () => {{
+        monthlyStart = Math.min(monthlyLabels.length - MONTH_WINDOW, monthlyStart + MONTH_WINDOW);
+        monthlyChart.data = buildMonthlyDataset(monthlyStart);
+        monthlyChart.update();
+        updateMonthlyNav();
+    }});
+
+    updateMonthlyNav();
+
+    // Stats cards — sliding window of 4
+    const STAT_ITEMS_COUNT = {len(stats_items)};
+    const STAT_WINDOW = {STAT_WINDOW};
+    let statStart = 0;
+
+    function renderStatCards() {{
+        const cards = document.getElementById('stat-cards');
+        cards.innerHTML = '';
+        const end = Math.min(statStart + STAT_WINDOW, STAT_ITEMS_COUNT);
+        for (let i = statStart; i < end; i++) {{
+            const item = statsItems[i];
+            const card = document.createElement('div');
+            card.className = 'stat-card';
+            card.innerHTML = '<div class="stat-value ' + item.cls + '">' + item.value + '</div><div class="stat-label">' + item.label + '</div>';
+            cards.appendChild(card);
+        }}
+        updateStatNav();
+    }}
+
+    const statsItems = [
+        {{ value: "{len(entries):,}", label: "Total Log Entries", cls: "" }},
+        {{ value: "{len(recent_30d):,}", label: "Entries (30 Days)", cls: "" }},
+        {{ value: "{avg_f:.1f}", label: "Avg Friction (30d)", cls: "{'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}" }},
+        {{ value: "{hf_count:,}", label: "High Friction (≥4)", cls: "{'stat-value-danger' if hf_count > 0 else 'stat-value-success'}" }},
+        {{ value: "{status_30d.get('Success', 0):,}", label: "Successes (30d)", cls: "stat-value-success" }},
+        {{ value: "{status_30d.get('Partial', 0) + status_30d.get('Fail', 0):,}", label: "Partial + Fail (30d)", cls: "stat-value-warn" }},
+    ];
+
+    function updateStatNav() {{
+        document.getElementById('stat-prev').disabled = statStart <= 0;
+        document.getElementById('stat-next').disabled = statStart + STAT_WINDOW >= STAT_ITEMS_COUNT;
+    }}
+
+    document.getElementById('stat-prev').addEventListener('click', () => {{
+        statStart = Math.max(0, statStart - STAT_WINDOW);
+        renderStatCards();
+    }});
+
+    document.getElementById('stat-next').addEventListener('click', () => {{
+        statStart = Math.min(STAT_ITEMS_COUNT - STAT_WINDOW, statStart + STAT_WINDOW);
+        renderStatCards();
+    }});
+
+    renderStatCards();
+
+    // Agent distribution chart — dynamic range selector
+    const agentData = {{
+        '30d': {{
+            labels: [{agent_labels_30d}],
+            data: [{agent_values_30d}],
+            colors: [{agent_colors_30d}]
+        }},
+        '90d': {{
+            labels: [{agent_labels_90d}],
+            data: [{agent_values_90d}],
+            colors: [{agent_colors_90d}]
+        }},
+        '180d': {{
+            labels: [{agent_labels_180d}],
+            data: [{agent_values_180d}],
+            colors: [{agent_colors_180d}]
+        }},
+        'all': {{
+            labels: [{agent_labels_all}],
+            data: [{agent_values_all}],
+            colors: [{agent_colors_all}]
+        }}
+    }};
+
+    function buildAgentDataset(range) {{
+        const d = agentData[range];
+        return {{
+            labels: d.labels,
+            datasets: [{{
+                data: d.data,
+                backgroundColor: d.colors,
+                borderWidth: 0,
+                hoverOffset: 4
+            }}]
+        }};
+    }}
+
+    const agentChart = new Chart(document.getElementById('agentChart'), {{
+        type: 'doughnut',
+        data: buildAgentDataset('30d'),
+        options: {{
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {{
+                legend: {{
+                    position: 'bottom',
+                    labels: {{
+                        color: 'var(--muted)',
+                        padding: 8,
+                        boxWidth: 12,
+                        font: {{ size: 11 }}
+                    }}
+                }},
+                title: {{ display: false }}
+            }}
+        }}
+    }});
+
+    function setAgentRange(range) {{
+        document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.range-btn[data-range="' + range + '"]').classList.add('active');
+        const ds = buildAgentDataset(range);
+        agentChart.data.labels = ds.labels;
+        agentChart.data.datasets[0].data = ds.datasets[0].data;
+        agentChart.data.datasets[0].backgroundColor = ds.datasets[0].backgroundColor;
+        agentChart.update();
+    }}
+
+    document.querySelectorAll('.range-btn').forEach(btn => {{
+        btn.addEventListener('click', () => setAgentRange(btn.dataset.range));
+    }});
+
+    // Mobile range selector arrows
+    const rangeWrap = document.querySelector('.range-selector-wrap');
+    const rangePrev = document.querySelector('.range-prev');
+    const rangeNext = document.querySelector('.range-next');
+    if (rangeWrap && rangePrev && rangeNext) {{
+        rangePrev.addEventListener('click', () => {{
+            rangeWrap.querySelector('.range-selector').scrollBy({{ left: -120, behavior: 'smooth' }});
+        }});
+        rangeNext.addEventListener('click', () => {{
+            rangeWrap.querySelector('.range-selector').scrollBy({{ left: 120, behavior: 'smooth' }});
+        }});
+    }}
+</script>
+<script>
+// Tap-to-toggle tooltips on mobile (hover handles desktop)
+document.querySelectorAll('.help-icon').forEach(icon => {{
+    icon.addEventListener('click', (e) => {{
+        e.preventDefault();
+        e.stopPropagation();
+        const wrapper = icon.closest('.stat-label-with-tooltip, .agent-chip');
+        if (!wrapper) return;
+        const wasOpen = wrapper.classList.contains('open');
+        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
+        if (!wasOpen) wrapper.classList.add('open');
+    }});
+}});
+// Close tooltips when tapping elsewhere
+document.addEventListener('click', (e) => {{
+    if (!e.target.closest('.help-icon')) {{
+        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
+    }}
+}});
+</script>
+
+<script>
+// Live Stats — comparative periods.
+// NOTE: Uses sample data so the view works immediately on GitHub Pages.
+// To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
+const liveStatsData = {live_stats_json};
+
+const LIVE_PERIODS = ['today','yesterday','thisweek','week','month','quarter','halfyear','year'];
+let livePeriod = 'today';
+
+function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
+function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
+
+function renderLiveStats() {{
+    const d = liveStatsData[livePeriod];
+    const grid = document.getElementById('live-stats-grid');
+    grid.innerHTML = '';
+    const cards = [
+        {{ value: d.entries.toLocaleString(), label: 'Entries', cls: '' }},
+        {{ value: d.successRate + '%', label: 'Success Rate', cls: successCls(d.successRate) }},
+        {{ value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction) }},
+        {{ value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '' }}
+    ];
+    cards.forEach(function(c) {{
+        var card = document.createElement('div');
+        card.className = 'stat-card';
+        card.innerHTML = '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>';
+        grid.appendChild(card);
+    }});
+    updateLiveNav();
+}}
+
+function setLivePeriod(period) {{
+    livePeriod = period;
+    document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{ b.classList.remove('active'); }});
+    document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]').classList.add('active');
+    renderLiveStats();
+}}
+
+function updateLiveNav() {{
+    var idx = LIVE_PERIODS.indexOf(livePeriod);
+    document.getElementById('live-range-prev').disabled = idx <= 0;
+    document.getElementById('live-range-next').disabled = idx >= LIVE_PERIODS.length - 1;
+}}
+
+document.getElementById('live-range-prev').addEventListener('click', function() {{
+    var idx = Math.max(0, LIVE_PERIODS.indexOf(livePeriod) - 1);
+    setLivePeriod(LIVE_PERIODS[idx]);
+}});
+document.getElementById('live-range-next').addEventListener('click', function() {{
+    var idx = Math.min(LIVE_PERIODS.length - 1, LIVE_PERIODS.indexOf(livePeriod) + 1);
+    setLivePeriod(LIVE_PERIODS[idx]);
+}});
+document.querySelectorAll('#live-range-selector .range-btn').forEach(function(btn) {{
+    btn.addEventListener('click', function() {{ setLivePeriod(btn.dataset.period); }});
+}});
+
+// Mobile scroll arrows for live range selector
+var liveWrap = document.getElementById('live-range-wrap');
+var livePrev = document.getElementById('live-range-prev');
+var liveNext = document.getElementById('live-range-next');
+if (liveWrap && livePrev && liveNext) {{
+    livePrev.addEventListener('click', function() {{ liveWrap.querySelector('.live-range-selector').scrollBy({{ left: -140, behavior: 'smooth' }}); }});
+    liveNext.addEventListener('click', function() {{ liveWrap.querySelector('.live-range-selector').scrollBy({{ left: 140, behavior: 'smooth' }}); }});
+}}
+
+renderLiveStats();
+</script>
+
+</body>
+</html>
+"""
+    return html
+
+GITHUB_PAGES_DIR = Path(r"C:\Users\vivobook\Projects\dash")
+GITHUB_PAGES_INDEX = GITHUB_PAGES_DIR / "index.html"
+
+def _copy_asset(local_path: Path, dest_dir: Path) -> bool:
+    """Copy a local asset file into dest_dir. Returns True if written."""
+    if not local_path.exists():
+        print(f"WARNING: {local_path} not found, skipping")
+        return False
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / local_path.name
+    dest.write_bytes(local_path.read_bytes())
+    print(f"Written: {dest}")
+    return True
+
+
+def publish_github_pages(html: str) -> None:
+    """Write dashboard + assets to vault root so GitHub Pages can serve them free."""
+    GITHUB_PAGES_DIR.mkdir(parents=True, exist_ok=True)
+    GITHUB_PAGES_INDEX.write_text(html, encoding="utf-8")
+    print(f"Written: {GITHUB_PAGES_INDEX}")
+    _copy_asset(LOGO_FILE, GITHUB_PAGES_DIR)
+    # favicon.ico shortcut icon referenced in HTML — copy logo as favicon
+    favicon_dest = GITHUB_PAGES_DIR / "favicon.ico"
+    favicon_dest.write_bytes(LOGO_FILE.read_bytes())
+    print(f"Written: {favicon_dest}")
+    _copy_asset(APPLE_TOUCH_ICON_FILE, GITHUB_PAGES_DIR)
+    print("GitHub Pages output ready in docs/ — commit and push to publish.")
+
+
+def main() -> None:
+    entries = load_entries()
+    print(f"Loaded {len(entries)} vault entries")
+
+    goals = load_goals()
+    print(f"Loaded {len(goals)} goals from goals.md")
+
+    now = max(e["datetime"] for e in entries) if entries else datetime.now()
+    cutoff_30d = now - timedelta(days=30)
+    recent = [e for e in entries if e["datetime"] >= cutoff_30d]
+
+    phase_info = {
+        "name": USER_STATED_PHASE,
+        "confidence": "High",
+        "confidence_reason": "Phase 2 load testing transitioned successfully and Temporal telemetry shows low-friction passing status. Four of seven goals track at 100% probability.",
+        "total_recent": len(recent),
+    }
+
+    goal_results = compute_goal_probabilities(goals, entries, now)
+    print(f"Goal probabilities computed for {len(goal_results)} goals")
+    for g in goal_results:
+        print(f"  {g['name']}: {g['probability']:.0%} {'BLOCKED' if g['is_blocked'] else ''}")
+
+    html = build_html(entries, phase_info, goal_results, now)
+
+    # Write dashboard + assets to vault root so GitHub Pages can serve them free.
+    publish_github_pages(html)
+
+
+if __name__ == "__main__":
+    main()

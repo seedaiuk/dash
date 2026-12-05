@@ -1,0 +1,27 @@
+---
+datetime: 2026-09-14 19:42
+agent_number: '3'
+agent_name: Cognitive
+agent_node: Entertainment
+event: YouTube: the king of ai cringe
+event_value: ''
+event_metric: 
+status: Success
+friction: '1'
+event_id_native: youtube:0SJHeltgAhY
+agent: Cognitive
+node: Entertainment
+---
+
+# Event: YouTube: the king of ai cringe
+
+Logged **2026-09-14 19:42** by **Agent 3 – Cognitive** › Node: **Entertainment**
+
+- **Event:** YouTube: the king of ai cringe
+- **Agent/Node:** Cognitive / Entertainment
+- **Value:** —
+- **Status:** Success
+- **Friction:** 1 / 5
+
+[[Cognitive]]
+[[Entertainment]]
