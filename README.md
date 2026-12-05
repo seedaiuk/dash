@@ -2,11 +2,7 @@
 
 [![View Dashboard](https://img.shields.io/badge/Live%20Dashboard-seedaiuk.github.io/dash-blue?logo=google-chrome&style=flat-square)](https://seedaiuk.github.io/dash/)
 
-<svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 12px;">
-  <rect width="24" height="24" rx="6" fill="#0f172a"/>
-  <path d="M12 6L18 12L12 18L6 12Z" fill="#11585b"/>
-  <circle cx="12" cy="12" r="2" fill="#ffffff"/>
-</svg>
+<span role="img" aria-label="README" style="font-size: clamp(32px, 10vw, 64px); line-height:1; display:block;">📄</span>
 
 `main.py` is the daily ingestion orchestrator for the 7-Agent vault. It pulls events from Google Calendar, Google Tasks, YouTube (liked videos), and local iPhone media/chat photos, classifies them into the 7-Agent node map, deduplicates against the Obsidian Vault, and writes new entries as markdown log files. It also auto-populates daily **Baseline** and **Hygiene** entries once you've entered Phase 2.
 
@@ -75,6 +71,7 @@ After every run, `main.py` appends a run summary to the **Recent Runs** section 
 ---
 
 ## Recent Runs
+- 2026-12-05 08:29 — 347 total entries, 1 new, 131 updated, 215 unchanged
 - 2026-12-05 08:23 — 346 total entries, 0 new, 128 updated, 218 unchanged
 - 2026-12-05 08:17 — 346 total entries, 0 new, 128 updated, 218 unchanged
 - 2026-12-05 08:08 — 346 total entries, 0 new, 128 updated, 218 unchanged
