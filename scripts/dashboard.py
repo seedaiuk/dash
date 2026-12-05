@@ -1442,15 +1442,11 @@ def build_html(entries: list[dict], phase_info: dict,
         <button class="stat-nav-btn" id="stat-next" aria-label="Next stats">›</button>
     </div>
 
-    <!-- Dashboard icon link (README) above the footer -->
-    <div class="footer-icon" style="text-align:center; margin:20px 0 12px 0;">
-        <a href="README.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:var(--text); font-weight:700; font-size:1.25rem; display:inline-flex; align-items:center; gap:12px;">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
-              <rect width="24" height="24" rx="6" fill="#0f172a"/>
-              <path d="M12 6L18 12L12 18L6 12Z" fill="#11585b"/>
-              <circle cx="12" cy="12" r="2" fill="#ffffff"/>
-            </svg>
-            View README
+    <!-- Dashboard icon link (README) above the footer — emoji stacked above text, responsive sizing -->
+    <div class="footer-icon" style="text-align:center; margin:24px 0 12px 0;">
+        <a href="README.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:var(--text); font-weight:700; display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <span role="img" aria-label="README" style="font-size: clamp(32px, 10vw, 64px); line-height:1; display:block;">📄</span>
+            <span style="font-size: clamp(1rem, 4vw, 1.25rem); display:block;">View README</span>
         </a>
     </div>
 

@@ -6,7 +6,7 @@ agent_node: Exercise
 event: Shoulder excercises
 event_value: '30'
 event_metric: min
-status: Partial
+status: Success
 friction: '1'
 event_id_native: gcal:5ijqq4ifiub12bclguqm19sblk_20261205T080000Z
 agent: Biological
@@ -20,7 +20,7 @@ Logged **2026-12-05 08:00** by **Agent 2 – Biological** › Node: **Exercise**
 - **Event:** Shoulder excercises
 - **Agent/Node:** Biological / Exercise
 - **Value:** 30 min
-- **Status:** Partial
+- **Status:** Success
 - **Friction:** 1 / 5
 
 [[Biological]]
