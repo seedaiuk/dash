@@ -305,6 +305,8 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "smoothed_success": smoothed_success,
             "probability": prob,
             "confidence": confidence,
+            "data_confidence": data_confidence,
+            "was_capped": was_capped,
             "time_factor": time_factor,
             "recent_high_friction": len(recent_hf),
             "recent_success_rate": recent_success_rate,
@@ -536,6 +538,20 @@ def build_html(entries: list[dict], phase_info: dict,
         else:
             bg_class = "panel-bg-verylow"
 
+        # Dynamic confidence data for popup (generated every script run)
+        conf_data = {
+            "confidence": g["confidence"],
+            "data_confidence": g.get("data_confidence", 0),
+            "was_capped": g.get("was_capped", False),
+            "n": g.get("n", 0),
+            "successes": g.get("successes", 0),
+            "fails": g.get("fails", 0),
+            "partials": g.get("partials", 0),
+            "smoothed_success": g.get("smoothed_success", 0),
+            "probability": g.get("probability", 0),
+        }
+        conf_json = json.dumps(conf_data).replace('"', '&quot;')
+
         html = f"""
         <article class="goal-panel {'blocked' if blocked else ''} {bg_class}">
             <div class="panel-header">
@@ -566,11 +582,11 @@ def build_html(entries: list[dict], phase_info: dict,
                             <span class="tooltip">Percentage of successful entries in the last 30 days</span>
                         </div>
                     </div>
-                    <div class="stat-item">
+                    <div class="stat-item confidence-item" onclick='showConfidencePopup({conf_json})'>
                         <div class="stat-value">{g['confidence']*100:.0f}%</div>
                         <div class="stat-label-with-tooltip">
                             <span>Confidence</span>
-                            <span class="tooltip">Confidence in the probability estimate based on data volume. Halved when probability is capped at 99%.</span>
+                            <span class="tooltip">Click for detailed confidence breakdown</span>
                         </div>
                     </div>
                     <div class="stat-item">
@@ -1287,6 +1303,69 @@ def build_html(entries: list[dict], phase_info: dict,
             white-space: nowrap;
         }}
     }}
+    /* Confidence popup modal */
+    .confidence-popup {{
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        align-items: center; justify-content: center;
+        padding: 20px;
+        box-sizing: border-box;
+    }}
+    .confidence-popup-content {{
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 24px;
+        min-width: 320px;
+        max-width: 420px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+        position: relative;
+    }}
+    .confidence-popup-close {{
+        position: absolute; top: 12px; right: 14px;
+        background: transparent; border: none;
+        font-size: 24px; line-height: 1; color: var(--muted);
+        cursor: pointer; padding: 0; width: 24px; height: 24px;
+    }}
+    .confidence-popup-close:hover {{ color: var(--text); }}
+    .confidence-popup-content h3 {{
+        margin: 0 0 16px 0; font-size: 1.25rem; color: var(--text);
+    }}
+    .confidence-detail {{ display: flex; flex-direction: column; gap: 16px; }}
+    .confidence-gauge {{ text-align: center; }}
+    .gauge-circle {{
+        width: 100px; height: 100px;
+        border-radius: 50%;
+        border: 8px solid #e2e8f0;
+        position: relative; display: inline-block;
+    }}
+    .gauge-fill {{
+        fill: none; stroke: var(--accent); stroke-width: 8;
+        stroke-linecap: round; transform: rotate(-90deg);
+        transform-origin: 50% 50%; transition: stroke-dashoffset 0.5s ease;
+    }}
+    .gauge-value {{
+        position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.5rem; font-weight: 800; color: var(--text);
+    }}
+    .confidence-metrics {{ display: flex; flex-direction: column; gap: 10px; }}
+    .conf-metric {{
+        display: flex; justify-content: space-between; align-items: baseline;
+        gap: 12px; font-size: 0.85rem;
+    }}
+    .conf-label {{ color: var(--muted); font-weight: 600; }}
+    .conf-value {{ font-weight: 800; color: var(--text); }}
+    .conf-note {{ font-size: 0.7rem; color: #94a3b8; }}
+    .confidence-explanation {{
+        margin-top: 16px; padding-top: 16px; border-top: 1px solid #f1f5f9;
+        font-size: 0.85rem; color: var(--muted); line-height: 1.5;
+    }}
 </style>
 </head>
 <body>
@@ -1649,7 +1728,119 @@ if (liveWrap && livePrev && liveNext) {{
 }}
 
 renderLiveStats();
+
+// Dynamic confidence popup - populated from script-generated data
+function showConfidencePopup(confJson) {{
+    const conf = JSON.parse(confJson.replace(/&quot;/g, '"'));
+    const popup = document.getElementById('confidence-popup');
+    if (!popup) return;
+
+    const confidencePct = (conf.confidence * 100).toFixed(0);
+    const dataConfPct = (conf.data_confidence * 100).toFixed(0);
+    const probPct = (conf.probability * 100).toFixed(0);
+    const smoothedPct = (conf.smoothed_success * 100).toFixed(0);
+    const wasCapped = conf.was_capped;
+
+    // Gauge
+    const gaugeFill = document.getElementById('gauge-fill');
+    const gaugeValue = document.getElementById('gauge-value');
+    if (gaugeFill && gaugeValue) {{
+        gaugeFill.style.strokeDashoffset = (283 * (1 - conf.confidence)).toFixed(2);
+        gaugeValue.textContent = confidencePct + '%';
+        gaugeFill.style.stroke = conf.confidence >= 0.8 ? '#10b981' : conf.confidence >= 0.5 ? '#84cc16' : '#ef4444';
+    }}
+
+    // Metrics
+    document.getElementById('conf-data').textContent = dataConfPct + '%';
+    document.getElementById('conf-data').previousElementSibling.previousElementSibling.textContent = 'Data Confidence (' + conf.n + '/20 entries)';
+    document.getElementById('conf-capped').textContent = wasCapped ? 'Yes' : 'No';
+    document.getElementById('conf-capped').style.color = wasCapped ? '#ef4444' : '#10b981';
+    document.getElementById('conf-breakdown').textContent = conf.successes + ' / ' + conf.fails + ' / ' + conf.partials;
+    document.getElementById('conf-smoothed').textContent = smoothedPct + '%';
+    document.getElementById('conf-final').textContent = confidencePct + '%';
+
+    // Explanation
+    const explanation = document.getElementById('conf-explanation');
+    let expl = '';
+    if (wasCapped) {{
+        expl = 'Probability was capped at 99% (never 100%). Confidence is halved to ' + confidencePct + '% because capped probabilities are treated as lower-confidence estimates.';
+    }} else if (conf.n < 20) {{
+        expl = 'Only ' + conf.n + ' entries recorded (target 20). Data confidence is ' + dataConfPct + '% — more entries will increase confidence.';
+    }} else {{
+        expl = 'Strong data volume with ' + conf.n + ' entries. Confidence of ' + confidencePct + '% reflects high-quality predictive signal.';
+    }}
+    explanation.textContent = expl;
+
+    popup.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}}
+
+function closeConfidencePopup() {{
+    const popup = document.getElementById('confidence-popup');
+    if (popup) {{
+        popup.style.display = 'none';
+        document.body.style.overflow = '';
+    }}
+}}
+
+// Close popup when clicking outside
+document.addEventListener('click', (e) => {{
+    const popup = document.getElementById('confidence-popup');
+    if (popup && popup.style.display === 'flex' && !e.target.closest('.confidence-popup-content')) {{
+        closeConfidencePopup();
+    }}
+}});
+
+// Close popup on Escape key
+document.addEventListener('keydown', (e) => {{
+    if (e.key === 'Escape') closeConfidencePopup();
+}});
+
 </script>
+
+<!-- Dynamic confidence popup modal (populated fresh every click from script-generated data) -->
+<div id="confidence-popup" class="confidence-popup">
+    <div class="confidence-popup-content">
+        <button class="confidence-popup-close" onclick="closeConfidencePopup()">×</button>
+        <h3>Confidence Breakdown</h3>
+        <div class="confidence-detail">
+            <div class="confidence-gauge">
+                <div class="gauge-circle">
+                    <div class="gauge-fill" id="gauge-fill"></div>
+                    <span class="gauge-value" id="gauge-value">0%</span>
+                </div>
+            </div>
+            <div class="confidence-metrics">
+                <div class="conf-metric">
+                    <span class="conf-label">Data Confidence</span>
+                    <span class="conf-value" id="conf-data">—</span>
+                    <span class="conf-note">Based on entries (target: 20)</span>
+                </div>
+                <div class="conf-metric">
+                    <span class="conf-label">Probability Capped</span>
+                    <span class="conf-value" id="conf-capped">—</span>
+                    <span class="conf-note">Probability limited to 99% max</span>
+                </div>
+                <div class="conf-metric">
+                    <span class="conf-label">Entry Breakdown</span>
+                    <span class="conf-value" id="conf-breakdown">—</span>
+                    <span class="conf-note">Success / Fail / Partial</span>
+                </div>
+                <div class="conf-metric">
+                    <span class="conf-label">Smoothed Success</span>
+                    <span class="conf-value" id="conf-smoothed">—</span>
+                    <span class="conf-note">Bayesian prior-adjusted rate</span>
+                </div>
+                <div class="conf-metric">
+                    <span class="conf-label">Final Confidence</span>
+                    <span class="conf-value" id="conf-final">—</span>
+                    <span class="conf-note">Data confidence × cap factor</span>
+                </div>
+            </div>
+        </div>
+        <p class="confidence-explanation" id="conf-explanation"></p>
+    </div>
+</div>
 
 </body>
 </html>
