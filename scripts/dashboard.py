@@ -280,11 +280,11 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
         if is_blocked:
             base_prob *= 0.4
 
-        was_capped = base_prob > 0.99
-        prob = max(0.0, min(0.99, base_prob))  # never show 100% — always some residual risk
+        # Clamp to valid probability range (no artificial 99% cap — real values show through)
+        prob = max(0.0, min(1.0, base_prob))
 
-        # Confidence: data volume (n/20) halved when probability was capped (overconfident model)
-        confidence = data_confidence * (0.5 if was_capped else 1.0)
+        # Confidence: data volume (n/20), halved when probability was near-capped (overconfident model)
+        confidence = data_confidence * (0.5 if base_prob > 0.99 else 1.0)
 
         # Clean parent node for display: show emoji + node names (agent shown in chip)
         pn_display = " / ".join(_node_label(n) for n in nodes) if nodes else pn.replace("`", "").replace(" \\ ", " / ").replace(" -> ", " / ")
@@ -308,7 +308,6 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "probability": prob,
             "confidence": confidence,
             "data_confidence": data_confidence,
-            "was_capped": was_capped,
             "time_factor": time_factor,
             "recent_high_friction": len(recent_hf),
             "recent_success_rate": recent_success_rate,
@@ -452,10 +451,12 @@ def markdown_to_html(text: str) -> str:
 
 
 def p_color(prob: float) -> str:
+    if prob >= 0.75:
+        return "#10b981"   # green — go
     if prob >= 0.60:
-        return "#10b981"   # green — good
+        return "#84cc16"   # yellow-green — caution
     if prob >= 0.40:
-        return "#f59e0b"   # amber — caution
+        return "#f59e0b"   # amber — warning
     return "#ef4444"       # red — danger
 
 def build_html(entries: list[dict], phase_info: dict,
@@ -661,24 +662,29 @@ def build_html(entries: list[dict], phase_info: dict,
             if blocked else ""
         )
 
-        # RAG status colour scale — red / amber / green
-        if pct >= 60:
+        # RAG status colour scale — 4 tiers (green / yellow-green / amber / red)
+        if pct >= 75:
             rag_color = "#10b981"
             rag_label = "High"
+        elif pct >= 60:
+            rag_color = "#84cc16"
+            rag_label = "Medium"
         elif pct >= 40:
             rag_color = "#f59e0b"
-            rag_label = "Medium"
+            rag_label = "Warning"
         else:
             rag_color = "#ef4444"
             rag_label = "Critical"
 
         # Panel background tint matching RAG probability colour (light)
-        if pct >= 60:
+        if pct >= 75:
             bg_class = "panel-bg-high"
-        elif pct >= 40:
+        elif pct >= 60:
             bg_class = "panel-bg-medium"
-        else:
+        elif pct >= 40:
             bg_class = "panel-bg-low"
+        else:
+            bg_class = "panel-bg-verylow"
 
         # Dynamic confidence data for popup (generated every script run)
         conf_data = {
@@ -992,7 +998,8 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Panel background: light RAG tint fading to dark green from logo palette */
     .panel-bg-high {{ background: linear-gradient(to bottom, #f0fdf4, #11585b); border-color: #86efac; }}
     .panel-bg-medium {{ background: linear-gradient(to bottom, #fefdf2, #11585b); border-color: #dcfca7; }}
-    .panel-bg-low {{ background: linear-gradient(to bottom, #fef5f5, #11585b); border-color: #fecaca; }}
+    .panel-bg-low {{ background: linear-gradient(to bottom, #fffbf0, #11585b); border-color: #fde68a; }}
+    .panel-bg-verylow {{ background: linear-gradient(to bottom, #fef5f5, #11585b); border-color: #fecaca; }}
 
     .panel-header {{
         display: flex;
@@ -1423,6 +1430,54 @@ def build_html(entries: list[dict], phase_info: dict,
     .readme-content ol {{ margin-left: 0; margin: 1rem 0; padding-left: 0; }}
     .readme-content li {{ margin: 0.25rem 0; }}
 
+    /* Logs panel — same card style as ReadMe */
+    .logs-section {{
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin: 32px 0;
+    }}
+    .logs-toggle {{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        cursor: pointer;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+    }}
+    .logs-toggle:hover {{
+        background: #f1f5f9;
+    }}
+    .logs-icon {{
+        font-size: clamp(32px, 10vw, 64px);
+        line-height: 1;
+        display: block;
+    }}
+    .logs-label {{
+        font-weight: 700;
+        color: var(--text);
+        flex: 1;
+        font-size: 1rem;
+    }}
+    .logs-arrow {{
+        font-size: 0.8rem;
+        color: var(--muted);
+        transition: transform 0.2s, color 0.2s;
+    }}
+    .logs-arrow.open {{
+        transform: rotate(180deg);
+        color: var(--accent);
+    }}
+    .logs-content {{
+        padding: 22px;
+        border-top: 1px solid var(--border);
+        background: #ffffff;
+    }}
+
     /* Mobile responsive */
     @media (max-width: 640px) {{
         .header {{
@@ -1633,6 +1688,18 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="readme-content" id="readme-content" style="display:none;">
             {readme_html}
+        </div>
+    </div>
+
+    <!-- Logs panel — clickable icon card that expands log content dynamically below -->
+    <div class="logs-section">
+        <div class="logs-toggle" onclick="toggleLogs()">
+            <span role="img" aria-label="Logs" class="logs-icon">📋</span>
+            <span class="logs-label">Logs</span>
+            <span class="logs-arrow" id="logs-arrow">▼</span>
+        </div>
+        <div class="logs-content" id="logs-content" style="display:none;">
+            <p>System logs and pipeline run reports will appear here.</p>
         </div>
     </div>
 
@@ -1978,7 +2045,7 @@ function showConfidencePopup(confJson) {{
     if (gaugeFill && gaugeValue) {{
         gaugeFill.style.strokeDashoffset = (283 * (1 - conf.confidence)).toFixed(2);
         gaugeValue.textContent = confidencePct + '%';
-        gaugeFill.style.stroke = conf.confidence >= 0.60 ? '#10b981' : conf.confidence >= 0.40 ? '#f59e0b' : '#ef4444';
+        gaugeFill.style.stroke = conf.confidence >= 0.8 ? '#10b981' : conf.confidence >= 0.5 ? '#84cc16' : '#ef4444';
     }}
 
     // Metrics
@@ -2031,6 +2098,16 @@ document.addEventListener('keydown', (e) => {{
 function toggleReadme() {{
     const content = document.getElementById('readme-content');
     const arrow = document.getElementById('readme-arrow');
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▼';
+}}
+
+// Logs panel toggle — click icon card to expand/collapse content below
+function toggleLogs() {{
+    const content = document.getElementById('logs-content');
+    const arrow = document.getElementById('logs-arrow');
     const isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
