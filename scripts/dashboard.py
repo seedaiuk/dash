@@ -1443,9 +1443,9 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 
     <!-- Dashboard icon link (README) above the footer -->
-    <div class="footer-icon" style="text-align:center; margin:16px 0 8px 0;">
-        <a href="https://github.com/seedaiuk/dash/blob/main/README.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:var(--text); font-weight:600; display:inline-flex; align-items:center; gap:8px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
+    <div class="footer-icon" style="text-align:center; margin:20px 0 12px 0;">
+        <a href="README.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:var(--text); font-weight:700; font-size:1.25rem; display:inline-flex; align-items:center; gap:12px;">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
               <rect width="24" height="24" rx="6" fill="#0f172a"/>
               <path d="M12 6L18 12L12 18L6 12Z" fill="#11585b"/>
               <circle cx="12" cy="12" r="2" fill="#ffffff"/>
