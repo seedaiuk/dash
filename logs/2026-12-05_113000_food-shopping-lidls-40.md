@@ -1,5 +1,5 @@
 ---
-datetime: 2026-12-05 11:30
+datetime: 2026-12-05 12:00
 agent_number: '2'
 agent_name: Biological
 agent_node: Food
@@ -15,7 +15,7 @@ node: Food
 
 # Event: Food shopping Lidl’s £40
 
-Logged **2026-12-05 11:30** by **Agent 2 – Biological** › Node: **Food**
+Logged **2026-12-05 12:00** by **Agent 2 – Biological** › Node: **Food**
 
 - **Event:** Food shopping Lidl’s £40
 - **Agent/Node:** Biological / Food
