@@ -452,12 +452,10 @@ def markdown_to_html(text: str) -> str:
 
 
 def p_color(prob: float) -> str:
-    if prob >= 0.75:
-        return "#10b981"   # green — go
     if prob >= 0.60:
-        return "#84cc16"   # yellow-green — caution
+        return "#10b981"   # green — good
     if prob >= 0.40:
-        return "#f59e0b"   # amber — warning
+        return "#f59e0b"   # amber — caution
     return "#ef4444"       # red — danger
 
 def build_html(entries: list[dict], phase_info: dict,
@@ -663,29 +661,24 @@ def build_html(entries: list[dict], phase_info: dict,
             if blocked else ""
         )
 
-        # RAG status colour scale
-        if pct >= 75:
+        # RAG status colour scale — red / amber / green
+        if pct >= 60:
             rag_color = "#10b981"
             rag_label = "High"
-        elif pct >= 60:
-            rag_color = "#84cc16"
-            rag_label = "Medium"
         elif pct >= 40:
             rag_color = "#f59e0b"
-            rag_label = "Warning"
+            rag_label = "Medium"
         else:
             rag_color = "#ef4444"
             rag_label = "Critical"
 
         # Panel background tint matching RAG probability colour (light)
-        if pct >= 75:
+        if pct >= 60:
             bg_class = "panel-bg-high"
-        elif pct >= 60:
-            bg_class = "panel-bg-medium"
         elif pct >= 40:
-            bg_class = "panel-bg-low"
+            bg_class = "panel-bg-medium"
         else:
-            bg_class = "panel-bg-verylow"
+            bg_class = "panel-bg-low"
 
         # Dynamic confidence data for popup (generated every script run)
         conf_data = {
@@ -999,8 +992,7 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Panel background: light RAG tint fading to dark green from logo palette */
     .panel-bg-high {{ background: linear-gradient(to bottom, #f0fdf4, #11585b); border-color: #86efac; }}
     .panel-bg-medium {{ background: linear-gradient(to bottom, #fefdf2, #11585b); border-color: #dcfca7; }}
-    .panel-bg-low {{ background: linear-gradient(to bottom, #fffbf0, #11585b); border-color: #fde68a; }}
-    .panel-bg-verylow {{ background: linear-gradient(to bottom, #fef5f5, #11585b); border-color: #fecaca; }}
+    .panel-bg-low {{ background: linear-gradient(to bottom, #fef5f5, #11585b); border-color: #fecaca; }}
 
     .panel-header {{
         display: flex;
@@ -1416,7 +1408,8 @@ def build_html(entries: list[dict], phase_info: dict,
         border-top: 1px solid var(--border);
         margin: 1.5rem 0;
     }}
-    .readme-content ul {{ margin-left: 1.5rem; margin: 1rem 0; }}
+    .readme-content ul {{ margin-left: 0; margin: 1rem 0; padding-left: 0; }}
+    .readme-content li {{ margin-left: 0; padding-left: 1.2rem; text-indent: -1.2rem; }}
     .readme-content blockquote {{
         margin: 0 0 1rem 0;
         padding: 8px 12px;
@@ -1427,7 +1420,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 0 6px 6px 0;
     }}
     .readme-content p {{ margin: 1rem 0; }}
-    .readme-content ol {{ margin-left: 1.5rem; margin: 1rem 0; }}
+    .readme-content ol {{ margin-left: 0; margin: 1rem 0; padding-left: 0; }}
     .readme-content li {{ margin: 0.25rem 0; }}
 
     /* Mobile responsive */
@@ -1985,7 +1978,7 @@ function showConfidencePopup(confJson) {{
     if (gaugeFill && gaugeValue) {{
         gaugeFill.style.strokeDashoffset = (283 * (1 - conf.confidence)).toFixed(2);
         gaugeValue.textContent = confidencePct + '%';
-        gaugeFill.style.stroke = conf.confidence >= 0.8 ? '#10b981' : conf.confidence >= 0.5 ? '#84cc16' : '#ef4444';
+        gaugeFill.style.stroke = conf.confidence >= 0.60 ? '#10b981' : conf.confidence >= 0.40 ? '#f59e0b' : '#ef4444';
     }}
 
     // Metrics
