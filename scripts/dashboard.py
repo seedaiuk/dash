@@ -1635,6 +1635,21 @@ def build_html(entries: list[dict], phase_info: dict,
         border-top: 1px solid var(--border);
         background: #ffffff;
     }}
+    .logs-content ul {{
+        margin-left: 0;
+        margin: 1rem 0;
+        padding-left: 1.5rem;
+    }}
+    .logs-content ol {{
+        margin-left: 0;
+        margin: 1rem 0;
+        padding-left: 1.5rem;
+    }}
+    .logs-content li {{
+        margin-left: 0;
+        margin: 0.25rem 0;
+        list-style-position: outside;
+    }}
 
     /* Mobile responsive */
     @media (max-width: 640px) {{
