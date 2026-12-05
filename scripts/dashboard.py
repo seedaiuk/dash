@@ -1444,7 +1444,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- Dashboard icon link (README) above the footer — emoji stacked above text, responsive sizing -->
     <div class="footer-icon" style="text-align:center; margin:24px 0 12px 0;">
-        <a href="README.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:var(--text); font-weight:700; display:flex; flex-direction:column; align-items:center; gap:6px;">
+        <a href="README.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:var(--text); font-weight:700; display:flex; flex-direction:column; align-items:center; gap:6px;">
             <span role="img" aria-label="README" style="font-size: clamp(32px, 10vw, 64px); line-height:1; display:block;">📄</span>
             <span style="font-size: clamp(1rem, 4vw, 1.25rem); display:block;">View README</span>
         </a>
