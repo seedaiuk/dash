@@ -410,44 +410,78 @@ def build_html(entries: list[dict], phase_info: dict,
             "highFriction": high_friction,
         }
 
-    # Build live stats data scoped to London time
+    # Build live stats range options dynamically based on data availability
+    # Today is always first; only include periods that actually have entries.
+    # After 6 months of data, switch to 1-year increments. "All" is always last.
+    period_defs = [
+        ("today", "Today", entries_on_date(entries, today_date)),
+        ("yesterday", "Yesterday", entries_on_date(entries, yesterday_date)),
+        ("thisweek", "This Week",
+         entries_in_date_range(entries, this_week_start, today_date)),
+        ("week", "Last Week",
+         entries_in_date_range(entries, today_date - timedelta(days=6), today_date)),
+        ("month", "Last Month",
+         entries_in_date_range(entries, today_date - timedelta(days=29), today_date)),
+        ("quarter", "3 Months",
+         entries_in_date_range(entries, today_date - timedelta(days=89), today_date)),
+        ("halfyear", "6 Months",
+         entries_in_date_range(entries, today_date - timedelta(days=179), today_date)),
+    ]
+
     live_stats_data = {}
-    live_stats_data["today"] = compute_period_stats(entries_on_date(entries, today_date))
+    active_period_keys: list[str] = []
+    active_period_labels: list[str] = []
+
+    # Today is always shown first (even if empty, it's the default view)
+    live_stats_data["today"] = compute_period_stats(period_defs[0][2])
     live_stats_data["today"]["label"] = "Today"
+    active_period_keys.append("today")
+    active_period_labels.append("Today")
 
-    live_stats_data["yesterday"] = compute_period_stats(entries_on_date(entries, yesterday_date))
-    live_stats_data["yesterday"]["label"] = "Yesterday"
+    for key, label, ents in period_defs[1:]:
+        if ents:  # only include periods that actually have data
+            live_stats_data[key] = compute_period_stats(ents)
+            live_stats_data[key]["label"] = label
+            active_period_keys.append(key)
+            active_period_labels.append(label)
 
-    live_stats_data["thisweek"] = compute_period_stats(
-        entries_in_date_range(entries, this_week_start, today_date)
-    )
-    live_stats_data["thisweek"]["label"] = "This Week"
+    # After 6 months of data, switch to 1-year increments
+    if entries:
+        oldest_dt = min(e["datetime"] for e in entries)
+        # oldest_dt is naive (from strptime); make it London-aware for subtraction
+        oldest_dt = oldest_dt.replace(tzinfo=ZoneInfo("Europe/London"))
+        days_old = (now_london - oldest_dt).days
+        if days_old > 179:
+            years = 1
+            while years * 365 <= days_old:
+                key = f"y{years}"
+                label = f"{years} Year" if years == 1 else f"{years} Years"
+                ents = entries_in_date_range(entries, today_date - timedelta(days=years * 365), today_date)
+                if ents:
+                    live_stats_data[key] = compute_period_stats(ents)
+                    live_stats_data[key]["label"] = label
+                    active_period_keys.append(key)
+                    active_period_labels.append(label)
+                years += 1
 
-    live_stats_data["week"] = compute_period_stats(
-        entries_in_date_range(entries, today_date - timedelta(days=6), today_date)
-    )
-    live_stats_data["week"]["label"] = "Last 7 Days"
+    # Always add "All" at the end
+    live_stats_data["all"] = compute_period_stats(entries)
+    live_stats_data["all"]["label"] = "All"
+    active_period_keys.append("all")
+    active_period_labels.append("All")
 
-    live_stats_data["month"] = compute_period_stats(
-        entries_in_date_range(entries, today_date - timedelta(days=29), today_date)
-    )
-    live_stats_data["month"]["label"] = "Last 30 Days"
-
-    live_stats_data["quarter"] = compute_period_stats(
-        entries_in_date_range(entries, today_date - timedelta(days=89), today_date)
-    )
-    live_stats_data["quarter"]["label"] = "Last 3 Months"
-
-    live_stats_data["halfyear"] = compute_period_stats(
-        entries_in_date_range(entries, today_date - timedelta(days=179), today_date)
-    )
-    live_stats_data["halfyear"]["label"] = "Last 6 Months"
-
-    live_stats_data["year"] = compute_period_stats(
-        entries_in_date_range(entries, today_date - timedelta(days=364), today_date)
-    )
-    live_stats_data["year"]["label"] = "Last 12 Months"
     live_stats_json = json.dumps(live_stats_data)
+    # Inject active period keys/labels into the HTML for JS to consume
+    live_period_keys_json = json.dumps(active_period_keys)
+    live_period_labels_json = json.dumps(active_period_labels)
+
+    # Build live range buttons HTML (first one is active)
+    live_range_buttons = ""
+    for i, (key, label) in enumerate(zip(active_period_keys, active_period_labels)):
+        active = " active" if i == 0 else ""
+        live_range_buttons += (
+            f'<button class="range-btn{active}" data-period="{key}">{label}</button>'
+        )
     agent_30d = Counter(e["agent_name"] for e in recent_30d)
     agent_90d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=90))
     agent_180d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=180))
@@ -1345,14 +1379,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="live-range-wrap" id="live-range-wrap">
             <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
             <div class="live-range-selector" id="live-range-selector">
-                <button class="range-btn active" data-period="today">Today</button>
-                <button class="range-btn" data-period="yesterday">Yesterday</button>
-                <button class="range-btn" data-period="thisweek">This Week</button>
-                <button class="range-btn" data-period="week">Last Week</button>
-                <button class="range-btn" data-period="month">Last Month</button>
-                <button class="range-btn" data-period="quarter">3 Months</button>
-                <button class="range-btn" data-period="halfyear">6 Months</button>
-                <button class="range-btn" data-period="year">1 Year</button>
+                {live_range_buttons}
             </div>
             <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
         </div>
@@ -1672,8 +1699,8 @@ document.addEventListener('click', (e) => {{
 // To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
 const liveStatsData = {live_stats_json};
 
-const LIVE_PERIODS = ['today','yesterday','thisweek','week','month','quarter','halfyear','year'];
-let livePeriod = 'today';
+const LIVE_PERIODS = {live_period_keys_json};
+let livePeriod = LIVE_PERIODS[0];
 
 function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
