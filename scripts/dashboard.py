@@ -1724,7 +1724,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="conf-metric">
                         <span class="conf-label">Probability Capped</span>
                         <span class="conf-value" id="conf-capped">—</span>
-                        <span class="conf-note">Probability limited to 99% max</span>
+                        <span class="conf-note">Probability capped at 99% max</span>
                     </div>
                     <div class="conf-metric">
                         <span class="conf-label">Entry Breakdown</span>
