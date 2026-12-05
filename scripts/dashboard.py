@@ -557,8 +557,6 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="panel-header">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color}; position:relative;">
                     {agent_icon} {agent_display_name}
-                    <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                    <span class="tooltip">{agent_style['desc']}</span>
                 </div>
                 <div class="panel-actions">
                     <span class="rag-badge" style="background:{rag_color}12; color:{rag_color}; border-color:{rag_color};">
@@ -1380,11 +1378,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="phase-badge phase-{phase_key}">
             {phase_info['name']}
-            <div class="stat-label-with-tooltip" style="position:relative; display:inline-flex; align-items:center; gap:4px; margin-left:8px;">
-                <span style="font-weight:400; opacity:0.9;">· {phase_info['confidence']} confidence</span>
-                <svg class="help-icon" tabindex="0" role="button" aria-label="Show help" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-                <span class="tooltip">{phase_info['confidence_reason']}</span>
-            </div>
         </div>
     </div>
 
@@ -1447,6 +1440,62 @@ def build_html(entries: list[dict], phase_info: dict,
         <button class="stat-nav-btn" id="stat-prev" aria-label="Previous stats">‹</button>
         <div class="stat-cards" id="stat-cards"></div>
         <button class="stat-nav-btn" id="stat-next" aria-label="Next stats">›</button>
+    </div>
+
+    <!-- Dashboard icon link (README) above the footer -->
+    <div class="footer-icon" style="text-align:center; margin:16px 0 8px 0;">
+        <a href="https://github.com/seedaiuk/dash/blob/main/README.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none; color:var(--text); font-weight:600; display:inline-flex; align-items:center; gap:8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;">
+              <rect width="24" height="24" rx="6" fill="#0f172a"/>
+              <path d="M12 6L18 12L12 18L6 12Z" fill="#11585b"/>
+              <circle cx="12" cy="12" r="2" fill="#ffffff"/>
+            </svg>
+            View README
+        </a>
+    </div>
+
+    <!-- Dynamic confidence popup modal (populated fresh every click from script-generated data) -->
+    <div id="confidence-popup" class="confidence-popup">
+        <div class="confidence-popup-content">
+            <button class="confidence-popup-close" onclick="closeConfidencePopup()">×</button>
+            <h3>Confidence Breakdown</h3>
+            <div class="confidence-detail">
+                <div class="confidence-gauge">
+                    <div class="gauge-circle">
+                        <div class="gauge-fill" id="gauge-fill"></div>
+                        <span class="gauge-value" id="gauge-value">0%</span>
+                    </div>
+                </div>
+                <div class="confidence-metrics">
+                    <div class="conf-metric">
+                        <span class="conf-label">Data Confidence</span>
+                        <span class="conf-value" id="conf-data">—</span>
+                        <span class="conf-note">Based on entries (target: 20)</span>
+                    </div>
+                    <div class="conf-metric">
+                        <span class="conf-label">Probability Capped</span>
+                        <span class="conf-value" id="conf-capped">—</span>
+                        <span class="conf-note">Probability limited to 99% max</span>
+                    </div>
+                    <div class="conf-metric">
+                        <span class="conf-label">Entry Breakdown</span>
+                        <span class="conf-value" id="conf-breakdown">—</span>
+                        <span class="conf-note">Success / Fail / Partial</span>
+                    </div>
+                    <div class="conf-metric">
+                        <span class="conf-label">Smoothed Success</span>
+                        <span class="conf-value" id="conf-smoothed">—</span>
+                        <span class="conf-note">Bayesian prior-adjusted rate</span>
+                    </div>
+                    <div class="conf-metric">
+                        <span class="conf-label">Final Confidence</span>
+                        <span class="conf-value" id="conf-final">—</span>
+                        <span class="conf-note">Data confidence × cap factor</span>
+                    </div>
+                </div>
+            </div>
+            <p class="confidence-explanation" id="conf-explanation"></p>
+        </div>
     </div>
 
     <div class="footer">
@@ -1797,50 +1846,6 @@ document.addEventListener('keydown', (e) => {{
 }});
 
 </script>
-
-<!-- Dynamic confidence popup modal (populated fresh every click from script-generated data) -->
-<div id="confidence-popup" class="confidence-popup">
-    <div class="confidence-popup-content">
-        <button class="confidence-popup-close" onclick="closeConfidencePopup()">×</button>
-        <h3>Confidence Breakdown</h3>
-        <div class="confidence-detail">
-            <div class="confidence-gauge">
-                <div class="gauge-circle">
-                    <div class="gauge-fill" id="gauge-fill"></div>
-                    <span class="gauge-value" id="gauge-value">0%</span>
-                </div>
-            </div>
-            <div class="confidence-metrics">
-                <div class="conf-metric">
-                    <span class="conf-label">Data Confidence</span>
-                    <span class="conf-value" id="conf-data">—</span>
-                    <span class="conf-note">Based on entries (target: 20)</span>
-                </div>
-                <div class="conf-metric">
-                    <span class="conf-label">Probability Capped</span>
-                    <span class="conf-value" id="conf-capped">—</span>
-                    <span class="conf-note">Probability limited to 99% max</span>
-                </div>
-                <div class="conf-metric">
-                    <span class="conf-label">Entry Breakdown</span>
-                    <span class="conf-value" id="conf-breakdown">—</span>
-                    <span class="conf-note">Success / Fail / Partial</span>
-                </div>
-                <div class="conf-metric">
-                    <span class="conf-label">Smoothed Success</span>
-                    <span class="conf-value" id="conf-smoothed">—</span>
-                    <span class="conf-note">Bayesian prior-adjusted rate</span>
-                </div>
-                <div class="conf-metric">
-                    <span class="conf-label">Final Confidence</span>
-                    <span class="conf-value" id="conf-final">—</span>
-                    <span class="conf-note">Data confidence × cap factor</span>
-                </div>
-            </div>
-        </div>
-        <p class="confidence-explanation" id="conf-explanation"></p>
-    </div>
-</div>
 
 </body>
 </html>
