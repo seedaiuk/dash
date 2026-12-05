@@ -2,7 +2,7 @@
 
 [![View Dashboard](https://img.shields.io/badge/Live%20Dashboard-seedaiuk.github.io/dash-blue?logo=google-chrome&style=flat-square)](https://seedaiuk.github.io/dash/)
 
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 6px;">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 12px;">
   <rect width="24" height="24" rx="6" fill="#0f172a"/>
   <path d="M12 6L18 12L12 18L6 12Z" fill="#11585b"/>
   <circle cx="12" cy="12" r="2" fill="#ffffff"/>
@@ -75,6 +75,7 @@ After every run, `main.py` appends a run summary to the **Recent Runs** section 
 ---
 
 ## Recent Runs
+- 2026-12-05 08:23 — 346 total entries, 0 new, 128 updated, 218 unchanged
 - 2026-12-05 08:17 — 346 total entries, 0 new, 128 updated, 218 unchanged
 - 2026-12-05 08:08 — 346 total entries, 0 new, 128 updated, 218 unchanged
 - 2026-12-05 08:04 — 346 total entries, 1 new, 128 updated, 217 unchanged
