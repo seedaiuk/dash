@@ -642,7 +642,8 @@ def build_html(entries: list[dict], phase_info: dict,
         agent_display_name = g.get("agent_name") or g["parent_node"].split(":")[1].strip().split("\\")[0].strip("`")
         agent_style = AGENT_CONFIG.get(agent_display_name, {"color": "#94a3b8", "accent": "#64748b", "icon": "📋"})
         agent_icon = agent_style["icon"]
-        agent_color = agent_style["color"]
+        # Agent chip color from RAG probability percentage, not agent fixed colour
+        agent_color = p_color(g["probability"])
 
         ring = f"""
         <div class="prob-ring">
