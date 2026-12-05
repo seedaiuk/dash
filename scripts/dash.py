@@ -523,6 +523,27 @@ def p_color(prob: float) -> str:
         return "#f59e0b"   # amber — warning
     return "#ef4444"       # red — danger
 
+
+def mini_ring(pct: float, size: int = 34) -> str:
+    """Small RAG-colored ring for side stats (Confidence / Time in Window)."""
+    import math
+    r = size * 0.37
+    stroke_w = size * 0.16
+    cx = cy = size / 2
+    circumference = 2 * math.pi * r
+    offset = circumference * (1 - pct / 100)
+    color = p_color(pct / 100)
+    return (
+        f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
+        f'style="display:block; margin:0 auto 4px auto;">'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="#e2e8f0" stroke-width="{stroke_w}" fill="none"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{color}" stroke-width="{stroke_w}" fill="none"'
+        f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" stroke-linecap="round"/>'
+        f'<text x="{cx}" y="{cy + size * 0.05}" text-anchor="middle" font-family="Inter,sans-serif"'
+        f' font-size="{size * 0.28}" font-weight="800" fill="#0f172a">{pct:.0f}%</text>'
+        f'</svg>'
+    )
+
 def build_html(entries: list[dict], phase_info: dict,
                goal_results: list[dict],
                now: datetime,
@@ -783,11 +804,11 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item" onclick="showConfidencePopup('{conf_json}')">
-                        <div class="stat-value">{g['confidence']*100:.0f}%</div>
+                        {mini_ring(g['confidence'] * 100)}
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="stat-value">{g['time_factor']*100:.0f}%</div>
+                        {mini_ring(g['time_factor'] * 100)}
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -1176,6 +1197,8 @@ def build_html(entries: list[dict], phase_info: dict,
     .side-stats .stat-item.half {{ width: 56px; text-align: center; }}
     .side-stats .stat-item.half .stat-value {{ font-size: 0.95rem; }}
     .side-stats .stat-item.half .stat-label {{ font-size: 0.58rem; line-height: 1.15; }}
+    .mini-ring {{ display: flex; align-items: center; justify-content: center; }}
+    .mini-ring svg {{ margin: 0 auto 4px auto; }}
     .prob-ring {{ text-align: center; }}
     .ring-bg {{ }}
     .ring-fill {{ }}
