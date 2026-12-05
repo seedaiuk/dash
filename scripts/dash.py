@@ -36,7 +36,7 @@ LOGS = VAULT / "logs"
 GOALS_FILE = Path(r"H:\Shared drives\SeedAI\darren\docs\goals.md")
 LOGO_FILE = VAULT / "scripts" / "logo.png"
 APPLE_TOUCH_ICON_FILE = VAULT / "scripts" / "apple-touch-icon.png"
-README_SRC = Path(r"C:\Users\vivobook\Projects\injestion/README.md")
+README_SRC = Path(r"C:\Users\vivobook\Projects\ingestion/README.md")
 
 # Predictive model constants from predictive.md
 GLOBAL_BASELINE_FAILURE = 0.16
