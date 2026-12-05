@@ -1699,13 +1699,18 @@ def build_html(entries: list[dict], phase_info: dict,
             font-size: 1.25rem;
             white-space: nowrap;
         }}
-        /* Center-aligned goal panel header on mobile */
+        /* Center-aligned goal panel header on mobile, arrow stays right */
         .panel-header {{
             justify-content: center;
             text-align: center;
+            position: relative;
         }}
         .goal-arrow {{
             margin-left: 0;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
         }}
         /* Side stats sit side-by-side under the ring on mobile */
         .side-stats {{
