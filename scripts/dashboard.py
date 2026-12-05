@@ -767,7 +767,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel {'blocked' if blocked else ''} {bg_class}">
             <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:{agent_color}12; color:{agent_color}; position:relative;">
+                <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
                 </div>
                 <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
@@ -776,32 +776,32 @@ def build_html(entries: list[dict], phase_info: dict,
             {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
 
             <div class="panel-body" id="goal-body-{gi}" style="display:none;">
-                <div class="ring-side">{ring}</div>
-                <div class="stats-side">
-                    <div class="stat-item">
-                        <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
-                        <div class="stat-label">30d Success</div>
-                    </div>
-                    <div class="stat-item confidence-item" onclick="showConfidencePopup('{conf_json}')">
-                        <div class="stat-value">{g['confidence']*100:.0f}%</div>
-                        <div class="stat-label">Confidence</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                        <div class="stat-label">Smoothed Success</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['time_factor']*100:.0f}%</div>
-                        <div class="stat-label">Time in Window</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['n']}</div>
-                        <div class="stat-label">Entries</div>
+                <div class="panel-wrap">
+                    <div class="ring-side">{ring}</div>
+                    <div class="stats-side">
+                        <div class="stat-item">
+                            <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
+                            <div class="stat-label">30d Success</div>
+                        </div>
+                        <div class="stat-item confidence-item" onclick="showConfidencePopup('{conf_json}')">
+                            <div class="stat-value">{g['confidence']*100:.0f}%</div>
+                            <div class="stat-label">Confidence</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{g['smoothed_success']:.0%}</div>
+                            <div class="stat-label">Smoothed Success</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{g['time_factor']*100:.0f}%</div>
+                            <div class="stat-label">Time in Window</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{g['n']}</div>
+                            <div class="stat-label">Entries</div>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <button class="details-btn" onclick="const s=this.parentNode.querySelector('.stats-side');const o=s.style.display==='';s.style.display=o?'none':'';this.textContent=o?'Details':'Less';">Details</button>
         </article>
 """
         goal_panels += html
@@ -1142,48 +1142,34 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-left: 6px;
     }}
 
-    .details-btn {{
-        display: block;
-        margin: 16px auto 0 auto;
-        padding: 12px 28px;
-        font-size: 0.9rem;
-        font-weight: 700;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: #ffffff;
-        color: var(--text);
-        cursor: pointer;
-        transition: all 0.2s;
-    }}
-    .details-btn:hover {{
-        background: #f1f5f9;
-        border-color: var(--accent);
-    }}
     .panel-body {{
         display: flex;
-        align-items: center;
-        gap: 20px;
+        align-items: flex-start;
+        gap: 16px;
         margin-bottom: 16px;
         max-width: 100%;
-        overflow: hidden;
+    }}
+    .panel-wrap {{
+        display: flex;
+        align-items: flex-start;
+        gap: 20px;
+        flex-wrap: wrap;
     }}
     .ring-side {{ width: 120px; max-width: 100%; }}
     .prob-ring {{ text-align: center; }}
     .ring-bg {{ }}
     .ring-fill {{ }}
     .stats-side {{
-        display: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
         margin-top: 14px;
         padding-top: 14px;
         border-top: 1px solid var(--border);
         max-width: 100%;
+        flex: 1;
+        min-width: 200px;
     }}
-    .stats-side.open {{
-        display: block;
-    }}
-    .stat-item {{ text-align: center; }}
-    .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
-    .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
     .stat-item {{ text-align: center; }}
     .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
@@ -1694,8 +1680,12 @@ def build_html(entries: list[dict], phase_info: dict,
             align-items: flex-start;
             gap: 16px;
         }}
+        .panel-wrap {{
+            flex-direction: column;
+            gap: 16px;
+        }}
         .ring-side {{ width: 100%; }}
-        .stats-side {{ width: 100%; }}
+        .stats-side {{ width: 100%; flex: none; }}
         .grid {{
             grid-template-columns: repeat(2, 1fr);
         }}
@@ -1812,6 +1802,30 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="grid" id="live-stats-grid"></div>
     </div>
 
+    <!-- README panel — clickable icon card that expands README content dynamically below -->
+    <div class="readme-section">
+        <div class="readme-toggle" onclick="toggleReadme()">
+            <span role="img" aria-label="README" class="readme-icon">📄</span>
+            <span class="readme-label">ReadMe</span>
+            <span class="readme-arrow" id="readme-arrow">▼</span>
+        </div>
+        <div class="readme-content" id="readme-content" style="display:none;">
+            {wrap_readme_sections(readme_html)}
+        </div>
+    </div>
+
+    <!-- Logs panel — clickable icon card that expands log content dynamically below -->
+    <div class="logs-section">
+        <div class="logs-toggle" onclick="toggleLogs()">
+            <span role="img" aria-label="Logs" class="logs-icon">📋</span>
+            <span class="logs-label">Logs</span>
+            <span class="logs-arrow" id="logs-arrow">▼</span>
+        </div>
+        <div class="logs-content" id="logs-content" style="display:none;">
+            {logs_html}
+        </div>
+    </div>
+
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="goals-grid">
@@ -1870,30 +1884,6 @@ def build_html(entries: list[dict], phase_info: dict,
         <button class="stat-nav-btn" id="stat-next" aria-label="Next stats">›</button>
     </div>
 
-    <!-- README panel — clickable icon card that expands README content dynamically below -->
-    <div class="readme-section">
-        <div class="readme-toggle" onclick="toggleReadme()">
-            <span role="img" aria-label="README" class="readme-icon">📄</span>
-            <span class="readme-label">ReadMe</span>
-            <span class="readme-arrow" id="readme-arrow">▼</span>
-        </div>
-        <div class="readme-content" id="readme-content" style="display:none;">
-            {wrap_readme_sections(readme_html)}
-        </div>
-    </div>
-
-    <!-- Logs panel — clickable icon card that expands log content dynamically below -->
-    <div class="logs-section">
-        <div class="logs-toggle" onclick="toggleLogs()">
-            <span role="img" aria-label="Logs" class="logs-icon">📋</span>
-            <span class="logs-label">Logs</span>
-            <span class="logs-arrow" id="logs-arrow">▼</span>
-        </div>
-        <div class="logs-content" id="logs-content" style="display:none;">
-            {logs_html}
-        </div>
-    </div>
-
     <!-- Dynamic confidence popup modal (populated fresh every click from script-generated data) -->
     <div id="confidence-popup" class="confidence-popup">
         <div class="confidence-popup-content">
@@ -1911,11 +1901,6 @@ def build_html(entries: list[dict], phase_info: dict,
                         <span class="conf-label">Data Confidence</span>
                         <span class="conf-value" id="conf-data">—</span>
                         <span class="conf-note">Based on entries (target: 20)</span>
-                    </div>
-                    <div class="conf-metric">
-                        <span class="conf-label">Probability Capped</span>
-                        <span class="conf-value" id="conf-capped">—</span>
-                        <span class="conf-note">Probability capped at 99% max</span>
                     </div>
                     <div class="conf-metric">
                         <span class="conf-label">Entry Breakdown</span>
@@ -2228,7 +2213,6 @@ function showConfidencePopup(confJson) {{
     const dataConfPct = (conf.data_confidence * 100).toFixed(0);
     const probPct = (conf.probability * 100).toFixed(0);
     const smoothedPct = (conf.smoothed_success * 100).toFixed(0);
-    const wasCapped = conf.was_capped;
 
     // Gauge
     const gaugeFill = document.getElementById('gauge-fill');
@@ -2242,8 +2226,6 @@ function showConfidencePopup(confJson) {{
     // Metrics
     document.getElementById('conf-data').textContent = dataConfPct + '%';
     document.getElementById('conf-data').previousElementSibling.textContent = 'Data Confidence (' + conf.n + '/20 entries)';
-    document.getElementById('conf-capped').textContent = wasCapped ? 'Yes' : 'No';
-    document.getElementById('conf-capped').style.color = wasCapped ? '#ef4444' : '#10b981';
     document.getElementById('conf-breakdown').textContent = conf.successes + ' / ' + conf.fails + ' / ' + conf.partials;
     document.getElementById('conf-smoothed').textContent = smoothedPct + '%';
     document.getElementById('conf-final').textContent = confidencePct + '%';
@@ -2251,9 +2233,7 @@ function showConfidencePopup(confJson) {{
     // Explanation
     const explanation = document.getElementById('conf-explanation');
     let expl = '';
-    if (wasCapped) {{
-        expl = 'Probability was capped at 99% (never 100%). Confidence is halved to ' + confidencePct + '% because capped probabilities are treated as lower-confidence estimates.';
-    }} else if (conf.n < 20) {{
+    if (conf.n < 20) {{
         expl = 'Only ' + conf.n + ' entries recorded (target 20). Data confidence is ' + dataConfPct + '% — more entries will increase confidence.';
     }} else {{
         expl = 'Strong data volume with ' + conf.n + ' entries. Confidence of ' + confidencePct + '% reflects high-quality predictive signal.';
