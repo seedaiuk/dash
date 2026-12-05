@@ -470,22 +470,24 @@ def wrap_readme_sections(html_text: str) -> str:
 
     result: list[str] = []
     section_idx = 0
-    first = True
+    section_opened = False  # tracks whether current open section needs closing
 
     for chunk in chunks:
         if not chunk.strip():
             continue
 
         # Close previous section's two divs before opening a new one
-        if not first:
+        if section_opened:
             result.append("</div></div>")  # close sub-content, close subsection
-        first = False
 
         if _re.match(r"<h2[^>]*>", chunk):
             m = _re.match(r"(<h2[^>]*>.*?</h2>)", chunk, _re.DOTALL)
             heading_html = m.group(1) if m else chunk
             rest = chunk[m.end():] if m else ""
             heading_text = _re.sub(r"<[^>]+>", "", heading_html).strip()
+            # Skip "Recent Runs" section — it belongs in the Logs panel instead
+            if "Recent Runs" in heading_text:
+                continue  # don't open a section, don't close anything
         else:
             heading_html = ""
             rest = chunk
@@ -502,10 +504,12 @@ def wrap_readme_sections(html_text: str) -> str:
             {heading_html}{rest}
         """
         )
+        section_opened = True
         section_idx += 1
 
     # Close the last section's two divs
-    result.append("</div></div>")
+    if section_opened:
+        result.append("</div></div>")
 
     return "".join(result)
 
