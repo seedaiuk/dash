@@ -2375,6 +2375,19 @@ document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b)
     b.classList.toggle('active', b.getAttribute('data-period') === livePeriod);
 }});
 
+// Restore sticky navbar fixed state so it stays fixed across the refresh
+// instead of disappearing and reappearing (layout jump).
+const savedFixed = sessionStorage.getItem('dash_navbar_fixed');
+if (savedFixed === 'true') {{
+    const tn = document.getElementById('top-navbar');
+    const ns = document.getElementById('nav-spacer');
+    if (tn && ns) {{
+        tn.classList.add('fixed');
+        ns.style.display = 'block';
+    }}
+}}
+sessionStorage.removeItem('dash_navbar_fixed');
+
 // Restore scroll position after a refresh so panels stay where they were
 const savedScroll = sessionStorage.getItem('dash_scroll');
 if (savedScroll) {{
@@ -2562,6 +2575,12 @@ function refreshDashboard() {{
     if (btn) {{
         btn.classList.add('refreshing');
         btn.disabled = true;
+    }}
+    // Remember whether the sticky navbar was fixed so it stays put across
+    // the reload instead of disappearing and reappearing (layout jump).
+    const navbar = document.getElementById('top-navbar');
+    if (navbar) {{
+        sessionStorage.setItem('dash_navbar_fixed', navbar.classList.contains('fixed'));
     }}
     // Reload without fading panels out — keeps layout stable, no jump when
     // content reappears after refresh.
