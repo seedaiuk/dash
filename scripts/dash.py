@@ -2178,6 +2178,22 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
     <div class="nav-spacer" id="nav-spacer"></div>
 
+    <!-- Apply sticky navbar state immediately so it never flashes on load/refresh -->
+    <script>
+        (function() {{
+            var tn = document.getElementById('top-navbar');
+            var ns = document.getElementById('nav-spacer');
+            var header = document.querySelector('.header');
+            if (!tn || !ns || !header) return;
+            var nh = tn.offsetHeight;
+            ns.style.height = nh + 'px';
+            if (window.scrollY > header.offsetTop + header.offsetHeight - nh) {{
+                tn.classList.add('fixed');
+                ns.style.display = 'block';
+            }}
+        }})();
+    </script>
+
     <!-- Stats -->
     <div class="section">
         <div class="grid" id="live-stats-grid"></div>
@@ -2374,19 +2390,6 @@ setAgentRange(livePeriod);
 document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{
     b.classList.toggle('active', b.getAttribute('data-period') === livePeriod);
 }});
-
-// Restore sticky navbar fixed state so it stays fixed across the refresh
-// instead of disappearing and reappearing (layout jump).
-const savedFixed = sessionStorage.getItem('dash_navbar_fixed');
-if (savedFixed === 'true') {{
-    const tn = document.getElementById('top-navbar');
-    const ns = document.getElementById('nav-spacer');
-    if (tn && ns) {{
-        tn.classList.add('fixed');
-        ns.style.display = 'block';
-    }}
-}}
-sessionStorage.removeItem('dash_navbar_fixed');
 
 // Restore scroll position after a refresh so panels stay where they were
 const savedScroll = sessionStorage.getItem('dash_scroll');
