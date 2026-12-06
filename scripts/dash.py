@@ -1412,7 +1412,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .status-fail {{ color: var(--danger); }}
 
     .charts-grid {{ display: grid; grid-template-columns: 1fr; gap: 0; width: 100%; }}
-    .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }}
+    .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 24px 32px 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: visible; }}
     .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }}
     .chart-wrap canvas {{ max-height: 320px; display: block; max-width: 100%; }}
 

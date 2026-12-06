@@ -434,7 +434,7 @@
     .status-fail { color: var(--danger); }
 
     .charts-grid { display: grid; grid-template-columns: 1fr; gap: 0; width: 100%; }
-    .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }
+    .chart-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 24px 32px 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: visible; }
     .chart-wrap h3 { font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }
     .chart-wrap canvas { max-height: 320px; display: block; max-width: 100%; }
 
@@ -1089,7 +1089,7 @@
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>00:42</strong> 06/12/2026</p>
+                <p><strong>00:51</strong> 06/12/2026</p>
             </div>
         </div>
         <div class="phase-badge phase-2">
@@ -3381,7 +3381,7 @@
 <tr><td><strong>7. Auto-populate Hygiene</strong></td><td>From the Phase 2 start date onward, creates one daily entry per Hygiene event type (Brushed teeth, Nivea Moisturiser to negate itchiness, Shaved, Shower). Haircut is intentionally excluded — log that manually. Skips any that already exist for today.</td></tr>
 <tr><td><strong>8. Backfill (one-time)</strong></td><td>On first run after setup, creates missing Baseline and Hygiene entries for every day from the Phase 2 start date through today. After that, it finds nothing left to backfill.</td></tr>
 <tr><td><strong>9. Write vault files</strong></td><td>Each new entry becomes a markdown file under <code>logs/<Agent>/<Node>/</code> with YAML frontmatter (datetime, agent, node, event, status, friction, etc.).</td></tr>
-<tr><td><strong>10. Generate dashboard</strong></td><td>Runs <code>dash.py</code> to rebuild the predictive dashboard HTML at <code>C:\Users\vivobook\Projects\dash\index.html</code>.</td></tr>
+<tr><td><strong>10. Generate dashboard</strong></td><td>Runs <code>dash.py</code> to rebuild the predictive dashboard HTML at <code>C:\Users\vivobook\Projects\dash\index.html</code>. The Agent Distribution chart now uses the same live date ranges as the top selector (Today/Yesterday/etc.) and updates dynamically without a page reload. The Monthly Entry Volume chart was removed (it already appears in the header).</td></tr>
 <tr><td><strong>11. Commit &amp; push</strong></td><td>Commits the dashboard to the Obsidian Vault git repo and attempts to push. If there&#x27;s no remote configured in the vault directory, the push is skipped non-fatally — push manually from the <code>dash/</code> folder instead.</td></tr>
 </table>
 
