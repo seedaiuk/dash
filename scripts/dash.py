@@ -378,47 +378,6 @@ def _node_label(node: str) -> str:
     return f"{emoji} {node}".strip()
 
 
-def compute_files_changed(index_path: Path) -> list[tuple[str, str]]:
-    """Compare key source/data file mtimes against the previous index.html mtime.
-
-    Returns a list of (path, status) tuples where status is "modified" if the
-    source file was touched after the last build, else "unchanged". If there is
-    no previous index.html, every tracked file is reported as "added".
-    """
-    tracked = [
-        Path(r"C:\Users\vivobook\Projects\dash\scripts\dash.py"),
-        Path(r"C:\Users\vivobook\Projects\ingestion\main.py"),
-        GOALS_FILE,
-        README_SRC,
-    ]
-    # Most recent vault log entry mtime (represents log data freshness)
-    try:
-        latest_log = max((f for f in LOGS.rglob("*.md") if f.is_file()),
-                         key=lambda f: f.stat().st_mtime, default=None)
-    except Exception:
-        latest_log = None
-    if latest_log is not None:
-        tracked.append(latest_log)
-
-    prev_mtime = index_path.stat().st_mtime if index_path.exists() else None
-
-    result: list[tuple[str, str]] = []
-    for f in tracked:
-        try:
-            m = f.stat().st_mtime
-        except Exception:
-            result.append((str(f), "missing"))
-            continue
-        if prev_mtime is None:
-            status = "added"
-        elif m > prev_mtime:
-            status = "modified"
-        else:
-            status = "unchanged"
-        result.append((str(f), status))
-    return result
-
-
 # ---------------------------------------------------------------------------
 # Goals parsing
 # ---------------------------------------------------------------------------
@@ -1089,15 +1048,13 @@ def build_html(entries: list[dict], phase_info: dict,
     arima_forecasts = compute_arima_forecasts(entries, steps=7)
     arima_forecast_json = json.dumps(arima_forecasts)
 
-    # Per-period ARIMA forecasts for agents and goals, so the forecast
-    # panels update when the user switches the live range.
+    # Per-period ARIMA forecasts for agents, so the agent forecast
+    # panel updates when the user switches the live range. Goal forecasts
+    # are now wrapped inside goal_period_data alongside goal probabilities.
     agent_arima_period_data: dict[str, dict] = {}
-    goal_arima_period_data: dict[str, dict] = {}
     for key, _label, ents in period_defs:
         agent_arima_period_data[key] = compute_agent_arima_forecasts(ents, steps=7)
-        goal_arima_period_data[key] = compute_goal_arima_forecasts(goals, ents, steps=7)
     agent_arima_period_data["all"] = compute_agent_arima_forecasts(entries, steps=7)
-    goal_arima_period_data["all"] = compute_goal_arima_forecasts(goals, entries, steps=7)
     if entries:
         _oldest_dt = min(e["datetime"] for e in entries)
         _oldest_dt = _oldest_dt.replace(tzinfo=ZoneInfo("Europe/London"))
@@ -1111,10 +1068,8 @@ def build_html(entries: list[dict], phase_info: dict,
                                                   today_date - timedelta(days=_years * 365),
                                                   today_date)
                     agent_arima_period_data[_key] = compute_agent_arima_forecasts(_ents, steps=7)
-                    goal_arima_period_data[_key] = compute_goal_arima_forecasts(goals, _ents, steps=7)
                 _years += 1
     agent_arima_period_json = json.dumps(agent_arima_period_data)
-    goal_arima_period_json = json.dumps(goal_arima_period_data)
 
     # Build live range buttons HTML (first one is active)
     live_range_buttons = ""
@@ -1327,12 +1282,7 @@ def build_html(entries: list[dict], phase_info: dict,
     agent_period_json = json.dumps(agent_period_data)
 
     # --- Build Logs panel HTML ---
-    # Build info: when dash.py/main.py last ran, embedded into the static HTML,
-    # plus a summary of which files changed since the previous build.
-    files_changed = compute_files_changed(GITHUB_PAGES_INDEX)
-    files_summary = "; ".join(
-        f"{Path(p).name} ({status})" for p, status in files_changed
-    )
+    # Build info: when dash.py/main.py last ran, embedded into the static HTML.
     ts = build_timestamp or datetime.now(ZoneInfo("Europe/London"))
     ts_str = ts.strftime("%d/%m/%Y %H:%M")
 
@@ -1340,14 +1290,13 @@ def build_html(entries: list[dict], phase_info: dict,
         f'<div class="build-info">'
         f'<div class="build-timestamp">Last build: {ts_str} <span class="build-tz">(London)</span> — '
         f'dash.py + ingestion/main.py ran and wrote index.html</div>'
-        f'<div class="build-files"><strong>Files changed:</strong> {files_summary}</div>'
         f'</div>'
     )
 
     log_entries = []
-    for i, change in enumerate(LOGS_CHANGELOG):
+    for change in LOGS_CHANGELOG:
         log_entries.append(
-            f'<li><strong>v{i+1}.0</strong> — {change}</li>'
+            f'<li><strong>Change:</strong> {change}</li>'
         )
     # Add recent run summaries from entries
     recent_for_logs = sorted(entries, key=lambda e: e["datetime"], reverse=True)[:5]
@@ -2238,12 +2187,6 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--accent);
         margin-left: 6px;
     }}
-    .build-files {{
-        margin-top: 4px;
-    }}
-    .build-files strong {{
-        color: var(--text);
-    }}
 
     /* Logs panel — same card style as ReadMe */
     .logs-section {{
@@ -2781,7 +2724,6 @@ const goalPeriodData = {goal_period_json};
 const agentPeriodData = {agent_period_json};
 const arimaForecastData = {arima_forecast_json};
 const agentArimaPeriodData = {agent_arima_period_json};
-const goalArimaPeriodData = {goal_arima_period_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
 const LIVE_PERIOD_LABELS = {live_period_labels_json};
@@ -3029,21 +2971,24 @@ function renderAgentForecast(period) {{
 }}
 
 function renderGoalForecasts(period) {{
-    var data = goalArimaPeriodData && goalArimaPeriodData[period];
+    var periodGoals = goalPeriodData && goalPeriodData[period];
     document.querySelectorAll('.stat-item.goal-forecast-stat').forEach(function(stat) {{
         var name = stat.getAttribute('data-goal-name');
-        if (!data || !data[name]) {{
+        var g = null;
+        if (periodGoals) {{
+            for (var i = 0; i < periodGoals.length; i++) {{
+                if (periodGoals[i].name === name) {{ g = periodGoals[i]; break; }}
+            }}
+        }}
+        if (!g || !g.forecast_available) {{
             stat.style.display = 'none';
             stat.innerHTML = '';
             return;
         }}
-        var fc = data[name];
-        var total = Math.round(fc.forecast_mean.reduce(function(a, b) {{ return a + b; }}, 0));
-        var nextDay = Math.round(fc.forecast_mean[0]);
         stat.style.display = '';
-        stat.innerHTML = '<div class="stat-value">' + total + '</div>'
+        stat.innerHTML = '<div class="stat-value">' + g.forecast_7d_total + '</div>'
             + '<div class="stat-label">Forecast Entries</div>'
-            + '<div class="stat-forecast">next 7 days · ' + nextDay + '/day</div>';
+            + '<div class="stat-forecast">next 7 days · ' + g.forecast_next_day + '/day · trend: ' + g.forecast_trend + '</div>';
     }});
 }}
 
