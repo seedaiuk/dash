@@ -1062,39 +1062,6 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Header with logo */
     .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }}
-
-    /* Top sticky navbar — date range selector + small refresh logo */
-    .top-navbar {{
-        position: sticky;
-        top: 0;
-        z-index: 60;
-        background: #ffffff;
-        border-bottom: 1px solid var(--border);
-        padding: 10px 24px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        box-shadow: var(--shadow);
-    }}
-    .top-navbar .live-range-wrap {{
-        flex: 1;
-        min-width: 0;
-        margin: 0;
-    }}
-    .top-navbar .live-range-selector {{
-        gap: 6px;
-    }}
-    .top-navbar .range-btn {{
-        padding: 6px 10px;
-        font-size: 0.85rem;
-    }}
-    .logo-img-small {{
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-        display: block;
-    }}
     .logo-badge {{
         display: flex;
         align-items: center;
@@ -1110,14 +1077,6 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         align-items: center;
         gap: 0;
-    }}
-    .logo-img {{
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        transition: opacity 0.2s ease;
-        display: block;
     }}
     .logo-refresh {{
         position: absolute;
@@ -1484,7 +1443,6 @@ def build_html(entries: list[dict], phase_info: dict,
 
     .charts-grid {{ display: grid; grid-template-columns: 1fr; gap: 0; width: 100%; }}
     .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 24px 32px 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: visible; }}
-    .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }}
     .chart-wrap canvas {{ max-height: 320px; display: block; max-width: 100%; }}
 
     .range-selector {{
@@ -2041,42 +1999,6 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Mobile responsive */
     @media (max-width: 640px) {{
-        .header {{
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-            width: 100%;
-        }}
-        .phase-badge {{
-            margin-left: 0;
-            align-self: stretch;
-            width: 100%;
-            justify-content: center;
-            text-align: center;
-        }}
-        .logo-badge {{
-            flex-direction: column;
-            align-items: stretch;
-            gap: 10px;
-            padding: 16px;
-            width: 100%;
-        }}
-        .logo-img {{
-            width: 40px;
-            height: 40px;
-        }}
-        .logo-img-small {{
-            width: 28px;
-            height: 28px;
-        }}
-        .top-navbar {{
-            padding: 8px 16px;
-            gap: 10px;
-        }}
-        .header-text h1 {{
-            font-size: 1.25rem;
-            white-space: nowrap;
-        }}
         /* Center-aligned goal panel header on mobile, arrow stays right */
         .panel-header {{
             justify-content: center;
@@ -2149,21 +2071,7 @@ def build_html(entries: list[dict], phase_info: dict,
 </head>
 <body>
 <div class="container">
-    <!-- Top sticky navbar: small refresh logo + date range selector -->
-    <div class="top-navbar">
-        <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
-            <img class="logo-img-small" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
-            <span class="logo-refresh" aria-label="Refresh">🔄</span>
-        </div>
-        <div class="live-range-wrap" id="live-range-wrap">
-            <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
-            <div class="live-range-selector" id="live-range-selector">
-                {live_range_buttons}
-            </div>
-            <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
-        </div>
-    </div>
-
+    <!-- Main header with logo -->
     <div class="header">
         <div class="logo-badge">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
@@ -2180,8 +2088,15 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Stats -->
+    <!-- Live range selector + stats -->
     <div class="section">
+        <div class="live-range-wrap" id="live-range-wrap">
+            <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
+            <div class="live-range-selector" id="live-range-selector">
+                {live_range_buttons}
+            </div>
+            <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
+        </div>
         <div class="grid" id="live-stats-grid"></div>
     </div>
 
@@ -2520,65 +2435,34 @@ if (liveWrap && livePrev && liveNext) {{
 
 renderLiveStats();
 
-// README panel toggle — click icon card to expand/collapse content below
-function toggleReadme() {{
-    const content = document.getElementById('readme-content');
-    const arrow = document.getElementById('readme-arrow');
+// Shared panel toggle — collapses/expands content and toggles its arrow
+function togglePanel(contentId, arrowId) {{
+    const content = document.getElementById(contentId);
+    const arrow = document.getElementById(arrowId);
+    if (!content || !arrow) return;
     const isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
     arrow.textContent = isHidden ? '▲' : '▼';
 }}
 
-// Logs panel toggle — click icon card to expand/collapse content below
-function toggleLogs() {{
-    const content = document.getElementById('logs-content');
-    const arrow = document.getElementById('logs-arrow');
-    const isHidden = content.style.display === 'none' || content.style.display === '';
-    content.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
-}}
+// README panel toggle
+function toggleReadme() {{ togglePanel('readme-content', 'readme-arrow'); }}
 
-// Forecast panel toggle — click icon card to expand/collapse content below
-function toggleForecast() {{
-    const content = document.getElementById('forecast-content');
-    const arrow = document.getElementById('forecast-arrow');
-    const isHidden = content.style.display === 'none' || content.style.display === '';
-    content.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
-}}
+// Logs panel toggle
+function toggleLogs() {{ togglePanel('logs-content', 'logs-arrow'); }}
 
-// Forecast sub-section toggle — click series heading to expand/collapse chart below
-function toggleForecastSub(id) {{
-    const content = document.getElementById(id);
-    const arrow = document.getElementById(id.replace('forecast-sub-', 'forecast-sub-arrow-'));
-    const isHidden = content.style.display === 'none' || content.style.display === '';
-    content.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
-}}
+// Forecast panel toggle
+function toggleForecast() {{ togglePanel('forecast-content', 'forecast-arrow'); }}
 
-// ReadMe sub-section toggle — click heading to expand/collapse content below
-function toggleReadmeSub(id) {{
-    const content = document.getElementById(id);
-    const arrow = document.getElementById(id.replace('readme-sub-', 'readme-sub-arrow-'));
-    const isHidden = content.style.display === 'none' || content.style.display === '';
-    content.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
-}}
+// Forecast sub-section toggle
+function toggleForecastSub(id) {{ togglePanel(id, id.replace('forecast-sub-', 'forecast-sub-arrow-')); }}
 
-// Goal panel toggle — click agent header to expand/collapse panel body
-function toggleGoalPanel(id) {{
-    const body = document.getElementById(id.replace('goal-', 'goal-body-'));
-    const arrow = document.getElementById(id.replace('goal-', 'goal-arrow-'));
-    const isHidden = body.style.display === 'none' || body.style.display === '';
-    body.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
-}}
+// ReadMe sub-section toggle
+function toggleReadmeSub(id) {{ togglePanel(id, id.replace('readme-sub-', 'readme-sub-arrow-')); }}
+
+// Goal panel toggle
+function toggleGoalPanel(id) {{ togglePanel(id.replace('goal-', 'goal-body-'), id.replace('goal-', 'goal-arrow-')); }}
 
 // Refresh the dashboard — reloads the page so the (possibly regenerated by the
 // watcher) index.html loads with fresh data, animating stat values and rings.
@@ -2666,7 +2550,7 @@ def publish_github_pages(html: str) -> None:
     favicon_dest.write_bytes(LOGO_FILE.read_bytes())
     print(f"Written: {favicon_dest}")
     _copy_asset(APPLE_TOUCH_ICON_FILE, GITHUB_PAGES_DIR)
-    print("GitHub Pages output ready in docs/ — commit and push to publish.")
+    print("GitHub Pages output ready — commit and push to publish.")
 
 
 def main() -> None:
