@@ -882,7 +882,6 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="meta-row"><strong>Target Value</strong> <span>{g['target_value'] or '—'}</span></div>
                     <div class="meta-row"><strong>Status</strong> <span class="status-chip">{g['status'] or '—'}</span></div>
                     <div class="meta-row"><strong>Start → Target End</strong> <span>{g['start_date'] or '—'} → {g['target_end_date'] or '—'}</span></div>
-                    <div class="meta-row"><strong>Friction Threshold</strong> <span>{g['friction_threshold'] or '—'}</span></div>
                     <div class="meta-row"><strong>Recent High Friction (≥4)</strong> <span class="{'friction-high' if g['recent_high_friction']>0 else 'friction-low'}" style="font-weight:800;">{g['recent_high_friction']}</span></div>
                 </div>
                 <div class="stats-side">
@@ -1038,7 +1037,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.12);
         color: #10b981;
-        animation: logo-spin 4s linear infinite;
+        animation: logo-spin 6s linear infinite;
     }}
     @keyframes logo-spin {{
         to {{ transform: rotate(360deg); }}
@@ -2055,9 +2054,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 <p><strong>{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</p>
             </div>
         </div>
-        <button class="btn-refresh" onclick="refreshDashboard()" title="Refresh data">
-            Refresh
-        </button>
         <div class="phase-badge phase-{phase_key}">
             {phase_info['name']}
         </div>
