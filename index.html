@@ -214,7 +214,6 @@
         padding: 20px;
         box-shadow: var(--shadow);
     }
-    .stat-value { font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; transition: color 0.3s ease, transform 0.2s ease; }
     .stat-value.changed { color: var(--accent); animation: stat-pulse 0.6s ease; }
     @keyframes stat-pulse {
         0% { transform: scale(1); color: var(--text); }
@@ -421,13 +420,10 @@
     .side-stats .stat-item.half .stat-label { font-size: 0.58rem; line-height: 1.15; }
     .mini-ring { display: flex; align-items: center; justify-content: center; }
     .mini-ring svg { margin: 0 auto 4px auto; }
-    .prob-ring { text-align: center; }
-    .ring-bg { }
-    .ring-fill { transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }
-    .ring-bg { transition: stroke 0.3s ease; }
-    .mini-ring svg { margin: 0 auto 4px auto; }
     .mini-ring circle { transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }
     .prob-ring { text-align: center; }
+    .ring-bg { transition: stroke 0.3s ease; }
+    .ring-fill { transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }
     .stat-item { text-align: center; }
     .stat-value { font-size: 1.2rem; font-weight: 800; color: var(--text); }
     .stat-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
@@ -489,9 +485,7 @@
     }
     .alert-table td { padding: 12px 18px; border-bottom: 1px solid #fecaca; font-size: 0.85rem; }
 
-    .friction-high { color: var(--danger); font-weight: 700; }
     .friction-med { color: #d97706; font-weight: 600; }
-    .friction-low { color: var(--success); font-weight: 600; }
 
     .status-success { color: var(--success); }
     .status-partial { color: var(--warning); }
@@ -1156,7 +1150,6 @@
         .help-icon { width: 22px; height: 22px; stroke-width: 2; }
         .range-nav-btn { display: flex; }
         .chart-wrap canvas { max-height: 260px; }
-    }
         .range-selector {
             display: flex;
             gap: 8px;
@@ -1170,6 +1163,7 @@
             flex: 0 0 auto;
             white-space: nowrap;
         }
+    }
     /* Message icon — floats bottom-right, always visible */
     .msg-btn {
         position: fixed;
@@ -1340,7 +1334,7 @@
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>08:32</strong> 06/12/2026</p>
+                <p><strong>08:36</strong> 06/12/2026</p>
             </div>
         </div>
     </div>
@@ -3692,7 +3686,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 06/12/2026 08:32 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-08 08:00:00</strong> — Biological / Exercise: Shoulder excercises (Partial, friction 1)</li><li><strong>2026-12-07 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-07 19:00:00</strong> — Biological / Hydration: Chamomile (Partial, friction 1)</li><li><strong>2026-12-07 17:00:00</strong> — Financial / Procurement: register  compnay (Partial, friction 1)</li><li><strong>2026-12-07 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 06/12/2026 08:36 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-08 08:00:00</strong> — Biological / Exercise: Shoulder excercises (Partial, friction 1)</li><li><strong>2026-12-07 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-07 19:00:00</strong> — Biological / Hydration: Chamomile (Partial, friction 1)</li><li><strong>2026-12-07 17:00:00</strong> — Financial / Procurement: register  compnay (Partial, friction 1)</li><li><strong>2026-12-07 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
         </div>
     </div>
 

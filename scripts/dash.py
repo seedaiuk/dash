@@ -1521,7 +1521,6 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 20px;
         box-shadow: var(--shadow);
     }}
-    .stat-value {{ font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; transition: color 0.3s ease, transform 0.2s ease; }}
     .stat-value.changed {{ color: var(--accent); animation: stat-pulse 0.6s ease; }}
     @keyframes stat-pulse {{
         0% {{ transform: scale(1); color: var(--text); }}
@@ -1728,13 +1727,10 @@ def build_html(entries: list[dict], phase_info: dict,
     .side-stats .stat-item.half .stat-label {{ font-size: 0.58rem; line-height: 1.15; }}
     .mini-ring {{ display: flex; align-items: center; justify-content: center; }}
     .mini-ring svg {{ margin: 0 auto 4px auto; }}
-    .prob-ring {{ text-align: center; }}
-    .ring-bg {{ }}
-    .ring-fill {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
-    .ring-bg {{ transition: stroke 0.3s ease; }}
-    .mini-ring svg {{ margin: 0 auto 4px auto; }}
     .mini-ring circle {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
     .prob-ring {{ text-align: center; }}
+    .ring-bg {{ transition: stroke 0.3s ease; }}
+    .ring-fill {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
     .stat-item {{ text-align: center; }}
     .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
@@ -1796,9 +1792,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .alert-table td {{ padding: 12px 18px; border-bottom: 1px solid #fecaca; font-size: 0.85rem; }}
 
-    .friction-high {{ color: var(--danger); font-weight: 700; }}
     .friction-med {{ color: #d97706; font-weight: 600; }}
-    .friction-low {{ color: var(--success); font-weight: 600; }}
 
     .status-success {{ color: var(--success); }}
     .status-partial {{ color: var(--warning); }}
@@ -2463,7 +2457,6 @@ def build_html(entries: list[dict], phase_info: dict,
         .help-icon {{ width: 22px; height: 22px; stroke-width: 2; }}
         .range-nav-btn {{ display: flex; }}
         .chart-wrap canvas {{ max-height: 260px; }}
-    }}
         .range-selector {{
             display: flex;
             gap: 8px;
@@ -2477,6 +2470,7 @@ def build_html(entries: list[dict], phase_info: dict,
             flex: 0 0 auto;
             white-space: nowrap;
         }}
+    }}
     /* Message icon — floats bottom-right, always visible */
     .msg-btn {{
         position: fixed;
@@ -3459,11 +3453,10 @@ def main() -> None:
     # Strip the standalone <style> block so it does not override index.html's layout.
     forecast_html = ""
     if FORECAST_SRC.exists():
-        import re as _re
         _raw = FORECAST_SRC.read_text(encoding="utf-8", errors="replace")
-        _m = _re.search(r"<body[^>]*>([\s\S]*)<\/body>", _raw, _re.I)
+        _m = re.search(r"<body[^>]*>([\s\S]*)<\/body>", _raw, re.I)
         forecast_html = _m.group(1) if _m else _raw
-        forecast_html = _re.sub(r"<style[\s\S]*?<\/style>", "", forecast_html, flags=_re.I).strip()
+        forecast_html = re.sub(r"<style[\s\S]*?<\/style>", "", forecast_html, flags=re.I).strip()
         print(f"Forecast content inlined: {len(forecast_html):,} chars")
     else:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
