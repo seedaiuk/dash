@@ -2143,9 +2143,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 <p><strong>{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</p>
             </div>
         </div>
-        <div class="phase-badge phase-{phase_key}">
-            {phase_info['name']}
-        </div>
     </div>
 
     <!-- Sticky date-range navbar — small logo + date range selector, fixed when scrolled past header -->
@@ -2231,6 +2228,11 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
             </div>
         </div>
+
+    <!-- Phase panel moved to bottom above footer -->
+    <div class="phase-badge phase-{phase_key}" style="margin-top:24px;">
+        {phase_info['name']}
+    </div>
 
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>

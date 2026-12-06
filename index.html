@@ -1124,11 +1124,8 @@
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>01:45</strong> 06/12/2026</p>
+                <p><strong>01:48</strong> 06/12/2026</p>
             </div>
-        </div>
-        <div class="phase-badge phase-2">
-            Phase 2: Load Test (end)
         </div>
     </div>
 
@@ -3425,7 +3422,7 @@
 <tr><td><strong>7. Auto-populate Hygiene</strong></td><td>From the Phase 2 start date onward, creates one daily entry per Hygiene event type (Brushed teeth, Nivea Moisturiser to negate itchiness, Shaved, Shower). Haircut is intentionally excluded — log that manually. Skips any that already exist for today.</td></tr>
 <tr><td><strong>8. Backfill (one-time)</strong></td><td>On first run after setup, creates missing Baseline and Hygiene entries for every day from the Phase 2 start date through today. After that, it finds nothing left to backfill.</td></tr>
 <tr><td><strong>9. Write vault files</strong></td><td>Each new entry becomes a markdown file under <code>logs/<Agent>/<Node>/</code> with YAML frontmatter (datetime, agent, node, event, status, friction, etc.).</td></tr>
-<tr><td><strong>10. Generate dashboard</strong></td><td>Runs <code>dash.py</code> to rebuild the predictive dashboard HTML at <code>C:\Users\vivobook\Projects\dash\index.html</code>. Each agent panel shows restored node/detail data (Agent/Node, Target Value, Status, dates, friction), with panel headers center-aligned on mobile. The large probability SVG is left-aligned with its &quot;Probability&quot; label beneath it, and half-size Confidence/Time-in-Window mini-rings sit stacked to its right, color-coded by the RAG palette. Open/close arrows now differ by state. A refresh button at the top reloads the page; the logo hover swaps to a spinning 🔄 emoji and clicking it refreshes, with transition animations on stat values and SVG rings. The Agent Distribution doughnut chart uses the same live date ranges as the top selector (Today/Yesterday/etc.) and updates dynamically without a page reload, with its legend labels visible at the bottom. The Monthly Entry Volume chart was removed (it already appears in the header).</td></tr>
+<tr><td><strong>10. Generate dashboard</strong></td><td>Runs <code>dash.py</code> to rebuild the predictive dashboard HTML at <code>C:\Users\vivobook\Projects\dash\index.html</code>. Each agent panel shows restored node/detail data (Agent/Node, Target Value, Status, dates, friction), with panel headers center-aligned on mobile. The large probability SVG is left-aligned with its &quot;Probability&quot; label beneath it, and half-size Confidence/Time-in-Window mini-rings sit stacked to its right, color-coded by the RAG palette. Open/close arrows now differ by state. A sticky top navbar appears once scrolled past the main header, holding a small logo icon plus the live date-range selector so it stays reachable while browsing. A refresh button at the top reloads the page; the logo hover swaps to a spinning 🔄 emoji and clicking it refreshes, with transition animations on stat values and SVG rings. The Agent Distribution doughnut chart uses the same live date ranges as the top selector (Today/Yesterday/etc.) and updates dynamically without a page reload, with its legend labels visible at the bottom. The Monthly Entry Volume chart was removed (it already appears in the header).</td></tr>
 <tr><td><strong>11. Commit &amp; push</strong></td><td>Commits the dashboard to the Obsidian Vault git repo and attempts to push. If there&#x27;s no remote configured in the vault directory, the push is skipped non-fatally — push manually from the <code>dash/</code> folder instead.</td></tr>
 </table>
 
@@ -3532,6 +3529,11 @@ python main.py</code></pre>
                 </div>
             </div>
         </div>
+
+    <!-- Phase panel moved to bottom above footer -->
+    <div class="phase-badge phase-2" style="margin-top:24px;">
+        Phase 2: Load Test (end)
+    </div>
 
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
