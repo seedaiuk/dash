@@ -1109,10 +1109,19 @@ def build_html(entries: list[dict], phase_info: dict,
         display: block;
     }}
     .top-navbar .logo-refresh {{
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        line-height: 1;
         width: 32px;
         height: 32px;
         border-radius: 8px;
-        font-size: 16px;
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+        animation: logo-spin 6s linear infinite;
     }}
     .logo-badge {{
         display: flex;
