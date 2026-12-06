@@ -333,6 +333,47 @@ def _node_label(node: str) -> str:
     return f"{emoji} {node}".strip()
 
 
+def compute_files_changed(index_path: Path) -> list[tuple[str, str]]:
+    """Compare key source/data file mtimes against the previous index.html mtime.
+
+    Returns a list of (path, status) tuples where status is "modified" if the
+    source file was touched after the last build, else "unchanged". If there is
+    no previous index.html, every tracked file is reported as "added".
+    """
+    tracked = [
+        Path(r"C:\Users\vivobook\Projects\dash\scripts\dash.py"),
+        Path(r"C:\Users\vivobook\Projects\ingestion\main.py"),
+        GOALS_FILE,
+        README_SRC,
+    ]
+    # Most recent vault log entry mtime (represents log data freshness)
+    try:
+        latest_log = max((f for f in LOGS.rglob("*.md") if f.is_file()),
+                         key=lambda f: f.stat().st_mtime, default=None)
+    except Exception:
+        latest_log = None
+    if latest_log is not None:
+        tracked.append(latest_log)
+
+    prev_mtime = index_path.stat().st_mtime if index_path.exists() else None
+
+    result: list[tuple[str, str]] = []
+    for f in tracked:
+        try:
+            m = f.stat().st_mtime
+        except Exception:
+            result.append((str(f), "missing"))
+            continue
+        if prev_mtime is None:
+            status = "added"
+        elif m > prev_mtime:
+            status = "modified"
+        else:
+            status = "unchanged"
+        result.append((str(f), status))
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Goals parsing
 # ---------------------------------------------------------------------------
@@ -840,7 +881,8 @@ def build_html(entries: list[dict], phase_info: dict,
                goal_results: list[dict],
                now: datetime,
                readme_html: str = "",
-               forecast_html: str = "") -> str:
+               forecast_html: str = "",
+               build_timestamp: datetime | None = None) -> str:
     cutoff_30d = now - timedelta(days=30)
     now_london = datetime.now(ZoneInfo("Europe/London"))
 
@@ -1239,7 +1281,24 @@ def build_html(entries: list[dict], phase_info: dict,
                 _years += 1
     agent_period_json = json.dumps(agent_period_data)
 
-    # --- Build Logs panel HTML (GitHub-style changelog + recent runs) ---
+    # --- Build Logs panel HTML ---
+    # Build info: when dash.py/main.py last ran, embedded into the static HTML,
+    # plus a summary of which files changed since the previous build.
+    files_changed = compute_files_changed(GITHUB_PAGES_INDEX)
+    files_summary = "; ".join(
+        f"{Path(p).name} ({status})" for p, status in files_changed
+    )
+    ts = build_timestamp or datetime.now(ZoneInfo("Europe/London"))
+    ts_str = ts.strftime("%d/%m/%Y %H:%M")
+
+    build_info_html = (
+        f'<div class="build-info">'
+        f'<div class="build-timestamp">Last build: {ts_str} <span class="build-tz">(London)</span> — '
+        f'dash.py + ingestion/main.py ran and wrote index.html</div>'
+        f'<div class="build-files"><strong>Files changed:</strong> {files_summary}</div>'
+        f'</div>'
+    )
+
     log_entries = []
     for i, change in enumerate(LOGS_CHANGELOG):
         log_entries.append(
@@ -1252,7 +1311,7 @@ def build_html(entries: list[dict], phase_info: dict,
             f'<li><strong>{e["datetime"]}</strong> — {e["agent_name"]} / {e["agent_node"]}: '
             f'{e["event"]} ({e["status"]}, friction {e["friction"]})</li>'
         )
-    logs_html = "<ul>" + "".join(log_entries) + "</ul>"
+    logs_html = build_info_html + "<ul>" + "".join(log_entries) + "</ul>"
 
     # Read logo as base64 for embedding
     logo_b64 = ""
@@ -2114,6 +2173,31 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 22px;
         border-top: 1px solid var(--border);
         background: #ffffff;
+    }}
+
+    /* Build info banner shown at the top of the Logs panel */
+    .build-info {{
+        padding: 12px 22px;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.82rem;
+        color: var(--muted);
+    }}
+    .build-timestamp {{
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+    }}
+    .build-tz {{
+        font-weight: 500;
+        color: var(--accent);
+        margin-left: 6px;
+    }}
+    .build-files {{
+        margin-top: 4px;
+    }}
+    .build-files strong {{
+        color: var(--text);
     }}
 
     /* Logs panel — same card style as ReadMe */
@@ -3117,6 +3201,10 @@ def main() -> None:
     goals = load_goals()
     print(f"Loaded {len(goals)} goals from goals.md")
 
+    # Timestamp this build so the Logs panel can show when dash.py/main.py last ran
+    # and which files changed, embedded into the static HTML.
+    build_timestamp = datetime.now(ZoneInfo("Europe/London"))
+
     now = max(e["datetime"] for e in entries) if entries else datetime.now()
     cutoff_30d = now - timedelta(days=30)
     recent = [e for e in entries if e["datetime"] >= cutoff_30d]
@@ -3156,7 +3244,8 @@ def main() -> None:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
 
     html = build_html(entries, phase_info, goals, goal_results, now,
-                      readme_html=readme_html, forecast_html=forecast_html)
+                      readme_html=readme_html, forecast_html=forecast_html,
+                      build_timestamp=build_timestamp)
 
     # Write dashboard + assets to vault root so GitHub Pages can serve them free.
     publish_github_pages(html)
