@@ -2561,13 +2561,11 @@ function refreshDashboard() {{
         btn.classList.add('refreshing');
         btn.disabled = true;
     }}
-    document.querySelectorAll('.goal-panel, .stat-card, .forecast-subsection').forEach(el => {{
-        el.style.opacity = '0.35';
-        el.style.transition = 'opacity 0.3s ease';
-    }});
+    // Reload without fading panels out — keeps layout stable, no jump when
+    // content reappears after refresh.
     setTimeout(() => {{
         location.reload();
-    }}, 500);
+    }}, 300);
 }}
 
 // Page-load animation: fade in + animate stat values and SVG rings to their
