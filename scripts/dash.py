@@ -154,6 +154,99 @@ def compute_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
     return forecasts
 
 
+def _matching_entries_for_goal(agent_name: str, nodes: list[str],
+                               entries: list[dict]) -> list[dict]:
+    """Return entries matching an agent name and optional set of nodes,
+    mirroring the selection used by compute_goal_probabilities."""
+    if nodes:
+        matching = [e for e in entries
+                    if e["agent_name"] == agent_name
+                    and e["agent_node"] in nodes]
+    else:
+        matching = [e for e in entries if e["agent_name"] == agent_name]
+
+    if not matching and agent_name:
+        matching = [e for e in entries if e["agent_name"] == agent_name]
+    return matching
+
+
+def _future_dates(last_date_str: str, steps: int) -> list[str]:
+    last_date = datetime.strptime(last_date_str, "%Y-%m-%d").date()
+    return [(last_date + timedelta(days=i + 1)).strftime("%Y-%m-%d")
+            for i in range(steps)]
+
+
+def compute_agent_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
+    """ARIMA forecast of daily entry count per agent.
+
+    Returns a dict keyed by agent name with the same shape as the global
+    forecast metric entries (history + 7-day forecast + confidence bands).
+    """
+    forecasts: dict = {}
+    by_agent: dict[str, list[dict]] = defaultdict(list)
+    for e in entries:
+        by_agent[e["agent_name"]].append(e)
+
+    for agent, ents in by_agent.items():
+        series = _daily_series(ents, "count")
+        dates = [d for d, _ in series]
+        values = [v for _, v in series]
+        if len(values) < 10:
+            continue
+        fc = _fit_arima_forecast(values, steps=steps)
+        if fc is None:
+            continue
+        forecasts[agent] = {
+            "history_dates": dates,
+            "history_values": values,
+            "forecast_dates": _future_dates(dates[-1], steps),
+            "forecast_mean": fc["forecast_mean"],
+            "forecast_lower": fc["forecast_lower"],
+            "forecast_upper": fc["forecast_upper"],
+            "order": fc["order"],
+            "aic": fc["aic"],
+            "steps": steps,
+        }
+    return forecasts
+
+
+def compute_goal_arima_forecasts(goals: list[dict], entries: list[dict],
+                                 steps: int = 7) -> dict:
+    """ARIMA forecast of daily entry count per goal.
+
+    Each goal's series is built from the entries matching that goal's
+    agent/node (same selection as the goal probability model). Returns a
+    dict keyed by goal name.
+    """
+    forecasts: dict = {}
+    for goal in goals:
+        ticks = re.findall(r"`([^`]+)`", goal["parent_node"])
+        agent_name = ticks[0].strip() if ticks else goal["parent_node"].strip("`")
+        nodes = [t.strip() for t in ticks[1:]] if len(ticks) > 1 else []
+        matching = _matching_entries_for_goal(agent_name, nodes, entries)
+
+        series = _daily_series(matching, "count")
+        dates = [d for d, _ in series]
+        values = [v for _, v in series]
+        if len(values) < 10:
+            continue
+        fc = _fit_arima_forecast(values, steps=steps)
+        if fc is None:
+            continue
+        forecasts[goal["name"]] = {
+            "history_dates": dates,
+            "history_values": values,
+            "forecast_dates": _future_dates(dates[-1], steps),
+            "forecast_mean": fc["forecast_mean"],
+            "forecast_lower": fc["forecast_lower"],
+            "forecast_upper": fc["forecast_upper"],
+            "order": fc["order"],
+            "aic": fc["aic"],
+            "steps": steps,
+        }
+    return forecasts
+
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
@@ -360,16 +453,7 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
         # Agent name → display label for emoji/icon lookup
         agent_display_name = agent_name
 
-        if nodes:
-            matching = [e for e in entries
-                        if e["agent_name"] == agent_name
-                        and e["agent_node"] in nodes]
-        else:
-            matching = [e for e in entries
-                        if e["agent_name"] == agent_name]
-
-        if not matching and agent_name:
-            matching = [e for e in entries if e["agent_name"] == agent_name]
+        matching = _matching_entries_for_goal(agent_name, nodes, entries)
 
         n = len(matching)
         successes = sum(1 for e in matching if e["status"] == "Success")
@@ -918,6 +1002,33 @@ def build_html(entries: list[dict], phase_info: dict,
     arima_forecasts = compute_arima_forecasts(entries, steps=7)
     arima_forecast_json = json.dumps(arima_forecasts)
 
+    # Per-period ARIMA forecasts for agents and goals, so the forecast
+    # panels update when the user switches the live range.
+    agent_arima_period_data: dict[str, dict] = {}
+    goal_arima_period_data: dict[str, dict] = {}
+    for key, _label, ents in period_defs:
+        agent_arima_period_data[key] = compute_agent_arima_forecasts(ents, steps=7)
+        goal_arima_period_data[key] = compute_goal_arima_forecasts(goals, ents, steps=7)
+    agent_arima_period_data["all"] = compute_agent_arima_forecasts(entries, steps=7)
+    goal_arima_period_data["all"] = compute_goal_arima_forecasts(goals, entries, steps=7)
+    if entries:
+        _oldest_dt = min(e["datetime"] for e in entries)
+        _oldest_dt = _oldest_dt.replace(tzinfo=ZoneInfo("Europe/London"))
+        _days_old = (now_london - _oldest_dt).days
+        if _days_old > 179:
+            _years = 1
+            while _years <= 4 and _years * 365 <= _days_old:
+                _key = f"y{_years}"
+                if _key in live_stats_data:
+                    _ents = entries_in_date_range(entries,
+                                                  today_date - timedelta(days=_years * 365),
+                                                  today_date)
+                    agent_arima_period_data[_key] = compute_agent_arima_forecasts(_ents, steps=7)
+                    goal_arima_period_data[_key] = compute_goal_arima_forecasts(goals, _ents, steps=7)
+                _years += 1
+    agent_arima_period_json = json.dumps(agent_arima_period_data)
+    goal_arima_period_json = json.dumps(goal_arima_period_data)
+
     # Build live range buttons HTML (first one is active)
     live_range_buttons = ""
     for i, (key, label) in enumerate(zip(active_period_keys, active_period_labels)):
@@ -1067,6 +1178,7 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-value">{g['partials']}</div>
                         <div class="stat-label">Partials</div>
                     </div>
+                    <div class="stat-item goal-forecast-stat" data-goal-name="{g['name']}"></div>
                 </div>
             </div>
         </article>
@@ -2200,6 +2312,35 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.8rem;
     }}
 
+    /* Agent forecast list (per-agent 7-day entry projection) */
+    .agent-forecast {{
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px 16px;
+        background: #f8fafc;
+        font-size: 0.85rem;
+    }}
+    .agent-forecast-title {{
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }}
+    .agent-forecast-row {{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }}
+    .agent-forecast-row:last-child {{ border-bottom: none; }}
+    .agent-forecast-agent {{ color: var(--muted); }}
+    .agent-forecast-value {{ font-weight: 800; color: var(--text); }}
+    .agent-forecast-sub {{ color: #64748b; font-size: 0.75rem; }}
+
     /* Mobile responsive */
     @media (max-width: 640px) {{
         /* Center-aligned goal panel header on mobile, arrow stays right */
@@ -2391,6 +2532,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     </div>
                     <canvas id="agentChart"></canvas>
                 </div>
+                <div id="agent-forecast-container"></div>
             </div>
         </div>
 
@@ -2509,6 +2651,8 @@ const liveStatsData = {live_stats_json};
 const goalPeriodData = {goal_period_json};
 const agentPeriodData = {agent_period_json};
 const arimaForecastData = {arima_forecast_json};
+const agentArimaPeriodData = {agent_arima_period_json};
+const goalArimaPeriodData = {goal_arima_period_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
 const LIVE_PERIOD_LABELS = {live_period_labels_json};
@@ -2729,6 +2873,51 @@ function renderArimaChart() {{
     }});
 }}
 
+function renderAgentForecast(period) {{
+    var data = agentArimaPeriodData && agentArimaPeriodData[period];
+    var container = document.getElementById('agent-forecast-container');
+    if (!container) return;
+    if (!data || Object.keys(data).length === 0) {{
+        container.innerHTML = '';
+        return;
+    }}
+    var rows = '';
+    for (var agent in data) {{
+        if (!data.hasOwnProperty(agent)) continue;
+        var fc = data[agent];
+        var total = Math.round(fc.forecast_mean.reduce(function(a, b) {{ return a + b; }}, 0));
+        var nextDay = Math.round(fc.forecast_mean[0]);
+        rows += '<div class="agent-forecast-row">'
+            + '<span class="agent-forecast-agent">' + agent + '</span>'
+            + '<span class="agent-forecast-value">' + total + '</span>'
+            + '<span class="agent-forecast-sub">' + nextDay + '/day</span>'
+            + '</div>';
+    }}
+    container.innerHTML = '<div class="agent-forecast">'
+        + '<div class="agent-forecast-title">7-day entry forecast (per agent)</div>'
+        + rows
+        + '</div>';
+}}
+
+function renderGoalForecasts(period) {{
+    var data = goalArimaPeriodData && goalArimaPeriodData[period];
+    document.querySelectorAll('.stat-item.goal-forecast-stat').forEach(function(stat) {{
+        var name = stat.getAttribute('data-goal-name');
+        if (!data || !data[name]) {{
+            stat.style.display = 'none';
+            stat.innerHTML = '';
+            return;
+        }}
+        var fc = data[name];
+        var total = Math.round(fc.forecast_mean.reduce(function(a, b) {{ return a + b; }}, 0));
+        var nextDay = Math.round(fc.forecast_mean[0]);
+        stat.style.display = '';
+        stat.innerHTML = '<div class="stat-value">' + total + '</div>'
+            + '<div class="stat-label">Forecast Entries</div>'
+            + '<div class="stat-forecast">next 7 days · ' + nextDay + '/day</div>';
+    }});
+}}
+
 function setLivePeriod(period) {{
     livePeriod = period;
     sessionStorage.setItem('dash_period', period);
@@ -2737,6 +2926,8 @@ function setLivePeriod(period) {{
     renderLiveStats();
     updateGoalPanels(period);
     setAgentRange(period);
+    renderAgentForecast(period);
+    renderGoalForecasts(period);
 }}
 
 function updateLiveNav() {{
@@ -2767,6 +2958,8 @@ if (liveWrap && livePrev && liveNext) {{
 }}
 
 renderLiveStats();
+renderAgentForecast(livePeriod);
+renderGoalForecasts(livePeriod);
 
 // Shared panel toggle — collapses/expands content and toggles its arrow
 function togglePanel(contentId, arrowId) {{
