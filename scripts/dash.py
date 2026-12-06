@@ -766,14 +766,30 @@ def build_html(entries: list[dict], phase_info: dict,
     # Always include the "All" period (all entries, unsorted for lookup)
     goal_period_data["all"] = compute_goal_probabilities(goals, entries, now,
                                                          sort_results=False)
+    # Include year ranges (y1-y4) so agent panels update when those periods are selected.
+    # live_stats_data already contains them; compute goal data for the same periods.
+    if entries:
+        _oldest_dt = min(e["datetime"] for e in entries)
+        _oldest_dt = _oldest_dt.replace(tzinfo=ZoneInfo("Europe/London"))
+        _days_old = (now_london - _oldest_dt).days
+        if _days_old > 179:
+            _years = 1
+            while _years <= 4 and _years * 365 <= _days_old:
+                _key = f"y{_years}"
+                if _key in live_stats_data:
+                    _ents = entries_in_date_range(entries,
+                                                  today_date - timedelta(days=_years * 365),
+                                                  today_date)
+                    goal_period_data[_key] = compute_goal_probabilities(goals, _ents, now,
+                                                                        sort_results=False)
+                _years += 1
     goal_period_json = json.dumps(goal_period_data)
 
     # Build live range buttons HTML (first one is active)
     live_range_buttons = ""
     for i, (key, label) in enumerate(zip(active_period_keys, active_period_labels)):
-        active = " active" if i == 0 else ""
         live_range_buttons += (
-            f'<button class="range-btn{active}" data-period="{key}">{label}</button>'
+            f'<button class="range-btn" data-period="{key}">{label}</button>'
         )
     status_30d = Counter(e["status"] for e in recent_30d)
     f30d = [int(e["friction"]) for e in recent_30d if e["friction"]]
@@ -954,6 +970,28 @@ def build_html(entries: list[dict], phase_info: dict,
         "values": values_all,
         "colors": colors_all,
     }
+    # Include year ranges (y1-y4) so the Agent Distribution chart updates when
+    # those periods are selected. live_stats_data already contains them.
+    if entries:
+        _oldest_dt = min(e["datetime"] for e in entries)
+        _oldest_dt = _oldest_dt.replace(tzinfo=ZoneInfo("Europe/London"))
+        _days_old = (now_london - _oldest_dt).days
+        if _days_old > 179:
+            _years = 1
+            while _years <= 4 and _years * 365 <= _days_old:
+                _key = f"y{_years}"
+                if _key in live_stats_data:
+                    _ents = entries_in_date_range(entries,
+                                                  today_date - timedelta(days=_years * 365),
+                                                  today_date)
+                    _counter = Counter(e["agent_name"] for e in _ents)
+                    _labels, _values, _colors = _agent_dataset(_counter)
+                    agent_period_data[_key] = {
+                        "labels": _labels,
+                        "values": _values,
+                        "colors": _colors,
+                    }
+                _years += 1
     agent_period_json = json.dumps(agent_period_data)
 
     # --- Build Logs panel HTML (GitHub-style changelog + recent runs) ---
@@ -1024,6 +1062,39 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Header with logo */
     .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }}
+
+    /* Top sticky navbar — date range selector + small refresh logo */
+    .top-navbar {{
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        background: #ffffff;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: var(--shadow);
+    }}
+    .top-navbar .live-range-wrap {{
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+    }}
+    .top-navbar .live-range-selector {{
+        gap: 6px;
+    }}
+    .top-navbar .range-btn {{
+        padding: 6px 10px;
+        font-size: 0.85rem;
+    }}
+    .logo-img-small {{
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        display: block;
+    }}
     .logo-badge {{
         display: flex;
         align-items: center;
@@ -1747,6 +1818,17 @@ def build_html(entries: list[dict], phase_info: dict,
     .chart-toggle:hover {{
         background: #f1f5f9;
     }}
+    .chart-icon {{
+        font-size: clamp(32px, 10vw, 64px);
+        line-height: 1;
+        display: block;
+    }}
+    .chart-label {{
+        font-weight: 700;
+        color: var(--text);
+        flex: 1;
+        font-size: 1rem;
+    }}
     .chart-arrow {{
         font-size: 0.8rem;
         color: var(--muted);
@@ -1983,6 +2065,14 @@ def build_html(entries: list[dict], phase_info: dict,
             width: 40px;
             height: 40px;
         }}
+        .logo-img-small {{
+            width: 28px;
+            height: 28px;
+        }}
+        .top-navbar {{
+            padding: 8px 16px;
+            gap: 10px;
+        }}
         .header-text h1 {{
             font-size: 1.25rem;
             white-space: nowrap;
@@ -2059,6 +2149,21 @@ def build_html(entries: list[dict], phase_info: dict,
 </head>
 <body>
 <div class="container">
+    <!-- Top sticky navbar: small refresh logo + date range selector -->
+    <div class="top-navbar">
+        <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
+            <img class="logo-img-small" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
+            <span class="logo-refresh" aria-label="Refresh">🔄</span>
+        </div>
+        <div class="live-range-wrap" id="live-range-wrap">
+            <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
+            <div class="live-range-selector" id="live-range-selector">
+                {live_range_buttons}
+            </div>
+            <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
+        </div>
+    </div>
+
     <div class="header">
         <div class="logo-badge">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
@@ -2075,15 +2180,8 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Live range selector + stats -->
+    <!-- Stats -->
     <div class="section">
-        <div class="live-range-wrap" id="live-range-wrap">
-            <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
-            <div class="live-range-selector" id="live-range-selector">
-                {live_range_buttons}
-            </div>
-            <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
-        </div>
         <div class="grid" id="live-stats-grid"></div>
     </div>
 
@@ -2131,15 +2229,14 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 
     <!-- CHARTS -->
-    <div class="section charts-grid">
-        <div class="chart-panel">
+    <div class="chart-panel">
             <div class="chart-toggle" onclick="toggleChart('chart-agent')">
-                <span style="font-weight:700; color:var(--text);">📈 Agent Distribution</span>
+                <span role="img" aria-label="Agent Distribution" class="chart-icon">📈</span>
+                <span class="chart-label">Agent Distribution</span>
                 <span class="chart-arrow" id="chart-arrow-agent">▼</span>
             </div>
             <div class="chart-content" id="chart-content-agent" style="display:none;">
                 <div class="chart-wrap">
-                    <h3 style="margin:0 0 16px 0;">Agent Distribution</h3>
                     <div class="range-selector-wrap">
                         <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
                         <div class="range-selector" id="agent-range-selector">
@@ -2150,7 +2247,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
             </div>
         </div>
-    </div>
 
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
@@ -2212,7 +2308,7 @@ def build_html(entries: list[dict], phase_info: dict,
         container.innerHTML = '';
         LIVE_PERIODS.forEach((period, i) => {{
             const btn = document.createElement('button');
-            btn.className = 'range-btn' + (i === 0 ? ' active' : '');
+            btn.className = 'range-btn' + (period === livePeriod ? ' active' : '');
             btn.setAttribute('data-period', period);
             btn.textContent = LIVE_PERIOD_LABELS[i] || period;
             btn.addEventListener('click', () => setAgentRange(period));
@@ -2264,10 +2360,24 @@ const agentPeriodData = {agent_period_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
 const LIVE_PERIOD_LABELS = {live_period_labels_json};
-let livePeriod = LIVE_PERIODS[0];
+// Restore the selected date range across refreshes
+let livePeriod = sessionStorage.getItem('dash_period');
+if (!LIVE_PERIODS.includes(livePeriod)) livePeriod = LIVE_PERIODS[0];
 
 buildAgentRangeButtons();
-setAgentRange('today');
+setAgentRange(livePeriod);
+
+// Sync the top navbar's active button with the restored period
+document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{
+    b.classList.toggle('active', b.getAttribute('data-period') === livePeriod);
+}});
+
+// Restore scroll position after a refresh so panels stay where they were
+const savedScroll = sessionStorage.getItem('dash_scroll');
+if (savedScroll) {{
+    window.scrollTo(0, parseInt(savedScroll, 10) || 0);
+    sessionStorage.removeItem('dash_scroll');
+}}
 
 function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
@@ -2373,6 +2483,7 @@ function renderLiveStats() {{
 
 function setLivePeriod(period) {{
     livePeriod = period;
+    sessionStorage.setItem('dash_period', period);
     document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{ b.classList.remove('active'); }});
     document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]').classList.add('active');
     renderLiveStats();
@@ -2472,6 +2583,9 @@ function toggleGoalPanel(id) {{
 // Refresh the dashboard — reloads the page so the (possibly regenerated by the
 // watcher) index.html loads with fresh data, animating stat values and rings.
 function refreshDashboard() {{
+    // Preserve the selected date range and scroll position across the reload
+    sessionStorage.setItem('dash_period', livePeriod);
+    sessionStorage.setItem('dash_scroll', window.scrollY);
     const btn = document.querySelector('.btn-refresh');
     if (btn) {{
         btn.classList.add('refreshing');
