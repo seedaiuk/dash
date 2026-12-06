@@ -775,10 +775,6 @@ def build_html(entries: list[dict], phase_info: dict,
         live_range_buttons += (
             f'<button class="range-btn{active}" data-period="{key}">{label}</button>'
         )
-    agent_30d = Counter(e["agent_name"] for e in recent_30d)
-    agent_90d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=90))
-    agent_180d = Counter(e["agent_name"] for e in entries if e["datetime"] >= now - timedelta(days=180))
-    agent_all = Counter(e["agent_name"] for e in entries)
     status_30d = Counter(e["status"] for e in recent_30d)
     f30d = [int(e["friction"]) for e in recent_30d if e["friction"]]
     avg_f = sum(f30d) / len(f30d) if f30d else 0
@@ -934,16 +930,31 @@ def build_html(entries: list[dict], phase_info: dict,
 
     def _agent_dataset(counter: Counter):
         items = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
-        labels = ",".join(f"'{a}'" for a, v in items)
-        values = ",".join(str(v) for a, v in items)
-        colors = ",".join(f"'{AGENT_CONFIG.get(a, {}).get('color', '#94a3b8')}'" for a, v in items)
+        labels = [a for a, v in items]
+        values = [v for a, v in items]
+        colors = [AGENT_CONFIG.get(a, {}).get('color', '#94a3b8') for a, v in items]
         return labels, values, colors
 
-    # Agent distribution for all four time ranges
-    agent_labels_30d, agent_values_30d, agent_colors_30d = _agent_dataset(agent_30d)
-    agent_labels_90d, agent_values_90d, agent_colors_90d = _agent_dataset(agent_90d)
-    agent_labels_180d, agent_values_180d, agent_colors_180d = _agent_dataset(agent_180d)
-    agent_labels_all, agent_values_all, agent_colors_all = _agent_dataset(agent_all)
+    # Pre-compute agent distribution for every live period so the Agent
+    # Distribution chart can update without a page reload when the user
+    # picks a range.
+    agent_period_data: dict[str, dict] = {}
+    for key, _label, ents in period_defs:
+        counter = Counter(e["agent_name"] for e in ents)
+        labels, values, colors = _agent_dataset(counter)
+        agent_period_data[key] = {
+            "labels": labels,
+            "values": values,
+            "colors": colors,
+        }
+    counter_all = Counter(e["agent_name"] for e in entries)
+    labels_all, values_all, colors_all = _agent_dataset(counter_all)
+    agent_period_data["all"] = {
+        "labels": labels_all,
+        "values": values_all,
+        "colors": colors_all,
+    }
+    agent_period_json = json.dumps(agent_period_data)
 
     # --- Build Logs panel HTML (GitHub-style changelog + recent runs) ---
     log_entries = []
@@ -2122,24 +2133,6 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- CHARTS -->
     <div class="section charts-grid">
         <div class="chart-panel">
-            <div class="chart-toggle" onclick="toggleChart('chart-monthly')">
-                <span style="font-weight:700; color:var(--text);">📊 Monthly Entry Volume</span>
-                <span class="chart-arrow" id="chart-arrow-monthly">▼</span>
-            </div>
-            <div class="chart-content" id="chart-content-monthly" style="display:none;">
-                <div class="chart-wrap">
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
-                        <h3 style="margin:0;">Monthly Entry Volume</h3>
-                        <div class="month-nav">
-                            <button class="month-nav-btn" id="month-prev" aria-label="Previous months">‹</button>
-                            <button class="month-nav-btn" id="month-next" aria-label="Next months">›</button>
-                        </div>
-                    </div>
-                    <canvas id="monthlyChart"></canvas>
-                </div>
-            </div>
-        </div>
-        <div class="chart-panel">
             <div class="chart-toggle" onclick="toggleChart('chart-agent')">
                 <span style="font-weight:700; color:var(--text);">📈 Agent Distribution</span>
                 <span class="chart-arrow" id="chart-arrow-agent">▼</span>
@@ -2149,11 +2142,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <h3 style="margin:0 0 16px 0;">Agent Distribution</h3>
                     <div class="range-selector-wrap">
                         <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
-                        <div class="range-selector">
-                            <button class="range-btn active" data-range="30d">30 Days</button>
-                            <button class="range-btn" data-range="90d">3 Months</button>
-                            <button class="range-btn" data-range="180d">6 Months</button>
-                            <button class="range-btn" data-range="all">All</button>
+                        <div class="range-selector" id="agent-range-selector">
                         </div>
                         <button class="range-nav-btn range-next" aria-label="Next ranges">›</button>
                     </div>
@@ -2169,92 +2158,14 @@ def build_html(entries: list[dict], phase_info: dict,
 </div>
 
 <script>
-    // Monthly volume chart — 3-month window with navigation
-    const monthlyLabels = [{monthly_labels_all}];
-    const monthlyValues = [{monthly_values_all}];
-    const MONTH_WINDOW = 3;
-    let monthlyStart = Math.max(0, monthlyLabels.length - MONTH_WINDOW);
-
-    function buildMonthlyDataset(start) {{
-        const end = Math.min(start + MONTH_WINDOW, monthlyLabels.length);
-        return {{
-            labels: monthlyLabels.slice(start, end),
-            datasets: [{{
-                label: 'Entries',
-                data: monthlyValues.slice(start, end),
-                backgroundColor: 'rgba(14, 165, 233, 0.7)',
-                borderColor: 'rgba(14, 165, 233, 1)',
-                borderWidth: 1,
-                borderRadius: 6
-            }}]
-        }};
-    }}
-
-    const monthlyChart = new Chart(document.getElementById('monthlyChart'), {{
-        type: 'bar',
-        data: buildMonthlyDataset(monthlyStart),
-        options: {{
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {{ legend: {{ display: false }}, title: {{ display: false }} }},
-            scales: {{
-                y: {{ beginAtZero: true, grid: {{ color: 'rgba(100,116,139,0.15)' }}, ticks: {{ color: 'var(--muted)' }} }},
-                x: {{ grid: {{ display: false }}, ticks: {{ color: 'var(--muted)', maxRotation: window.innerWidth <= 640 ? 90 : 0, minRotation: window.innerWidth <= 640 ? 90 : 0, autoSkip: true, maxTicksLimit: window.innerWidth <= 640 ? 6 : 12 }} }}
-            }}
-        }}
-    }});
-
-    function updateMonthlyNav() {{
-        document.getElementById('month-prev').disabled = monthlyStart <= 0;
-        document.getElementById('month-next').disabled = monthlyStart + MONTH_WINDOW >= monthlyLabels.length;
-    }}
-
-    document.getElementById('month-prev').addEventListener('click', () => {{
-        monthlyStart = Math.max(0, monthlyStart - MONTH_WINDOW);
-        monthlyChart.data = buildMonthlyDataset(monthlyStart);
-        monthlyChart.update();
-        updateMonthlyNav();
-    }});
-
-    document.getElementById('month-next').addEventListener('click', () => {{
-        monthlyStart = Math.min(monthlyLabels.length - MONTH_WINDOW, monthlyStart + MONTH_WINDOW);
-        monthlyChart.data = buildMonthlyDataset(monthlyStart);
-        monthlyChart.update();
-        updateMonthlyNav();
-    }});
-
-    updateMonthlyNav();
-
-    // Agent distribution chart — dynamic range selector
-    const agentData = {{
-        '30d': {{
-            labels: [{agent_labels_30d}],
-            data: [{agent_values_30d}],
-            colors: [{agent_colors_30d}]
-        }},
-        '90d': {{
-            labels: [{agent_labels_90d}],
-            data: [{agent_values_90d}],
-            colors: [{agent_colors_90d}]
-        }},
-        '180d': {{
-            labels: [{agent_labels_180d}],
-            data: [{agent_values_180d}],
-            colors: [{agent_colors_180d}]
-        }},
-        'all': {{
-            labels: [{agent_labels_all}],
-            data: [{agent_values_all}],
-            colors: [{agent_colors_all}]
-        }}
-    }};
-
-    function buildAgentDataset(range) {{
-        const d = agentData[range];
+    // Agent distribution chart — dynamic range selector (same periods as top selector)
+    function buildAgentDataset(period) {{
+        const d = agentPeriodData[period];
+        if (!d) return {{ labels: [], datasets: [{{ data: [], backgroundColor: [] }}] }};
         return {{
             labels: d.labels,
             datasets: [{{
-                data: d.data,
+                data: d.values,
                 backgroundColor: d.colors,
                 borderWidth: 0,
                 hoverOffset: 4
@@ -2264,7 +2175,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     const agentChart = new Chart(document.getElementById('agentChart'), {{
         type: 'doughnut',
-        data: buildAgentDataset('30d'),
+        data: buildAgentDataset('today'),
         options: {{
             responsive: true,
             maintainAspectRatio: false,
@@ -2283,19 +2194,31 @@ def build_html(entries: list[dict], phase_info: dict,
         }}
     }});
 
-    function setAgentRange(range) {{
-        document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
-        document.querySelector('.range-btn[data-range="' + range + '"]').classList.add('active');
-        const ds = buildAgentDataset(range);
+    function setAgentRange(period) {{
+        document.querySelectorAll('#agent-range-selector .range-btn').forEach(b => b.classList.remove('active'));
+        const btn = document.querySelector('#agent-range-selector .range-btn[data-period="' + period + '"]');
+        if (btn) btn.classList.add('active');
+        const ds = buildAgentDataset(period);
         agentChart.data.labels = ds.labels;
         agentChart.data.datasets[0].data = ds.datasets[0].data;
         agentChart.data.datasets[0].backgroundColor = ds.datasets[0].backgroundColor;
         agentChart.update();
     }}
 
-    document.querySelectorAll('.range-btn').forEach(btn => {{
-        btn.addEventListener('click', () => setAgentRange(btn.dataset.range));
-    }});
+    // Build agent range selector buttons from the same periods as the top selector
+    function buildAgentRangeButtons() {{
+        const container = document.getElementById('agent-range-selector');
+        if (!container) return;
+        container.innerHTML = '';
+        LIVE_PERIODS.forEach((period, i) => {{
+            const btn = document.createElement('button');
+            btn.className = 'range-btn' + (i === 0 ? ' active' : '');
+            btn.setAttribute('data-period', period);
+            btn.textContent = LIVE_PERIOD_LABELS[i] || period;
+            btn.addEventListener('click', () => setAgentRange(period));
+            container.appendChild(btn);
+        }});
+    }}
 
     // Mobile range selector arrows
     const rangeWrap = document.querySelector('.range-selector-wrap');
@@ -2337,9 +2260,13 @@ document.addEventListener('click', (e) => {{
 // To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
 const liveStatsData = {live_stats_json};
 const goalPeriodData = {goal_period_json};
+const agentPeriodData = {agent_period_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
+const LIVE_PERIOD_LABELS = {live_period_labels_json};
 let livePeriod = LIVE_PERIODS[0];
+
+buildAgentRangeButtons();
 
 function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
@@ -2449,6 +2376,7 @@ function setLivePeriod(period) {{
     document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]').classList.add('active');
     renderLiveStats();
     updateGoalPanels(period);
+    setAgentRange(period);
 }}
 
 function updateLiveNav() {{
