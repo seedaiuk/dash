@@ -1470,7 +1470,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
 
     .phase-badge {{
-        display: inline-flex;
+        display: block;
         align-items: center;
         gap: 8px;
         padding: 7px 16px;
@@ -1478,7 +1478,9 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.875rem;
         font-weight: 600;
         margin-left: auto;
+        margin-right: auto;
         position: relative;
+        max-width: fit-content;
     }}
     .phase-2 {{ background: #fdf3e3; color: #d97706; border: 1px solid #fdba74; }}
 
