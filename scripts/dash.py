@@ -1188,6 +1188,12 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .header-text h1 span {{ color: var(--accent); }}
     .header-text p {{ color: var(--muted); font-size: 0.875rem; }}
+    @media (max-width: 640px) {{
+        .header-text {{ flex: 1; min-width: 0; }}
+        .header-text h1 {{
+            width: 100%;
+        }}
+    }}
 
     .phase-badge {{
         display: inline-flex;
