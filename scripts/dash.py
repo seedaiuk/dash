@@ -29,6 +29,131 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
+# ---------------------------------------------------------------------------
+# ARIMA forecast (statsmodels 0.15.0 available on this machine)
+# ---------------------------------------------------------------------------
+try:
+    from statsmodels.tsa.arima.model import ARIMA
+    import numpy as np
+    HAS_ARIMA = True
+except Exception:  # pragma: no cover
+    ARIMA = None
+    np = None
+    HAS_ARIMA = False
+
+
+def _daily_series(entries: list[dict], metric: str = "count") -> list[tuple[str, float]]:
+    """Group entries by date (YYYY-MM-DD) and return [(date, value), ...] sorted.
+
+    metric:
+      - "count": number of entries per day
+      - "success_rate": fraction of entries with status == "Success" per day
+      - "avg_friction": mean friction per day
+    """
+    by_date: dict[str, list[dict]] = defaultdict(list)
+    for e in entries:
+        by_date[e["date"]].append(e)
+
+    series = []
+    for d in sorted(by_date.keys()):
+        day_ents = by_date[d]
+        if metric == "count":
+            val = float(len(day_ents))
+        elif metric == "success_rate":
+            val = sum(1 for e in day_ents if e.get("status") == "Success") / len(day_ents)
+        elif metric == "avg_friction":
+            fvals = [float(e.get("friction", 0)) for e in day_ents if e.get("friction") is not None]
+            val = sum(fvals) / len(fvals) if fvals else 0.0
+        else:
+            val = float(len(day_ents))
+        series.append((d, val))
+    return series
+
+
+def _fit_arima_forecast(values: list[float], steps: int = 7) -> dict | None:
+    """Fit an ARIMA model and return forecast + confidence intervals.
+
+    Returns None if there is insufficient data or the model fails to converge.
+    """
+    if not HAS_ARIMA or len(values) < 10:
+        return None
+
+    try:
+        model = ARIMA(values, order=(1, 1, 1))
+        result = model.fit()
+        forecast = result.get_forecast(steps=steps)
+        pred_mean = forecast.predicted_mean
+        conf_int = forecast.conf_int()
+
+        lower = [float(x[0]) for x in conf_int]
+        upper = [float(x[1]) for x in conf_int]
+        mean = [float(x) for x in pred_mean]
+
+        # AIC for diagnostics
+        try:
+            aic = float(result.aic)
+        except Exception:
+            aic = None
+
+        # Order used
+        order = (1, 1, 1)
+
+        return {
+            "order": order,
+            "aic": aic,
+            "forecast_mean": mean,
+            "forecast_lower": lower,
+            "forecast_upper": upper,
+            "steps": steps,
+        }
+    except Exception:
+        return None
+
+
+def compute_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
+    """Compute ARIMA forecasts for the main daily metrics.
+
+    Returns a dict keyed by metric name with forecast data or None.
+    """
+    if not entries or not HAS_ARIMA:
+        return {}
+
+    forecasts: dict = {}
+
+    for metric in ("count", "success_rate", "avg_friction"):
+        series = _daily_series(entries, metric)
+        dates = [d for d, _ in series]
+        values = [v for _, v in series]
+
+        if len(values) < 10:
+            continue
+
+        fc = _fit_arima_forecast(values, steps=steps)
+        if fc is None:
+            continue
+
+        # Build future dates starting the day after the last observed date
+        from datetime import timedelta as _td
+        last_date = datetime.strptime(dates[-1], "%Y-%m-%d").date()
+        future_dates = [
+            (last_date + _td(days=i + 1)).strftime("%Y-%m-%d")
+            for i in range(steps)
+        ]
+
+        forecasts[metric] = {
+            "history_dates": dates,
+            "history_values": values,
+            "forecast_dates": future_dates,
+            "forecast_mean": fc["forecast_mean"],
+            "forecast_lower": fc["forecast_lower"],
+            "forecast_upper": fc["forecast_upper"],
+            "order": fc["order"],
+            "aic": fc["aic"],
+        }
+
+    return forecasts
+
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
@@ -785,6 +910,14 @@ def build_html(entries: list[dict], phase_info: dict,
                 _years += 1
     goal_period_json = json.dumps(goal_period_data)
 
+    # ---------------------------------------------------------------------------
+    # ARIMA forecasts — compute daily time-series forecasts for the main metrics
+    # and embed them as JSON so the frontend can render forecast charts/cards
+    # without a separate API call.
+    # ---------------------------------------------------------------------------
+    arima_forecasts = compute_arima_forecasts(entries, steps=7)
+    arima_forecast_json = json.dumps(arima_forecasts)
+
     # Build live range buttons HTML (first one is active)
     live_range_buttons = ""
     for i, (key, label) in enumerate(zip(active_period_keys, active_period_labels)):
@@ -1236,6 +1369,7 @@ def build_html(entries: list[dict], phase_info: dict,
         100% {{ transform: scale(1); color: var(--text); }}
     }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
+    .stat-forecast {{ font-size: 0.72rem; color: #64748b; margin-top: 4px; }}
     .stat-label-with-tooltip {{
         display: inline-flex;
         align-items: center;
@@ -2207,6 +2341,12 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="forecast-content" id="forecast-content" style="display:none;">
             {wrap_forecast_series(forecast_html)}
+            <!-- Dynamic ARIMA forecast chart computed from vault data -->
+            <div class="forecast-series" style="margin-top:24px;">
+                <h3>ARIMA Forecast — Entries per Day</h3>
+                <p class="forecast-meta" style="font-size:0.85rem;">7-day ahead forecast with confidence interval. Computed from vault log history.</p>
+                <div id="arima-chart-container"></div>
+            </div>
         </div>
     </div>
 
@@ -2368,6 +2508,7 @@ document.addEventListener('click', (e) => {{
 const liveStatsData = {live_stats_json};
 const goalPeriodData = {goal_period_json};
 const agentPeriodData = {agent_period_json};
+const arimaForecastData = {arima_forecast_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
 const LIVE_PERIOD_LABELS = {live_period_labels_json};
@@ -2477,8 +2618,16 @@ function renderLiveStats() {{
     const d = liveStatsData[livePeriod];
     const grid = document.getElementById('live-stats-grid');
     grid.innerHTML = '';
+
+    // Pull next-day ARIMA forecast for the current period's metric
+    const arima = arimaForecastData && arimaForecastData['count']
+        ? arimaForecastData['count']
+        : null;
+    const fcNext = arima ? arima.forecast_mean ? arima.forecast_mean[0] : null : null;
+
     const cards = [
-        {{ value: d.entries.toLocaleString(), label: 'Entries', cls: '' }},
+        {{ value: d.entries.toLocaleString(), label: 'Entries', cls: '',
+           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ value: d.successRate + '%', label: 'Success Rate', cls: successCls(d.successRate) }},
         {{ value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction) }},
         {{ value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '' }}
@@ -2486,10 +2635,98 @@ function renderLiveStats() {{
     cards.forEach(function(c) {{
         var card = document.createElement('div');
         card.className = 'stat-card';
-        card.innerHTML = '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>';
+        var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#64748b;margin-top:2px;">' + c.fc + '</div>' : '';
+        card.innerHTML = '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>' + fcHtml;
         grid.appendChild(card);
     }});
     updateLiveNav();
+}}
+
+function renderArimaChart() {{
+    const container = document.getElementById('arima-chart-container');
+    if (!container) return;
+    if (!arimaForecastData || Object.keys(arimaForecastData).length === 0) {{
+        container.innerHTML = '<p class="note">Not enough data for ARIMA forecast (needs ≥10 days of history).</p>';
+        return;
+    }}
+
+    // Use the "count" metric (entries per day) for the chart
+    const fc = arimaForecastData['count'];
+    if (!fc) {{
+        container.innerHTML = '<p class="note">No ARIMA forecast available for entry counts.</p>';
+        return;
+    }}
+
+    const histDates = fc.history_dates;
+    const histVals = fc.history_values;
+    const futDates = fc.forecast_dates;
+    const futMean = fc.forecast_mean;
+    const futLower = fc.forecast_lower;
+    const futUpper = fc.forecast_upper;
+
+    const allDates = histDates.concat(futDates);
+    const allHist = histVals.concat(Array(futDates.length).fill(null));
+    const allForecast = Array(histDates.length).fill(null).concat(futMean);
+    const allLower = Array(histDates.length).fill(null).concat(futLower);
+    const allUpper = Array(histDates.length).fill(null).concat(futUpper);
+
+    container.innerHTML = '<canvas id="arimaChart" width="700" height="300"></canvas>';
+    const ctx = document.getElementById('arimaChart').getContext('2d');
+
+    new Chart(ctx, {{
+        type: 'line',
+        data: {{
+            labels: allDates,
+            datasets: [{{
+                label: 'Actual (entries/day)',
+                data: allHist,
+                borderColor: '#4a90e2',
+                backgroundColor: 'rgba(74, 144, 226, 0.1)',
+                fill: false,
+                tension: 0.3,
+                pointRadius: 3,
+            }}, {{
+                label: 'ARIMA forecast',
+                data: allForecast,
+                borderColor: '#e67e22',
+                backgroundColor: 'rgba(230, 126, 34, 0.1)',
+                fill: '-1',
+                tension: 0.3,
+                pointRadius: 3,
+            }}, {{
+                data: allLower,
+                borderColor: 'rgba(230, 126, 34, 0.2)',
+                backgroundColor: 'rgba(230, 126, 34, 0.05)',
+                fill: '-1',
+                tension: 0.3,
+                pointRadius: 0,
+            }}, {{
+                data: allUpper,
+                borderColor: 'rgba(230, 126, 34, 0.2)',
+                backgroundColor: 'rgba(230, 126, 34, 0.05)',
+                fill: '-1',
+                tension: 0.3,
+                pointRadius: 0,
+            }}]
+        }},
+        options: {{
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {{
+                title: {{
+                    display: true,
+                    text: 'ARIMA(' + fc.order[0] + ',' + fc.order[1] + ',' + fc.order[2] + ') · 7-day forecast (entries/day)',
+                    color: '#334155',
+                    font: {{ size: 14 }}
+                }},
+                legend: {{ display: true, position: 'bottom' }}
+            }},
+            scales: {{
+                x: {{ display: true, title: {{ display: true, text: 'Date' }} }},
+                y: {{ display: true, title: {{ display: true, text: 'Entries' }}, beginAtZero: true }}
+            }}
+        }}
+    }});
 }}
 
 function setLivePeriod(period) {{
@@ -2548,8 +2785,13 @@ function toggleReadme() {{ togglePanel('readme-content', 'readme-arrow'); }}
 // Logs panel toggle
 function toggleLogs() {{ togglePanel('logs-content', 'logs-arrow'); }}
 
-// Forecast panel toggle
-function toggleForecast() {{ togglePanel('forecast-content', 'forecast-arrow'); }}
+// Forecast panel toggle — render ARIMA chart when panel is opened
+function toggleForecast() {{
+    const content = document.getElementById('forecast-content');
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    togglePanel('forecast-content', 'forecast-arrow');
+    if (isHidden) renderArimaChart();
+}}
 
 // Forecast sub-section toggle
 function toggleForecastSub(id) {{ togglePanel(id, id.replace('forecast-sub-', 'forecast-sub-arrow-')); }}
