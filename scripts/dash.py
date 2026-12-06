@@ -514,6 +514,87 @@ def wrap_readme_sections(html_text: str) -> str:
     return "".join(result)
 
 
+def wrap_forecast_series(html_text: str) -> str:
+    """Wrap each <section class="forecast-series"> in a collapsible
+    panel (heading + meta as toggle bar, chart as collapsible content
+    below), matching the ReadMe sub-section style."""
+    import re as _re
+
+    # Split on forecast-series opening tags, keeping the delimiter at the
+    # start of each chunk so every series gets its own toggle.
+    chunks = _re.split(
+        r'(?=<section[^>]*class="[^\"]*forecast-series[^\"]*">)', html_text
+    )
+
+    result: list[str] = []
+    section_opened = False
+    section_idx = 0
+
+    for chunk in chunks:
+        if not chunk.strip():
+            continue
+
+        # Close previous subsection's two divs before opening a new one
+        if section_opened:
+            result.append("</div></div>")
+
+        if _re.match(
+            r'<section[^>]*class="[^\"]*forecast-series[^\"]*">', chunk
+        ):
+            # Extract h3 heading
+            m_h = _re.search(r"<h3[^>]*>(.*?)</h3>", chunk, _re.DOTALL)
+            heading_text = (
+                _re.sub(r"<[^>]+>", "", m_h.group(1)).strip() if m_h else "Forecast"
+            )
+            # Extract forecast-meta
+            m_m = _re.search(
+                r'<p[^>]*class="[^\"]*forecast-meta[^\"]*">(.*?)</p>', chunk,
+                _re.DOTALL,
+            )
+            meta_text = (
+                _re.sub(r"<[^>]+>", "", m_m.group(1)).strip() if m_m else ""
+            )
+            # Everything after the meta paragraph is collapsible content (chart-wrap)
+            if m_m:
+                rest = chunk[m_m.end():]
+            elif m_h:
+                rest = chunk[m_h.end():]
+            else:
+                rest = chunk
+            # Strip a trailing closing </section> if present
+            rest = _re.sub(r"</section>\s*$", "", rest, flags=_re.I).strip()
+
+            label = heading_text
+
+            meta_html = ""
+            if meta_text:
+                meta_html = f'<p class="forecast-meta-centered">{meta_text}</p>'
+
+            result.append(
+                f"""
+            <div class="forecast-subsection">
+                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-{section_idx}')">
+                    <span class="forecast-sub-label">{label}</span>
+                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-{section_idx}">▼</span>
+                </div>
+                <div class="forecast-sub-content" id="forecast-sub-{section_idx}" style="display:none;">
+                {meta_html}
+                {rest}
+            """
+            )
+            section_opened = True
+            section_idx += 1
+        else:
+            # Leading content before any forecast-series (e.g. the note paragraph)
+            result.append(chunk)
+
+    # Close the last subsection's two divs
+    if section_opened:
+        result.append("</div></div>")
+
+    return "".join(result)
+
+
 def p_color(prob: float) -> str:
     if prob >= 0.75:
         return "#10b981"   # green — go
@@ -547,7 +628,8 @@ def mini_ring(pct: float, size: int = 34) -> str:
 def build_html(entries: list[dict], phase_info: dict,
                goal_results: list[dict],
                now: datetime,
-               readme_html: str = "") -> str:
+               readme_html: str = "",
+               forecast_html: str = "") -> str:
     cutoff_30d = now - timedelta(days=30)
     now_london = datetime.now(ZoneInfo("Europe/London"))
 
@@ -689,27 +771,6 @@ def build_html(entries: list[dict], phase_info: dict,
     avg_f = sum(f30d) / len(f30d) if f30d else 0
     hf_count = sum(1 for x in f30d if x >= 4)
 
-    # Stat cards (6 total, shown 4 at a time with left/right nav)
-    STAT_WINDOW = 4
-    stats_items = [
-        {"value": f"{len(entries):,}", "label": "Total Log Entries", "cls": ""},
-        {"value": f"{len(recent_30d):,}", "label": "Entries (30 Days)", "cls": ""},
-        {"value": f"{avg_f:.1f}", "label": "Avg Friction (30d)", "cls": "stat-value-danger" if avg_f > 2 else "stat-value-warn" if avg_f > 1 else "stat-value-success"},
-        {"value": f"{hf_count:,}", "label": "High Friction (≥4)", "cls": "stat-value-danger" if hf_count > 0 else "stat-value-success"},
-        {"value": f"{status_30d.get('Success', 0):,}", "label": "Successes (30d)", "cls": "stat-value-success"},
-        {"value": f"{status_30d.get('Partial', 0) + status_30d.get('Fail', 0):,}", "label": "Partial + Fail (30d)", "cls": "stat-value-warn"},
-    ]
-
-    STAT_WINDOW = 4
-    stat_cards_html = ""
-    for i, item in enumerate(stats_items):
-        stat_cards_html += f"""
-        <div class="stat-card" data-index="{i}">
-            <div class="stat-value {item['cls']}">{item['value']}</div>
-            <div class="stat-label">{item['label']}</div>
-        </div>
-        """
-
     monthly: dict[str, int] = defaultdict(int)
     for e in entries:
         monthly[e["date"][:7]] += 1
@@ -803,7 +864,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
-                    <div class="stat-item half confidence-item" onclick="showConfidencePopup('{conf_json}')">
+                    <div class="stat-item half confidence-item">
                         {mini_ring(g['confidence'] * 100)}
                         <div class="stat-label">Confidence</div>
                     </div>
@@ -977,7 +1038,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.12);
         color: #10b981;
-        animation: logo-spin 1s linear infinite;
+        animation: logo-spin 4s linear infinite;
     }}
     @keyframes logo-spin {{
         to {{ transform: rotate(360deg); }}
@@ -1001,7 +1062,6 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .btn-refresh:hover {{ background: #f1f5f9; color: var(--text); border-color: var(--accent); }}
     .btn-refresh:active {{ transform: scale(0.95); }}
-    .btn-refresh .refresh-icon {{ animation: logo-spin 1s linear infinite; }}
     .btn-refresh.refreshing {{ background: #dbeafe; color: #1e3a8a; border-color: #3b82f6; }}
     @keyframes page-fadein {{
         from {{ opacity: 0; transform: translateY(6px); }}
@@ -1045,43 +1105,6 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 16px;
         padding: 20px;
         box-shadow: var(--shadow);
-    }}
-    .stat-nav {{
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 24px;
-    }}
-    .stat-cards {{
-        display: flex;
-        gap: 16px;
-        overflow: hidden;
-        min-width: 0;
-    }}
-    .stat-nav-btn {{
-        width: 32px;
-        height: 32px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: #ffffff;
-        color: var(--muted);
-        font-size: 1rem;
-        font-weight: 700;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-        flex-shrink: 0;
-    }}
-    .stat-nav-btn:hover {{
-        background: #f1f5f9;
-        color: var(--text);
-        border-color: var(--accent);
-    }}
-    .stat-nav-btn:disabled {{
-        opacity: 0.4;
-        cursor: not-allowed;
     }}
     .stat-value {{ font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; transition: color 0.3s ease, transform 0.2s ease; }}
     .stat-value.changed {{ color: var(--accent); animation: stat-pulse 0.6s ease; }}
@@ -1240,6 +1263,7 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-direction: column;
         gap: 6px;
         margin-bottom: 16px;
+        margin-top: 16px;
     }}
     .meta-row {{ font-size: 0.82rem; color: var(--muted); overflow-wrap: break-word; }}
     .meta-row strong {{ color: var(--text); }}
@@ -1286,11 +1310,13 @@ def build_html(entries: list[dict], phase_info: dict,
     .side-stats .stat-item.half .stat-label {{ font-size: 0.58rem; line-height: 1.15; }}
     .mini-ring {{ display: flex; align-items: center; justify-content: center; }}
     .mini-ring svg {{ margin: 0 auto 4px auto; }}
+    .prob-ring {{ text-align: center; }}
+    .ring-bg {{ }}
+    .ring-fill {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
+    .ring-bg {{ transition: stroke 0.3s ease; }}
+    .mini-ring svg {{ margin: 0 auto 4px auto; }}
     .mini-ring circle {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
     .prob-ring {{ text-align: center; }}
-    .ring-bg {{ transition: stroke 0.3s ease; }}
-    .ring-fill {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
-    .stats-side {{
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -1370,7 +1396,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .status-partial {{ color: var(--warning); }}
     .status-fail {{ color: var(--danger); }}
 
-    .charts-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }}
+    .charts-grid {{ display: grid; grid-template-columns: 1fr; gap: 0; width: 100%; }}
     .chart-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); max-height: 420px; overflow: hidden; }}
     .chart-wrap h3 {{ font-size: 1rem; color: var(--muted); margin-bottom: 16px; font-weight: 600; }}
     .chart-wrap canvas {{ max-height: 320px; display: block; max-width: 100%; }}
@@ -1691,13 +1717,13 @@ def build_html(entries: list[dict], phase_info: dict,
         background: #ffffff;
         box-shadow: var(--shadow);
         overflow: hidden;
-        margin: 16px 0;
+        margin: 32px 0;
     }}
     .chart-toggle {{
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 14px 22px;
+        gap: 12px;
+        padding: 18px 22px;
         cursor: pointer;
         background: #f8fafc;
         border-bottom: 1px solid var(--border);
@@ -1707,7 +1733,7 @@ def build_html(entries: list[dict], phase_info: dict,
         background: #f1f5f9;
     }}
     .chart-arrow {{
-        font-size: 0.75rem;
+        font-size: 0.8rem;
         color: var(--muted);
         transition: transform 0.2s, color 0.2s;
     }}
@@ -1715,6 +1741,8 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--accent);
     }}
     .chart-content {{
+        padding: 22px;
+        border-top: 1px solid var(--border);
         background: #ffffff;
     }}
 
@@ -1778,6 +1806,140 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-left: 0;
         margin: 0.25rem 0;
         list-style-position: outside;
+    }}
+
+    /* Forecast panel — same card style as Logs/ReadMe */
+    .forecast-section {{
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #ffffff;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin: 32px 0;
+    }}
+    .forecast-toggle {{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 22px;
+        cursor: pointer;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+    }}
+    .forecast-toggle:hover {{
+        background: #f1f5f9;
+    }}
+    .forecast-icon {{
+        font-size: clamp(32px, 10vw, 64px);
+        line-height: 1;
+        display: block;
+    }}
+    .forecast-label {{
+        font-weight: 700;
+        color: var(--text);
+        flex: 1;
+        font-size: 1rem;
+    }}
+    .forecast-arrow {{
+        font-size: 0.8rem;
+        color: var(--muted);
+        transition: transform 0.2s, color 0.2s;
+    }}
+    .forecast-arrow.open {{
+        color: var(--accent);
+    }}
+    .forecast-content {{
+        padding: 22px;
+        border-top: 1px solid var(--border);
+        background: #ffffff;
+    }}
+    .forecast-content h1 {{
+        color: #1e293b;
+        margin: 0 0 0.5rem 0;
+        font-size: 1.25rem;
+    }}
+    .forecast-content .note {{
+        color: #64748b;
+        font-size: 0.85rem;
+        margin-top: 1rem;
+    }}
+    .forecast-content .forecast-series {{
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }}
+    .forecast-content h3 {{
+        color: #334155;
+        margin-top: 0;
+        font-size: 1.1rem;
+    }}
+    .forecast-content .forecast-meta {{
+        color: #64748b;
+        font-size: 0.9rem;
+        margin: 0.25rem 0 1rem 0;
+    }}
+    .forecast-content .chart-wrap {{
+        position: relative;
+        width: 100%;
+        height: 300px;
+        max-width: 700px;
+        margin: 0 auto;
+    }}
+    .forecast-content .chart-wrap canvas {{
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+    }}
+    /* Collapsible forecast-series panels inside the Forecast section */
+    .forecast-subsection {{
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        margin: 0 0 1rem 0;
+    }}
+    .forecast-sub-toggle {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        cursor: pointer;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        transition: background 0.2s;
+    }}
+    .forecast-sub-toggle:hover {{
+        background: #f1f5f9;
+    }}
+    .forecast-sub-label {{
+        font-weight: 700;
+        color: var(--text);
+        flex: 1;
+        font-size: 0.95rem;
+    }}
+    .forecast-sub-arrow {{
+        font-size: 0.75rem;
+        color: var(--muted);
+        transition: transform 0.2s, color 0.2s;
+    }}
+    .forecast-sub-arrow.open {{
+        color: var(--accent);
+    }}
+    .forecast-sub-content {{
+        padding: 16px;
+        border-top: 1px solid #e2e8f0;
+        background: #ffffff;
+    }}
+    .forecast-meta-centered {{
+        text-align: center;
+        margin: 0 0 12px 0;
+        color: var(--muted);
+        font-size: 0.8rem;
     }}
 
     /* Mobile responsive */
@@ -1878,76 +2040,13 @@ def build_html(entries: list[dict], phase_info: dict,
             white-space: nowrap;
         }}
     }}
-    /* Confidence popup modal */
-    .confidence-popup {{
-        display: none;
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(15, 23, 42, 0.6);
-        backdrop-filter: blur(4px);
-        z-index: 1000;
-        align-items: center; justify-content: center;
-        padding: 20px;
-        box-sizing: border-box;
-    }}
-    .confidence-popup-content {{
-        background: #ffffff;
-        border-radius: 16px;
-        padding: 24px;
-        min-width: 320px;
-        max-width: 420px;
-        max-height: 90vh;
-        overflow-y: auto;
-        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
-        position: relative;
-    }}
-    .confidence-popup-close {{
-        position: absolute; top: 12px; right: 14px;
-        background: transparent; border: none;
-        font-size: 24px; line-height: 1; color: var(--muted);
-        cursor: pointer; padding: 0; width: 24px; height: 24px;
-    }}
-    .confidence-popup-close:hover {{ color: var(--text); }}
-    .confidence-popup-content h3 {{
-        margin: 0 0 16px 0; font-size: 1.25rem; color: var(--text);
-    }}
-    .confidence-detail {{ display: flex; flex-direction: column; gap: 16px; }}
-    .confidence-gauge {{ text-align: center; }}
-    .gauge-circle {{
-        width: 100px; height: 100px;
-        border-radius: 50%;
-        border: 8px solid #e2e8f0;
-        position: relative; display: inline-block;
-    }}
-    .gauge-fill {{
-        fill: none; stroke: var(--accent); stroke-width: 8;
-        stroke-linecap: round; transform: rotate(-90deg);
-        transform-origin: 50% 50%; transition: stroke-dashoffset 0.5s ease;
-    }}
-    .gauge-value {{
-        position: absolute; top: 50%; left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 1.5rem; font-weight: 800; color: var(--text);
-    }}
-    .confidence-metrics {{ display: flex; flex-direction: column; gap: 10px; }}
-    .conf-metric {{
-        display: flex; justify-content: space-between; align-items: baseline;
-        gap: 12px; font-size: 0.85rem;
-    }}
-    .conf-label {{ color: var(--muted); font-weight: 600; }}
-    .conf-value {{ font-weight: 800; color: var(--text); }}
-    .conf-note {{ font-size: 0.7rem; color: #94a3b8; }}
-    .confidence-explanation {{
-        margin-top: 16px; padding-top: 16px; border-top: 1px solid #f1f5f9;
-        font-size: 0.85rem; color: var(--muted); line-height: 1.5;
-    }}
 </style>
 </head>
 <body>
 <div class="container">
     <div class="header">
         <div class="logo-badge">
-            <div class="logo-wrap">
+            <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
                 <span class="logo-refresh" aria-label="Refresh">🔄</span>
             </div>
@@ -1957,7 +2056,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <button class="btn-refresh" onclick="refreshDashboard()" title="Refresh data">
-            <span class="refresh-icon">🔄</span> Refresh
+            Refresh
         </button>
         <div class="phase-badge phase-{phase_key}">
             {phase_info['name']}
@@ -1980,6 +2079,18 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="section">
         <div class="goals-grid">
             {goal_panels}
+        </div>
+    </div>
+
+    <!-- Forecast panel — clickable icon card that expands forecast content dynamically below -->
+    <div class="forecast-section">
+        <div class="forecast-toggle" onclick="toggleForecast()">
+            <span role="img" aria-label="Forecast" class="forecast-icon">🔮</span>
+            <span class="forecast-label">Forecast</span>
+            <span class="forecast-arrow" id="forecast-arrow">▼</span>
+        </div>
+        <div class="forecast-content" id="forecast-content" style="display:none;">
+            {wrap_forecast_series(forecast_html)}
         </div>
     </div>
 
@@ -2010,11 +2121,11 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- CHARTS -->
     <div class="section charts-grid">
         <div class="chart-panel">
-            <div class="chart-toggle" onclick="toggleChart('chart-monthly')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:#f8fafc; border-bottom:1px solid var(--border);">
+            <div class="chart-toggle" onclick="toggleChart('chart-monthly')">
                 <span style="font-weight:700; color:var(--text);">📊 Monthly Entry Volume</span>
                 <span class="chart-arrow" id="chart-arrow-monthly">▼</span>
             </div>
-            <div class="chart-content" id="chart-content-monthly" style="display:none; padding:24px;">
+            <div class="chart-content" id="chart-content-monthly" style="display:none;">
                 <div class="chart-wrap">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
                         <h3 style="margin:0;">Monthly Entry Volume</h3>
@@ -2028,11 +2139,11 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="chart-panel">
-            <div class="chart-toggle" onclick="toggleChart('chart-agent')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:12px 24px; background:#f8fafc; border-bottom:1px solid var(--border);">
+            <div class="chart-toggle" onclick="toggleChart('chart-agent')">
                 <span style="font-weight:700; color:var(--text);">📈 Agent Distribution</span>
                 <span class="chart-arrow" id="chart-arrow-agent">▼</span>
             </div>
-            <div class="chart-content" id="chart-content-agent" style="display:none; padding:24px;">
+            <div class="chart-content" id="chart-content-agent" style="display:none;">
                 <div class="chart-wrap">
                     <h3 style="margin:0 0 16px 0;">Agent Distribution</h3>
                     <div class="range-selector-wrap">
@@ -2048,52 +2159,6 @@ def build_html(entries: list[dict], phase_info: dict,
                     <canvas id="agentChart"></canvas>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- STAT GRID -->
-    <div class="stat-nav">
-        <button class="stat-nav-btn" id="stat-prev" aria-label="Previous stats">‹</button>
-        <div class="stat-cards" id="stat-cards"></div>
-        <button class="stat-nav-btn" id="stat-next" aria-label="Next stats">›</button>
-    </div>
-
-    <!-- Dynamic confidence popup modal (populated fresh every click from script-generated data) -->
-    <div id="confidence-popup" class="confidence-popup">
-        <div class="confidence-popup-content">
-            <button class="confidence-popup-close" onclick="closeConfidencePopup()">×</button>
-            <h3>Confidence Breakdown</h3>
-            <div class="confidence-detail">
-                <div class="confidence-gauge">
-                    <div class="gauge-circle">
-                        <div class="gauge-fill" id="gauge-fill"></div>
-                        <span class="gauge-value" id="gauge-value">0%</span>
-                    </div>
-                </div>
-                <div class="confidence-metrics">
-                    <div class="conf-metric">
-                        <span class="conf-label">Data Confidence</span>
-                        <span class="conf-value" id="conf-data">—</span>
-                        <span class="conf-note">Based on entries (target: 20)</span>
-                    </div>
-                    <div class="conf-metric">
-                        <span class="conf-label">Entry Breakdown</span>
-                        <span class="conf-value" id="conf-breakdown">—</span>
-                        <span class="conf-note">Success / Fail / Partial</span>
-                    </div>
-                    <div class="conf-metric">
-                        <span class="conf-label">Smoothed Success</span>
-                        <span class="conf-value" id="conf-smoothed">—</span>
-                        <span class="conf-note">Bayesian prior-adjusted rate</span>
-                    </div>
-                    <div class="conf-metric">
-                        <span class="conf-label">Final Confidence</span>
-                        <span class="conf-value" id="conf-final">—</span>
-                        <span class="conf-note">Data confidence × cap factor</span>
-                    </div>
-                </div>
-            </div>
-            <p class="confidence-explanation" id="conf-explanation"></p>
         </div>
     </div>
 
@@ -2158,51 +2223,6 @@ def build_html(entries: list[dict], phase_info: dict,
     }});
 
     updateMonthlyNav();
-
-    // Stats cards — sliding window of 4
-    const STAT_ITEMS_COUNT = {len(stats_items)};
-    const STAT_WINDOW = {STAT_WINDOW};
-    let statStart = 0;
-
-    function renderStatCards() {{
-        const cards = document.getElementById('stat-cards');
-        cards.innerHTML = '';
-        const end = Math.min(statStart + STAT_WINDOW, STAT_ITEMS_COUNT);
-        for (let i = statStart; i < end; i++) {{
-            const item = statsItems[i];
-            const card = document.createElement('div');
-            card.className = 'stat-card';
-            card.innerHTML = '<div class="stat-value ' + item.cls + '">' + item.value + '</div><div class="stat-label">' + item.label + '</div>';
-            cards.appendChild(card);
-        }}
-        updateStatNav();
-    }}
-
-    const statsItems = [
-        {{ value: "{len(entries):,}", label: "Total Log Entries", cls: "" }},
-        {{ value: "{len(recent_30d):,}", label: "Entries (30 Days)", cls: "" }},
-        {{ value: "{avg_f:.1f}", label: "Avg Friction (30d)", cls: "{'stat-value-danger' if avg_f > 2 else 'stat-value-warn' if avg_f > 1 else 'stat-value-success'}" }},
-        {{ value: "{hf_count:,}", label: "High Friction (≥4)", cls: "{'stat-value-danger' if hf_count > 0 else 'stat-value-success'}" }},
-        {{ value: "{status_30d.get('Success', 0):,}", label: "Successes (30d)", cls: "stat-value-success" }},
-        {{ value: "{status_30d.get('Partial', 0) + status_30d.get('Fail', 0):,}", label: "Partial + Fail (30d)", cls: "stat-value-warn" }},
-    ];
-
-    function updateStatNav() {{
-        document.getElementById('stat-prev').disabled = statStart <= 0;
-        document.getElementById('stat-next').disabled = statStart + STAT_WINDOW >= STAT_ITEMS_COUNT;
-    }}
-
-    document.getElementById('stat-prev').addEventListener('click', () => {{
-        statStart = Math.max(0, statStart - STAT_WINDOW);
-        renderStatCards();
-    }});
-
-    document.getElementById('stat-next').addEventListener('click', () => {{
-        statStart = Math.min(STAT_ITEMS_COUNT - STAT_WINDOW, statStart + STAT_WINDOW);
-        renderStatCards();
-    }});
-
-    renderStatCards();
 
     // Agent distribution chart — dynamic range selector
     const agentData = {{
@@ -2377,68 +2397,6 @@ if (liveWrap && livePrev && liveNext) {{
 
 renderLiveStats();
 
-// Dynamic confidence popup - populated from script-generated data
-function showConfidencePopup(confJson) {{
-    const conf = JSON.parse(confJson.replace(/&quot;/g, '"'));
-    const popup = document.getElementById('confidence-popup');
-    if (!popup) return;
-
-    const confidencePct = (conf.confidence * 100).toFixed(0);
-    const dataConfPct = (conf.data_confidence * 100).toFixed(0);
-    const probPct = (conf.probability * 100).toFixed(0);
-    const smoothedPct = (conf.smoothed_success * 100).toFixed(0);
-
-    // Gauge
-    const gaugeFill = document.getElementById('gauge-fill');
-    const gaugeValue = document.getElementById('gauge-value');
-    if (gaugeFill && gaugeValue) {{
-        gaugeFill.style.strokeDashoffset = (283 * (1 - conf.confidence)).toFixed(2);
-        gaugeValue.textContent = confidencePct + '%';
-        gaugeFill.style.stroke = conf.confidence >= 0.8 ? '#10b981' : conf.confidence >= 0.5 ? '#84cc16' : '#ef4444';
-    }}
-
-    // Metrics
-    document.getElementById('conf-data').textContent = dataConfPct + '%';
-    document.getElementById('conf-data').previousElementSibling.textContent = 'Data Confidence (' + conf.n + '/20 entries)';
-    document.getElementById('conf-breakdown').textContent = conf.successes + ' / ' + conf.fails + ' / ' + conf.partials;
-    document.getElementById('conf-smoothed').textContent = smoothedPct + '%';
-    document.getElementById('conf-final').textContent = confidencePct + '%';
-
-    // Explanation
-    const explanation = document.getElementById('conf-explanation');
-    let expl = '';
-    if (conf.n < 20) {{
-        expl = 'Only ' + conf.n + ' entries recorded (target 20). Data confidence is ' + dataConfPct + '% — more entries will increase confidence.';
-    }} else {{
-        expl = 'Strong data volume with ' + conf.n + ' entries. Confidence of ' + confidencePct + '% reflects high-quality predictive signal.';
-    }}
-    explanation.textContent = expl;
-
-    popup.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-}}
-
-function closeConfidencePopup() {{
-    const popup = document.getElementById('confidence-popup');
-    if (popup) {{
-        popup.style.display = 'none';
-        document.body.style.overflow = '';
-    }}
-}}
-
-// Close popup when clicking outside
-document.addEventListener('click', (e) => {{
-    const popup = document.getElementById('confidence-popup');
-    if (popup && popup.style.display === 'flex' && !e.target.closest('.confidence-popup-content')) {{
-        closeConfidencePopup();
-    }}
-}});
-
-// Close popup on Escape key
-document.addEventListener('keydown', (e) => {{
-    if (e.key === 'Escape') closeConfidencePopup();
-}});
-
 // README panel toggle — click icon card to expand/collapse content below
 function toggleReadme() {{
     const content = document.getElementById('readme-content');
@@ -2453,6 +2411,26 @@ function toggleReadme() {{
 function toggleLogs() {{
     const content = document.getElementById('logs-content');
     const arrow = document.getElementById('logs-arrow');
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▼';
+}}
+
+// Forecast panel toggle — click icon card to expand/collapse content below
+function toggleForecast() {{
+    const content = document.getElementById('forecast-content');
+    const arrow = document.getElementById('forecast-arrow');
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▼';
+}}
+
+// Forecast sub-section toggle — click series heading to expand/collapse chart below
+function toggleForecastSub(id) {{
+    const content = document.getElementById(id);
+    const arrow = document.getElementById(id.replace('forecast-sub-', 'forecast-sub-arrow-'));
     const isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
@@ -2478,6 +2456,42 @@ function toggleGoalPanel(id) {{
     arrow.classList.toggle('open', isHidden);
     arrow.textContent = isHidden ? '▲' : '▼';
 }}
+
+// Refresh the dashboard — reloads the page so the (possibly regenerated by the
+// watcher) index.html loads with fresh data, animating stat values and rings.
+function refreshDashboard() {{
+    const btn = document.querySelector('.btn-refresh');
+    if (btn) {{
+        btn.classList.add('refreshing');
+        btn.disabled = true;
+    }}
+    document.querySelectorAll('.goal-panel, .stat-card, .forecast-subsection').forEach(el => {{
+        el.style.opacity = '0.35';
+        el.style.transition = 'opacity 0.3s ease';
+    }});
+    setTimeout(() => {{
+        location.reload();
+    }}, 500);
+}}
+
+// Page-load animation: fade in + animate stat values and SVG rings to their
+// figures so every refresh feels dynamic.
+document.addEventListener('DOMContentLoaded', () => {{
+    document.body.classList.add('data-fresh');
+    setTimeout(() => {{
+        document.body.classList.remove('data-fresh');
+    }}, 900);
+    // Animate probability rings and mini rings from empty to final value
+    document.querySelectorAll('.ring-fill, .mini-ring circle').forEach(ring => {{
+        const d = parseFloat(ring.getAttribute('stroke-dasharray') || '0');
+        if (!d || isNaN(d)) return;
+        const current = parseFloat(ring.getAttribute('stroke-dashoffset') || '0');
+        ring.setAttribute('stroke-dashoffset', d);
+        requestAnimationFrame(() => {{
+            ring.setAttribute('stroke-dashoffset', current);
+        }});
+    }});
+}});
 
 // Chart panel toggle — click header to expand/collapse chart content
 function toggleChart(id) {{
@@ -2505,6 +2519,7 @@ function toggleChart(id) {{
 
 GITHUB_PAGES_DIR = Path(r"C:\Users\vivobook\Projects\dash")
 GITHUB_PAGES_INDEX = GITHUB_PAGES_DIR / "index.html"
+FORECAST_SRC = GITHUB_PAGES_DIR / "forecast.html"
 
 def _copy_asset(local_path: Path, dest_dir: Path) -> bool:
     """Copy a local asset file into dest_dir. Returns True if written."""
@@ -2564,7 +2579,20 @@ def main() -> None:
     else:
         print(f"WARNING: {README_SRC} not found — README panel will be empty")
 
-    html = build_html(entries, phase_info, goal_results, now, readme_html=readme_html)
+    # Read forecast.html body (inline like Logs/ReadMe so it works on file:// too).
+    # Strip the standalone <style> block so it does not override index.html's layout.
+    forecast_html = ""
+    if FORECAST_SRC.exists():
+        import re as _re
+        _raw = FORECAST_SRC.read_text(encoding="utf-8", errors="replace")
+        _m = _re.search(r"<body[^>]*>([\s\S]*)<\/body>", _raw, _re.I)
+        forecast_html = _m.group(1) if _m else _raw
+        forecast_html = _re.sub(r"<style[\s\S]*?<\/style>", "", forecast_html, flags=_re.I).strip()
+        print(f"Forecast content inlined: {len(forecast_html):,} chars")
+    else:
+        print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
+
+    html = build_html(entries, phase_info, goal_results, now, readme_html=readme_html, forecast_html=forecast_html)
 
     # Write dashboard + assets to vault root so GitHub Pages can serve them free.
     publish_github_pages(html)
