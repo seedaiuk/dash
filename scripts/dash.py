@@ -1114,7 +1114,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: none;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: 22px;
         line-height: 1;
         width: 32px;
         height: 32px;
@@ -1123,6 +1123,8 @@ def build_html(entries: list[dict], phase_info: dict,
         color: #10b981;
         animation: logo-spin 6s linear infinite;
     }}
+    .logo-wrap:hover .logo-img-small {{ opacity: 0; }}
+    .logo-wrap:hover .logo-refresh {{ display: flex; }}
     .logo-badge {{
         display: flex;
         align-items: center;
