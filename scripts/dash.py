@@ -2634,6 +2634,9 @@ window.addEventListener('resize', () => {{
 }});
 updateNavbarHeight();
 onScroll();
+// Re-evaluate after native scroll restoration settles so the sticky navbar
+// stays fixed across a refresh instead of disappearing (like the header).
+setTimeout(() => {{ onScroll(); }}, 100);
 
 // Chart panel toggle — click header to expand/collapse chart content
 function toggleChart(id) {{

@@ -1141,7 +1141,7 @@
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>01:58</strong> 06/12/2026</p>
+                <p><strong>02:03</strong> 06/12/2026</p>
             </div>
         </div>
     </div>
@@ -3935,6 +3935,9 @@ window.addEventListener('resize', () => {
 });
 updateNavbarHeight();
 onScroll();
+// Re-evaluate after native scroll restoration settles so the sticky navbar
+// stays fixed across a refresh instead of disappearing (like the header).
+setTimeout(() => { onScroll(); }, 100);
 
 // Chart panel toggle — click header to expand/collapse chart content
 function toggleChart(id) {
