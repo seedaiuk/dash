@@ -2478,10 +2478,10 @@ def build_html(entries: list[dict], phase_info: dict,
             white-space: nowrap;
         }}
     }}
-    /* Message icon — floats bottom-left */
+    /* Message icon — floats bottom-right, fades in on scroll */
     .msg-btn {{
         position: fixed;
-        left: 24px;
+        right: 24px;
         bottom: 24px;
         width: 48px;
         height: 48px;
@@ -2491,16 +2491,21 @@ def build_html(entries: list[dict], phase_info: dict,
         border: none;
         font-size: 1.5rem;
         cursor: pointer;
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-        transition: transform 0.2s, background 0.2s;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition: opacity 0.3s, visibility 0.3s, transform 0.3s, background 0.2s;
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         z-index: 1000;
         display: flex;
         align-items: center;
         justify-content: center;
         line-height: 1;
+    }}
+    .msg-btn.show {{
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
     }}
     .msg-btn:hover {{
         background: #1e3a8a;
@@ -2695,6 +2700,15 @@ def build_html(entries: list[dict], phase_info: dict,
             var empty = document.getElementById('alert-empty');
             var countEl = document.getElementById('alert-count');
             if (!btn || !panel) return;
+
+            // Message icon: fade in when scrolled down past 200px
+            window.addEventListener('scroll', function(){{
+                if (window.scrollY > 200) {{
+                    btn.classList.add('show');
+                }} else {{
+                    btn.classList.remove('show');
+                }}
+            }}, {{passive:true}});
 
             function renderAlerts(){{
                 var alerts = todaysAlerts || [];

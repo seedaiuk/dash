@@ -1171,10 +1171,10 @@
             white-space: nowrap;
         }
     }
-    /* Message icon — floats bottom-left */
+    /* Message icon — floats bottom-right, fades in on scroll */
     .msg-btn {
         position: fixed;
-        left: 24px;
+        right: 24px;
         bottom: 24px;
         width: 48px;
         height: 48px;
@@ -1184,16 +1184,21 @@
         border: none;
         font-size: 1.5rem;
         cursor: pointer;
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-        transition: transform 0.2s, background 0.2s;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(20px);
+        transition: opacity 0.3s, visibility 0.3s, transform 0.3s, background 0.2s;
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         z-index: 1000;
         display: flex;
         align-items: center;
         justify-content: center;
         line-height: 1;
+    }
+    .msg-btn.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
     }
     .msg-btn:hover {
         background: #1e3a8a;
@@ -1341,7 +1346,7 @@
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>08:12</strong> 06/12/2026</p>
+                <p><strong>08:25</strong> 06/12/2026</p>
             </div>
         </div>
     </div>
@@ -1388,6 +1393,15 @@
             var empty = document.getElementById('alert-empty');
             var countEl = document.getElementById('alert-count');
             if (!btn || !panel) return;
+
+            // Message icon: fade in when scrolled down past 200px
+            window.addEventListener('scroll', function(){
+                if (window.scrollY > 200) {
+                    btn.classList.add('show');
+                } else {
+                    btn.classList.remove('show');
+                }
+            }, {passive:true});
 
             function renderAlerts(){
                 var alerts = todaysAlerts || [];
@@ -3693,7 +3707,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 06/12/2026 08:12 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-08 08:00:00</strong> — Biological / Exercise: Shoulder excercises (Partial, friction 1)</li><li><strong>2026-12-07 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-07 19:00:00</strong> — Biological / Hydration: Chamomile (Partial, friction 1)</li><li><strong>2026-12-07 17:00:00</strong> — Horizon / Logic Filter: register  compnay (Partial, friction 1)</li><li><strong>2026-12-07 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 06/12/2026 08:25 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-08 08:00:00</strong> — Biological / Exercise: Shoulder excercises (Partial, friction 1)</li><li><strong>2026-12-07 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-07 19:00:00</strong> — Biological / Hydration: Chamomile (Partial, friction 1)</li><li><strong>2026-12-07 17:00:00</strong> — Horizon / Logic Filter: register  compnay (Partial, friction 1)</li><li><strong>2026-12-07 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
         </div>
     </div>
 
