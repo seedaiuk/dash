@@ -221,7 +221,7 @@ def bayesian_smooth(rate: float, n: int, prior: float = GLOBAL_BASELINE_FAILURE,
 # ---------------------------------------------------------------------------
 
 def compute_goal_probabilities(goals: list[dict], entries: list[dict],
-                               now: datetime) -> list[dict]:
+                               now: datetime, sort_results: bool = True) -> list[dict]:
     results = []
     for goal in goals:
         pn = goal["parent_node"]
@@ -322,7 +322,8 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "recent_success_rate": recent_success_rate,
         })
 
-    results.sort(key=lambda x: x["probability"])
+    if sort_results:
+        results.sort(key=lambda x: x["probability"])
     return results
 
 # ---------------------------------------------------------------------------
@@ -626,6 +627,7 @@ def mini_ring(pct: float, size: int = 34) -> str:
     )
 
 def build_html(entries: list[dict], phase_info: dict,
+               goals: list[dict],
                goal_results: list[dict],
                now: datetime,
                readme_html: str = "",
@@ -755,6 +757,17 @@ def build_html(entries: list[dict], phase_info: dict,
     live_period_keys_json = json.dumps(active_period_keys)
     live_period_labels_json = json.dumps(active_period_labels)
 
+    # Pre-compute goal probabilities for every live period so the agent
+    # panels can update without a page reload when the user picks a range.
+    goal_period_data: dict[str, list[dict]] = {}
+    for key, _label, ents in period_defs:
+        goal_period_data[key] = compute_goal_probabilities(goals, ents, now,
+                                                           sort_results=False)
+    # Always include the "All" period (all entries, unsorted for lookup)
+    goal_period_data["all"] = compute_goal_probabilities(goals, entries, now,
+                                                         sort_results=False)
+    goal_period_json = json.dumps(goal_period_data)
+
     # Build live range buttons HTML (first one is active)
     live_range_buttons = ""
     for i, (key, label) in enumerate(zip(active_period_keys, active_period_labels)):
@@ -847,7 +860,7 @@ def build_html(entries: list[dict], phase_info: dict,
         conf_json = json.dumps(conf_data).replace('"', '&quot;')
 
         html = f"""
-        <article class="goal-panel {'blocked' if blocked else ''}">
+        <article class="goal-panel {'blocked' if blocked else ''}" data-goal-name="{g['name']}">
             <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
@@ -1064,14 +1077,6 @@ def build_html(entries: list[dict], phase_info: dict,
     .btn-refresh.refreshing {{ background: #dbeafe; color: #1e3a8a; border-color: #3b82f6; }}
     @keyframes page-fadein {{
         from {{ opacity: 0; transform: translateY(6px); }}
-        to {{ opacity: 1; transform: translateY(0); }}
-    }}
-    body.data-fresh {{ animation: page-fadein 0.7s ease both; }}
-    body.data-fresh .goal-panel, body.data-fresh .stat-card, body.data-fresh .forecast-subsection {{
-        animation: panel-stagger 0.5s ease both;
-    }}
-    @keyframes panel-stagger {{
-        from {{ opacity: 0; transform: translateY(10px); }}
         to {{ opacity: 1; transform: translateY(0); }}
     }}
     .header-text h1 {{
@@ -1300,9 +1305,9 @@ def build_html(entries: list[dict], phase_info: dict,
         border-bottom: 1px solid var(--border);
         flex-wrap: wrap;
     }}
-    .ring-side {{ width: 120px; max-width: 100%; text-align: left; }}
-    .ring-side svg {{ display: block; margin: 0; }}
-    .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }}
+    .ring-side {{ width: 120px; max-width: 100%; text-align: center; }}
+    .ring-side svg {{ display: block; margin: 0 auto; }}
+    .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; text-align: center; }}
     .side-stats {{ display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }}
     .side-stats .stat-item.half {{ width: 56px; text-align: center; }}
     .side-stats .stat-item.half .stat-value {{ font-size: 0.95rem; }}
@@ -2331,12 +2336,93 @@ document.addEventListener('click', (e) => {{
 // NOTE: Uses sample data so the view works immediately on GitHub Pages.
 // To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
 const liveStatsData = {live_stats_json};
+const goalPeriodData = {goal_period_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
 let livePeriod = LIVE_PERIODS[0];
 
 function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
+function pColor(p) {{ return p >= 0.75 ? '#10b981' : p >= 0.60 ? '#84cc16' : p >= 0.40 ? '#f59e0b' : '#ef4444'; }}
+
+// Update every agent panel's values for the selected live period.
+function updateGoalPanels(period) {{
+    const periodGoals = goalPeriodData[period];
+    if (!periodGoals) return;
+    periodGoals.forEach(function(g) {{
+        var panel = document.querySelector('article.goal-panel[data-goal-name="' + g.name + '"]');
+        if (!panel) return;
+        var pct = (g.probability * 100).toFixed(0);
+        var pc = pColor(g.probability);
+        // Large probability ring
+        var ringFill = panel.querySelector('.ring-fill');
+        if (ringFill) {{
+            ringFill.setAttribute('stroke', pc);
+            ringFill.setAttribute('stroke-dashoffset', (283 * (1 - g.probability)).toFixed(2));
+        }}
+        var pctText = panel.querySelector('.prob-ring text');
+        if (pctText) pctText.textContent = pct + '%';
+        // Confidence mini-ring
+        var confRing = panel.querySelector('.confidence-item .mini-ring circle, .confidence-item .mini-ring svg circle');
+        if (!confRing) {{
+            var confSvg = panel.querySelector('.confidence-item svg');
+            if (confSvg) confRing = confSvg.querySelector('circle:last-child');
+        }}
+        if (confRing) {{
+            var c = confRing;
+            var circ = parseFloat(c.getAttribute('stroke-dasharray') || '0');
+            if (circ && !isNaN(circ)) {{
+                c.setAttribute('stroke', pColor(g.confidence));
+                c.setAttribute('stroke-dashoffset', (circ * (1 - g.confidence)).toFixed(1));
+            }}
+            var confText = panel.querySelector('.confidence-item .mini-ring text');
+            if (!confText) {{
+                var confSvg2 = panel.querySelector('.confidence-item svg');
+                if (confSvg2) confText = confSvg2.querySelector('text');
+            }}
+            if (confText) confText.textContent = (g.confidence * 100).toFixed(0) + '%';
+        }}
+        // Time in Window mini-ring
+        var tiwRing = panel.querySelector('.side-stats .stat-item:nth-child(2) .mini-ring circle, .side-stats .stat-item:nth-child(2) .mini-ring svg circle');
+        if (!tiwRing) {{
+            var sideStats = panel.querySelector('.side-stats');
+            if (sideStats) {{
+                var items = sideStats.querySelectorAll('.stat-item');
+                if (items.length > 1) {{
+                    var tiwSvg = items[1].querySelector('svg');
+                    if (tiwSvg) tiwRing = tiwSvg.querySelector('circle:last-child');
+                }}
+            }}
+        }}
+        if (tiwRing) {{
+            var t = tiwRing;
+            var tcirc = parseFloat(t.getAttribute('stroke-dasharray') || '0');
+            if (tcirc && !isNaN(tcirc)) {{
+                t.setAttribute('stroke', pColor(g.time_factor));
+                t.setAttribute('stroke-dashoffset', (tcirc * (1 - g.time_factor)).toFixed(1));
+            }}
+            var tiwText = panel.querySelector('.side-stats .stat-item:nth-child(2) .mini-ring text');
+            if (!tiwText) {{
+                var sideStats2 = panel.querySelector('.side-stats');
+                if (sideStats2) {{
+                    var items2 = sideStats2.querySelectorAll('.stat-item');
+                    if (items2.length > 1) {{
+                        var tiwSvg2 = items2[1].querySelector('svg');
+                        if (tiwSvg2) tiwText = tiwSvg2.querySelector('text');
+                    }}
+                }}
+            }}
+            if (tiwText) tiwText.textContent = (g.time_factor * 100).toFixed(0) + '%';
+        }}
+        // Blocked banner
+        var banner = panel.querySelector('.blocked-banner');
+        if (g.is_blocked && banner) banner.style.display = 'block';
+        if (!g.is_blocked && banner) banner.style.display = 'none';
+        // Agent chip color
+        var chip = panel.querySelector('.agent-chip');
+        if (chip) chip.style.background = pc + '12';
+    }});
+}}
 
 function renderLiveStats() {{
     const d = liveStatsData[livePeriod];
@@ -2362,6 +2448,7 @@ function setLivePeriod(period) {{
     document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{ b.classList.remove('active'); }});
     document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]').classList.add('active');
     renderLiveStats();
+    updateGoalPanels(period);
 }}
 
 function updateLiveNav() {{
@@ -2473,10 +2560,6 @@ function refreshDashboard() {{
 // Page-load animation: fade in + animate stat values and SVG rings to their
 // figures so every refresh feels dynamic.
 document.addEventListener('DOMContentLoaded', () => {{
-    document.body.classList.add('data-fresh');
-    setTimeout(() => {{
-        document.body.classList.remove('data-fresh');
-    }}, 900);
     // Animate probability rings and mini rings from empty to final value
     document.querySelectorAll('.ring-fill, .mini-ring circle').forEach(ring => {{
         const d = parseFloat(ring.getAttribute('stroke-dasharray') || '0');
@@ -2588,7 +2671,8 @@ def main() -> None:
     else:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
 
-    html = build_html(entries, phase_info, goal_results, now, readme_html=readme_html, forecast_html=forecast_html)
+    html = build_html(entries, phase_info, goals, goal_results, now,
+                      readme_html=readme_html, forecast_html=forecast_html)
 
     # Write dashboard + assets to vault root so GitHub Pages can serve them free.
     publish_github_pages(html)
