@@ -816,6 +816,14 @@ def build_html(entries: list[dict], phase_info: dict,
 
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-{gi}" style="display:none;">
+                <div class="panel-meta">
+                    <div class="meta-row"><strong>Agent / Node</strong> <span>{g['parent_node_display']}</span></div>
+                    <div class="meta-row"><strong>Target Value</strong> <span>{g['target_value'] or '—'}</span></div>
+                    <div class="meta-row"><strong>Status</strong> <span class="status-chip">{g['status'] or '—'}</span></div>
+                    <div class="meta-row"><strong>Start → Target End</strong> <span>{g['start_date'] or '—'} → {g['target_end_date'] or '—'}</span></div>
+                    <div class="meta-row"><strong>Friction Threshold</strong> <span>{g['friction_threshold'] or '—'}</span></div>
+                    <div class="meta-row"><strong>Recent High Friction (≥4)</strong> <span class="{'friction-high' if g['recent_high_friction']>0 else 'friction-low'}" style="font-weight:800;">{g['recent_high_friction']}</span></div>
+                </div>
                 <div class="stats-side">
                     <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
@@ -828,6 +836,18 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="stat-item">
                         <div class="stat-value">{g['n']}</div>
                         <div class="stat-label">Entries</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['successes']}</div>
+                        <div class="stat-label">Successes</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['fails']}</div>
+                        <div class="stat-label">Fails</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{g['partials']}</div>
+                        <div class="stat-label">Partials</div>
                     </div>
                 </div>
             </div>
@@ -930,11 +950,70 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 12px 24px;
         box-shadow: var(--shadow);
     }}
+    .logo-wrap {{
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0;
+    }}
     .logo-img {{
         width: 44px;
         height: 44px;
         border-radius: 12px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: opacity 0.2s ease;
+        display: block;
+    }}
+    .logo-refresh {{
+        position: absolute;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        line-height: 1;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+        animation: logo-spin 1s linear infinite;
+    }}
+    @keyframes logo-spin {{
+        to {{ transform: rotate(360deg); }}
+    }}
+    .logo-wrap:hover .logo-img {{ opacity: 0; }}
+    .logo-wrap:hover .logo-refresh {{ display: flex; }}
+    .btn-refresh {{
+        margin-left: 14px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 14px;
+        color: var(--muted);
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }}
+    .btn-refresh:hover {{ background: #f1f5f9; color: var(--text); border-color: var(--accent); }}
+    .btn-refresh:active {{ transform: scale(0.95); }}
+    .btn-refresh .refresh-icon {{ animation: logo-spin 1s linear infinite; }}
+    .btn-refresh.refreshing {{ background: #dbeafe; color: #1e3a8a; border-color: #3b82f6; }}
+    @keyframes page-fadein {{
+        from {{ opacity: 0; transform: translateY(6px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
+    }}
+    body.data-fresh {{ animation: page-fadein 0.7s ease both; }}
+    body.data-fresh .goal-panel, body.data-fresh .stat-card, body.data-fresh .forecast-subsection {{
+        animation: panel-stagger 0.5s ease both;
+    }}
+    @keyframes panel-stagger {{
+        from {{ opacity: 0; transform: translateY(10px); }}
+        to {{ opacity: 1; transform: translateY(0); }}
     }}
     .header-text h1 {{
         font-size: 1.5rem;
@@ -1004,7 +1083,13 @@ def build_html(entries: list[dict], phase_info: dict,
         opacity: 0.4;
         cursor: not-allowed;
     }}
-    .stat-value {{ font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; }}
+    .stat-value {{ font-size: 2rem; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.02em; transition: color 0.3s ease, transform 0.2s ease; }}
+    .stat-value.changed {{ color: var(--accent); animation: stat-pulse 0.6s ease; }}
+    @keyframes stat-pulse {{
+        0% {{ transform: scale(1); color: var(--text); }}
+        50% {{ transform: scale(1.15); color: var(--accent); }}
+        100% {{ transform: scale(1); color: var(--text); }}
+    }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
     .stat-label-with-tooltip {{
         display: inline-flex;
@@ -1167,6 +1252,8 @@ def build_html(entries: list[dict], phase_info: dict,
         color: #475569;
         margin-left: 6px;
     }}
+    .friction-high {{ color: var(--danger); font-weight: 800; }}
+    .friction-low {{ color: var(--success); font-weight: 800; }}
 
     .panel-body {{
         display: flex;
@@ -1199,9 +1286,10 @@ def build_html(entries: list[dict], phase_info: dict,
     .side-stats .stat-item.half .stat-label {{ font-size: 0.58rem; line-height: 1.15; }}
     .mini-ring {{ display: flex; align-items: center; justify-content: center; }}
     .mini-ring svg {{ margin: 0 auto 4px auto; }}
+    .mini-ring circle {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
     .prob-ring {{ text-align: center; }}
-    .ring-bg {{ }}
-    .ring-fill {{ }}
+    .ring-bg {{ transition: stroke 0.3s ease; }}
+    .ring-fill {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
     .stats-side {{
         display: flex;
         flex-direction: column;
@@ -1859,12 +1947,18 @@ def build_html(entries: list[dict], phase_info: dict,
 <div class="container">
     <div class="header">
         <div class="logo-badge">
-            <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
+            <div class="logo-wrap">
+                <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
+                <span class="logo-refresh" aria-label="Refresh">🔄</span>
+            </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
                 <p><strong>{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</p>
             </div>
         </div>
+        <button class="btn-refresh" onclick="refreshDashboard()" title="Refresh data">
+            <span class="refresh-icon">🔄</span> Refresh
+        </button>
         <div class="phase-badge phase-{phase_key}">
             {phase_info['name']}
         </div>
