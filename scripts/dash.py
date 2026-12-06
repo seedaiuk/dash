@@ -2175,7 +2175,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     const agentChart = new Chart(document.getElementById('agentChart'), {{
         type: 'doughnut',
-        data: buildAgentDataset('today'),
+        data: {{ labels: [], datasets: [{{ data: [], backgroundColor: [] }}] }},
         options: {{
             responsive: true,
             maintainAspectRatio: false,
@@ -2267,6 +2267,7 @@ const LIVE_PERIOD_LABELS = {live_period_labels_json};
 let livePeriod = LIVE_PERIODS[0];
 
 buildAgentRangeButtons();
+setAgentRange('today');
 
 function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
