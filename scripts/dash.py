@@ -133,10 +133,9 @@ def compute_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
             continue
 
         # Build future dates starting the day after the last observed date
-        from datetime import timedelta as _td
         last_date = datetime.strptime(dates[-1], "%Y-%m-%d").date()
         future_dates = [
-            (last_date + _td(days=i + 1)).strftime("%Y-%m-%d")
+            (last_date + timedelta(days=i + 1)).strftime("%Y-%m-%d")
             for i in range(steps)
         ]
 
@@ -488,10 +487,8 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
     results = []
     for goal in goals:
         pn = goal["parent_node"]
-        # Extract agent number and all backtick-quoted segments (name + nodes)
-        m_num = re.search(r"Agent\s+(\d+)", pn)
+        # Extract agent name and node names from backtick-quoted segments
         ticks = re.findall(r"`([^`]+)`", pn)
-        agent_num = m_num.group(1).strip() if m_num else ""
         agent_name = ticks[0].strip() if ticks else pn.strip("`")
         nodes = [t.strip() for t in ticks[1:]] if len(ticks) > 1 else []
 
@@ -610,25 +607,23 @@ def markdown_to_html(text: str) -> str:
     tables, horizontal rules, bullet lists, and paragraphs. Existing raw HTML
     (e.g. the emoji <span>) is preserved.
     """
-    import re as _re
-
     # Preserve existing raw HTML blocks (e.g. the emoji <span>)
     html_blocks: dict[str, str] = {}
 
-    def _extract_html(match: _re.Match) -> str:
+    def _extract_html(match: re.Match) -> str:
         key = f"__HTML_BLOCK_{len(html_blocks)}__"
         html_blocks[key] = match.group(0)
         return key
 
-    text = _re.sub(r"<[^>]+>", _extract_html, text)
+    text = re.sub(r"<[^>]+>", _extract_html, text)
 
     def _inline(t: str) -> str:
         t = html_mod.escape(t)
-        t = _re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+        t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
         # Images must run BEFORE links so ![alt](url) inside [![alt](img)](link) is handled first
-        t = _re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1">', t)
-        t = _re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', t)
-        t = _re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+        t = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1">', t)
+        t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', t)
+        t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
         return t
 
     lines = text.split("\n")
@@ -718,10 +713,8 @@ def wrap_readme_sections(html_text: str) -> str:
     """Wrap each <h2> heading section of the converted README in a collapsible
     panel (icon card + toggleable content below), matching the parent ReadMe
     panel style. Returns the HTML with sub-section panels."""
-    import re as _re
-
     # Split on h2 opening tags, keeping the delimiter
-    chunks = _re.split(r"(?=<h2[^>]*>)", html_text)
+    chunks = re.split(r"(?=<h2[^>]*>)", html_text)
 
     result: list[str] = []
     section_idx = 0
@@ -735,11 +728,11 @@ def wrap_readme_sections(html_text: str) -> str:
         if section_opened:
             result.append("</div></div>")  # close sub-content, close subsection
 
-        if _re.match(r"<h2[^>]*>", chunk):
-            m = _re.match(r"(<h2[^>]*>.*?</h2>)", chunk, _re.DOTALL)
+        if re.match(r"<h2[^>]*>", chunk):
+            m = re.match(r"(<h2[^>]*>.*?</h2>)", chunk, re.DOTALL)
             heading_html = m.group(1) if m else chunk
             rest = chunk[m.end():] if m else ""
-            heading_text = _re.sub(r"<[^>]+>", "", heading_html).strip()
+            heading_text = re.sub(r"<[^>]+>", "", heading_html).strip()
             # Skip "Recent Runs" section — it belongs in the Logs panel instead
             if "Recent Runs" in heading_text:
                 continue  # don't open a section, don't close anything
@@ -773,11 +766,9 @@ def wrap_forecast_series(html_text: str) -> str:
     """Wrap each <section class="forecast-series"> in a collapsible
     panel (heading + meta as toggle bar, chart as collapsible content
     below), matching the ReadMe sub-section style."""
-    import re as _re
-
     # Split on forecast-series opening tags, keeping the delimiter at the
     # start of each chunk so every series gets its own toggle.
-    chunks = _re.split(
+    chunks = re.split(
         r'(?=<section[^>]*class="[^\"]*forecast-series[^\"]*">)', html_text
     )
 
@@ -793,21 +784,21 @@ def wrap_forecast_series(html_text: str) -> str:
         if section_opened:
             result.append("</div></div>")
 
-        if _re.match(
+        if re.match(
             r'<section[^>]*class="[^\"]*forecast-series[^\"]*">', chunk
         ):
             # Extract h3 heading
-            m_h = _re.search(r"<h3[^>]*>(.*?)</h3>", chunk, _re.DOTALL)
+            m_h = re.search(r"<h3[^>]*>(.*?)</h3>", chunk, re.DOTALL)
             heading_text = (
-                _re.sub(r"<[^>]+>", "", m_h.group(1)).strip() if m_h else "Forecast"
+                re.sub(r"<[^>]+>", "", m_h.group(1)).strip() if m_h else "Forecast"
             )
             # Extract forecast-meta
-            m_m = _re.search(
+            m_m = re.search(
                 r'<p[^>]*class="[^\"]*forecast-meta[^\"]*">(.*?)</p>', chunk,
-                _re.DOTALL,
+                re.DOTALL,
             )
             meta_text = (
-                _re.sub(r"<[^>]+>", "", m_m.group(1)).strip() if m_m else ""
+                re.sub(r"<[^>]+>", "", m_m.group(1)).strip() if m_m else ""
             )
             # Everything after the meta paragraph is collapsible content (chart-wrap)
             if m_m:
@@ -817,7 +808,7 @@ def wrap_forecast_series(html_text: str) -> str:
             else:
                 rest = chunk
             # Strip a trailing closing </section> if present
-            rest = _re.sub(r"</section>\s*$", "", rest, flags=_re.I).strip()
+            rest = re.sub(r"</section>\s*$", "", rest, flags=re.I).strip()
 
             label = heading_text
 
@@ -887,10 +878,7 @@ def build_html(entries: list[dict], phase_info: dict,
                readme_html: str = "",
                forecast_html: str = "",
                build_timestamp: datetime | None = None) -> str:
-    cutoff_30d = now - timedelta(days=30)
     now_london = datetime.now(ZoneInfo("Europe/London"))
-
-    recent_30d = [e for e in entries if e["datetime"] >= cutoff_30d]
 
     # ---------------------------------------------------------------------------
     # London-time-scoped live stats
@@ -1077,11 +1065,6 @@ def build_html(entries: list[dict], phase_info: dict,
         live_range_buttons += (
             f'<button class="range-btn" data-period="{key}">{label}</button>'
         )
-    status_30d = Counter(e["status"] for e in recent_30d)
-    f30d = [int(e["friction"]) for e in recent_30d if e["friction"]]
-    avg_f = sum(f30d) / len(f30d) if f30d else 0
-    hf_count = sum(1 for x in f30d if x >= 4)
-
     monthly: dict[str, int] = defaultdict(int)
     for e in entries:
         monthly[e["date"][:7]] += 1
@@ -1142,20 +1125,6 @@ def build_html(entries: list[dict], phase_info: dict,
             bg_class = "panel-bg-low"
         else:
             bg_class = "panel-bg-verylow"
-
-        # Dynamic confidence data for popup (generated every script run)
-        conf_data = {
-            "confidence": g["confidence"],
-            "data_confidence": g.get("data_confidence", 0),
-            "was_capped": g.get("was_capped", False),
-            "n": g.get("n", 0),
-            "successes": g.get("successes", 0),
-            "fails": g.get("fails", 0),
-            "partials": g.get("partials", 0),
-            "smoothed_success": g.get("smoothed_success", 0),
-            "probability": g.get("probability", 0),
-        }
-        conf_json = json.dumps(conf_data).replace('"', '&quot;')
 
         html = f"""
         <article class="goal-panel {'blocked' if blocked else ''}" data-goal-name="{g['name']}">
@@ -1226,10 +1195,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </article>
 """
         goal_panels += html
-
-    # Monthly data for Chart.js
-    monthly_labels_all = ",".join(f"'{uk_month(m)}'" for m in all_months)
-    monthly_values_all = ",".join(str(monthly[m]) for m in all_months)
 
     def _agent_dataset(counter: Counter):
         items = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
