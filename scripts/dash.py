@@ -2477,7 +2477,6 @@ def build_html(entries: list[dict], phase_info: dict,
             flex: 0 0 auto;
             white-space: nowrap;
         }}
-    }}
     /* Message icon — floats bottom-right, fades in on scroll */
     .msg-btn {{
         position: fixed;
