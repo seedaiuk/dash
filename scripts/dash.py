@@ -1000,6 +1000,34 @@ def build_html(entries: list[dict], phase_info: dict,
     live_period_keys_json = json.dumps(active_period_keys)
     live_period_labels_json = json.dumps(active_period_labels)
 
+    # --- Today's alerts: flag agents that are low or critical ---
+    today_entries = entries_on_date(entries, today_date)
+    alerts = []
+    for e in today_entries:
+        friction = int(e["friction"]) if e.get("friction") not in (None, "") else 0
+        status = (e.get("status") or "").strip().lower()
+        if friction >= 4 or status == "fail":
+            severity = "critical"
+        elif friction == 3 or status == "partial":
+            severity = "low"
+        else:
+            continue
+        dt = e.get("datetime")
+        dt_str = dt.strftime("%H:%M") if hasattr(dt, "strftime") else str(dt or "—")
+        alerts.append({
+            "agent": e.get("agent_name", "—"),
+            "node": e.get("agent_node", "—"),
+            "event": e.get("event", "—"),
+            "status": e.get("status", "—"),
+            "friction": friction,
+            "datetime": dt_str,
+            "severity": severity,
+        })
+    # Sort: critical first, then low, then by time desc
+    sev_order = {"critical": 0, "low": 1}
+    alerts.sort(key=lambda a: (sev_order.get(a["severity"], 99), a["datetime"]), reverse=False)
+    alerts_json = json.dumps(alerts)
+
     # Pre-compute goal probabilities for every live period so the agent
     # panels can update without a page reload when the user picks a range.
     goal_period_data: dict[str, list[dict]] = {}
@@ -2482,6 +2510,163 @@ def build_html(entries: list[dict], phase_info: dict,
     .top-btn:hover {{
         background: #1e3a8a;
     }}
+    /* Message icon — floats bottom-left */
+    .msg-btn {{
+        position: fixed;
+        left: 24px;
+        bottom: 24px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        transition: transform 0.2s, background 0.2s;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }}
+    .msg-btn:hover {{
+        background: #1e3a8a;
+        transform: scale(1.05);
+    }}
+    .msg-badge {{
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #dc2626;
+        color: #fff;
+        font-size: 0.65rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        box-shadow: 0 0 0 2px #fff;
+    }}
+    /* Alert panel — slides in from bottom-right */
+    .alert-panel {{
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-top-left-radius: 16px;
+        box-shadow: 0 -8px 24px rgba(0,0,0,0.12);
+        z-index: 1001;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }}
+    .alert-panel.open {{
+        transform: translateY(0);
+    }}
+    .alert-panel-header {{
+        padding: 16px;
+        border-bottom: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }}
+    .alert-panel-title {{
+        font-weight: 700;
+        font-size: 1rem;
+        color: #0f172a;
+    }}
+    .alert-panel-count {{
+        font-size: 0.75rem;
+        color: #64748b;
+        background: #e2e8f0;
+        padding: 2px 8px;
+        border-radius: 10px;
+    }}
+    .alert-close {{
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #64748b;
+        line-height: 1;
+        padding: 0;
+    }}
+    .alert-close:hover {{ color: #0f172a; }}
+    .alert-list {{
+        overflow-y: auto;
+        max-height: 60vh;
+        padding: 0;
+    }}
+    .alert-item {{
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }}
+    .alert-item:last-child {{ border-bottom: none; }}
+    .alert-item.critical {{ border-left: 4px solid #dc2626; }}
+    .alert-item.low {{ border-left: 4px solid #d97706; }}
+    .alert-item-head {{
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+    }}
+    .alert-agent {{
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 0.9rem;
+    }}
+    .alert-severity {{
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 8px;
+        letter-spacing: 0.05em;
+    }}
+    .alert-severity.critical {{
+        background: #fecaca;
+        color: #991b1b;
+    }}
+    .alert-severity.low {{
+        background: #fed7aa;
+        color: #9a3412;
+    }}
+    .alert-meta {{
+        display: flex;
+        gap: 12px;
+        font-size: 0.75rem;
+        color: #64748b;
+    }}
+    .alert-event {{
+        font-size: 0.85rem;
+        color: #334155;
+        margin: 0;
+    }}
+    .alert-empty {{
+        padding: 24px 16px;
+        text-align: center;
+        color: #64748b;
+        font-size: 0.9rem;
+    }}
+    .alert-empty {{ display: none; }}
+    .alert-panel.open .alert-empty {{ display: block; }}
+    .alert-panel.open:not(.has-alerts) .alert-list {{ display: none; }}
 </style>
 </head>
 <body>
@@ -2545,6 +2730,76 @@ def build_html(entries: list[dict], phase_info: dict,
                 }}
             }}, {{passive:true}});
         }})();
+    </script>
+
+    <!-- Message icon + alert panel logic -->
+    <script>
+        (function(){{
+            var btn = document.getElementById('msg-btn');
+            var panel = document.getElementById('alert-panel');
+            var badge = document.getElementById('msg-badge');
+            var list = document.getElementById('alert-list');
+            var empty = document.getElementById('alert-empty');
+            var countEl = document.getElementById('alert-count');
+            if (!btn || !panel) return;
+
+            function renderAlerts(){{
+                var alerts = todaysAlerts || [];
+                countEl.textContent = alerts.length;
+                if (alerts.length > 0) {{
+                    badge.style.display = 'flex';
+                    badge.textContent = alerts.length;
+                    panel.classList.add('has-alerts');
+                    list.style.display = '';
+                    empty.style.display = 'none';
+                    list.innerHTML = alerts.map(function(a){{
+                        var sevCls = a.severity;
+                        return '<div class="alert-item ' + sevCls + '">' +
+                            '<div class="alert-item-head">' +
+                            '<span class="alert-agent">' + escapeHtml(a.agent) + '</span>' +
+                            '<span class="alert-severity ' + sevCls + '">' + sevCls + '</span>' +
+                            '</div>' +
+                            '<div class="alert-meta">' +
+                            '<span>' + a.node + '</span>' +
+                            '<span>' + a.datetime + '</span>' +
+                            '<span>friction ' + a.friction + '</span>' +
+                            '</div>' +
+                            '<p class="alert-event">' + escapeHtml(a.event) + ' — status: ' + a.status + '</p>' +
+                            '</div>';
+                    }}).join('');
+                }} else {{
+                    badge.style.display = 'none';
+                    panel.classList.remove('has-alerts');
+                    list.style.display = 'none';
+                    empty.style.display = 'block';
+                }}
+            }}
+
+            function escapeHtml(text){{
+                if (!text) return '';
+                var div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }}
+
+            window.toggleAlerts = function(){{
+                var isOpen = panel.classList.contains('open');
+                if (isOpen) {{
+                    panel.classList.remove('open');
+                }} else {{
+                    renderAlerts();
+                    panel.classList.add('open');
+                }}
+            }};
+
+            // Close panel when clicking outside
+            document.addEventListener('click', function(e){{
+                if (!panel.classList.contains('open')) return;
+                if (!panel.contains(e.target) && e.target !== btn) {{
+                    panel.classList.remove('open');
+                }}
+            }});
+        }}());
     </script>
 
     <!-- Stats -->
@@ -2633,6 +2888,19 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- Back to top button -->
     <button class="top-btn" id="top-btn" aria-label="Back to top" onclick="window.scrollTo({{top:0, behavior:'smooth'}})">⬆️</button>
+
+    <!-- Message icon + alert panel -->
+    <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">💬</button>
+    <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
+    <div class="alert-panel" id="alert-panel">
+        <div class="alert-panel-header">
+            <span class="alert-panel-title">Today's Alerts</span>
+            <span class="alert-panel-count" id="alert-count">0</span>
+            <button class="alert-close" onclick="toggleAlerts()" aria-label="Close">×</button>
+        </div>
+        <div class="alert-list" id="alert-list"></div>
+        <div class="alert-empty" id="alert-empty">No alerts today ✅</div>
+    </div>
 </div>
 
 <script>
@@ -2741,6 +3009,7 @@ const goalPeriodData = {goal_period_json};
 const agentPeriodData = {agent_period_json};
 const arimaForecastData = {arima_forecast_json};
 const agentArimaPeriodData = {agent_arima_period_json};
+const todaysAlerts = {alerts_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
 const LIVE_PERIOD_LABELS = {live_period_labels_json};
