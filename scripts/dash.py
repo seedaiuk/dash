@@ -2478,38 +2478,6 @@ def build_html(entries: list[dict], phase_info: dict,
             white-space: nowrap;
         }}
     }}
-    /* Back to top button */
-    .top-btn {{
-        position: fixed;
-        right: 24px;
-        bottom: 24px;
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        background: #0f172a;
-        color: #ffffff;
-        border: none;
-        font-size: 1.5rem;
-        cursor: pointer;
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(20px);
-        transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        line-height: 1;
-    }}
-    .top-btn.show {{
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0);
-    }}
-    .top-btn:hover {{
-        background: #1e3a8a;
-    }}
     /* Message icon — floats bottom-left */
     .msg-btn {{
         position: fixed;
@@ -2717,21 +2685,6 @@ def build_html(entries: list[dict], phase_info: dict,
         }})();
     </script>
 
-    <!-- Back to top button: show when scrolled down -->
-    <script>
-        (function(){{
-            var btn = document.getElementById('top-btn');
-            if (!btn) return;
-            window.addEventListener('scroll', function(){{
-                if (window.scrollY > 200) {{
-                    btn.classList.add('show');
-                }} else {{
-                    btn.classList.remove('show');
-                }}
-            }}, {{passive:true}});
-        }})();
-    </script>
-
     <!-- Message icon + alert panel logic -->
     <script>
         (function(){{
@@ -2885,9 +2838,6 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
     </div>
-
-    <!-- Back to top button -->
-    <button class="top-btn" id="top-btn" aria-label="Back to top" onclick="window.scrollTo({{top:0, behavior:'smooth'}})">⬆️</button>
 
     <!-- Message icon + alert panel -->
     <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">💬</button>
