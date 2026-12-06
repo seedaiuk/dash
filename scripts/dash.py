@@ -247,6 +247,51 @@ def compute_goal_arima_forecasts(goals: list[dict], entries: list[dict],
     return forecasts
 
 
+def compute_goal_predictions(goals: list[dict], entries: list[dict],
+                             now: datetime, steps: int = 7,
+                             sort_results: bool = True) -> list[dict]:
+    """Wrap the predictive model together with ARIMA forecasting.
+
+    Each returned goal dict carries the probability fields from
+    compute_goal_probabilities plus ARIMA forecast fields computed on that
+    goal's matching entries:
+
+        forecast_available  — bool, whether a model could be fit (>=10 days)
+        forecast_next_day   — predicted entries for the next day
+        forecast_7d_total   — predicted entries over the next 7 days
+        forecast_trend      — "improving" / "declining" / "stable"
+
+    The forecast and the probability answer different questions (volume
+    trend vs completion likelihood) and are kept as separate fields so the
+    frontend can render both without one overwriting the other.
+    """
+    results = compute_goal_probabilities(goals, entries, now,
+                                         sort_results=sort_results)
+    arima_by_goal = compute_goal_arima_forecasts(goals, entries, steps=steps)
+    for g in results:
+        fc = arima_by_goal.get(g["name"])
+        if fc:
+            means = fc["forecast_mean"]
+            g["forecast_available"] = True
+            g["forecast_next_day"] = round(means[0])
+            g["forecast_7d_total"] = round(sum(means))
+            n_third = max(1, len(means) // 3)
+            first = sum(means[:n_third]) / n_third
+            last = sum(means[-n_third:]) / n_third
+            if last > first * 1.05:
+                g["forecast_trend"] = "improving"
+            elif last < first * 0.95:
+                g["forecast_trend"] = "declining"
+            else:
+                g["forecast_trend"] = "stable"
+        else:
+            g["forecast_available"] = False
+            g["forecast_next_day"] = None
+            g["forecast_7d_total"] = None
+            g["forecast_trend"] = None
+    return results
+
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
@@ -1012,11 +1057,11 @@ def build_html(entries: list[dict], phase_info: dict,
     # panels can update without a page reload when the user picks a range.
     goal_period_data: dict[str, list[dict]] = {}
     for key, _label, ents in period_defs:
-        goal_period_data[key] = compute_goal_probabilities(goals, ents, now,
-                                                           sort_results=False)
+        goal_period_data[key] = compute_goal_predictions(goals, ents, now,
+                                                     sort_results=False)
     # Always include the "All" period (all entries, unsorted for lookup)
-    goal_period_data["all"] = compute_goal_probabilities(goals, entries, now,
-                                                         sort_results=False)
+    goal_period_data["all"] = compute_goal_predictions(goals, entries, now,
+                                                       sort_results=False)
     # Include year ranges (y1-y4) so agent panels update when those periods are selected.
     # live_stats_data already contains them; compute goal data for the same periods.
     if entries:
@@ -1031,8 +1076,8 @@ def build_html(entries: list[dict], phase_info: dict,
                     _ents = entries_in_date_range(entries,
                                                   today_date - timedelta(days=_years * 365),
                                                   today_date)
-                    goal_period_data[_key] = compute_goal_probabilities(goals, _ents, now,
-                                                                        sort_results=False)
+                    goal_period_data[_key] = compute_goal_predictions(goals, _ents, now,
+                                                                      sort_results=False)
                 _years += 1
     goal_period_json = json.dumps(goal_period_data)
 
@@ -3216,8 +3261,8 @@ def main() -> None:
         "total_recent": len(recent),
     }
 
-    goal_results = compute_goal_probabilities(goals, entries, now)
-    print(f"Goal probabilities computed for {len(goal_results)} goals")
+    goal_results = compute_goal_predictions(goals, entries, now)
+    print(f"Goal predictions computed for {len(goal_results)} goals")
     for g in goal_results:
         print(f"  {g['name']}: {g['probability']:.0%} {'BLOCKED' if g['is_blocked'] else ''}")
 
