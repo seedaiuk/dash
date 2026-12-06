@@ -1062,6 +1062,58 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Header with logo */
     .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }}
+
+    /* Sticky date-range navbar — appears fixed once scrolled past the main header */
+    .top-navbar {{
+        position: relative;
+        z-index: 60;
+        background: #ffffff;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        box-shadow: var(--shadow);
+        width: 100%;
+        box-sizing: border-box;
+    }}
+    .top-navbar.fixed {{
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 60;
+    }}
+    .nav-spacer {{
+        display: none;
+        height: 56px;
+    }}
+    .top-navbar .live-range-wrap {{
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+    }}
+    .top-navbar .live-range-selector {{
+        gap: 6px;
+    }}
+    .top-navbar .range-btn {{
+        padding: 6px 10px;
+        font-size: 0.85rem;
+    }}
+    .logo-img-small {{
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        display: block;
+    }}
+    .top-navbar .logo-refresh {{
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 16px;
+    }}
     .logo-badge {{
         display: flex;
         align-items: center;
@@ -1077,6 +1129,14 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         align-items: center;
         gap: 0;
+    }}
+    .logo-img {{
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: opacity 0.2s ease;
+        display: block;
     }}
     .logo-refresh {{
         position: absolute;
@@ -2088,8 +2148,12 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Live range selector + stats -->
-    <div class="section">
+    <!-- Sticky date-range navbar — small logo + date range selector, fixed when scrolled past header -->
+    <div class="top-navbar" id="top-navbar">
+        <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
+            <img class="logo-img-small" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
+            <span class="logo-refresh" aria-label="Refresh">🔄</span>
+        </div>
         <div class="live-range-wrap" id="live-range-wrap">
             <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
             <div class="live-range-selector" id="live-range-selector">
@@ -2097,6 +2161,11 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
         </div>
+    </div>
+    <div class="nav-spacer" id="nav-spacer"></div>
+
+    <!-- Stats -->
+    <div class="section">
         <div class="grid" id="live-stats-grid"></div>
     </div>
 
@@ -2498,6 +2567,37 @@ document.addEventListener('DOMContentLoaded', () => {{
         }});
     }});
 }});
+
+// Sticky top navbar — fixed once scrolled past the main header; small logo + date range selector
+const topNavbar = document.getElementById('top-navbar');
+const navSpacer = document.getElementById('nav-spacer');
+const header = document.querySelector('.header');
+let navbarHeight = 0;
+
+function updateNavbarHeight() {{
+    navbarHeight = topNavbar ? topNavbar.offsetHeight : 0;
+    if (navSpacer) navSpacer.style.height = navbarHeight + 'px';
+}}
+
+function onScroll() {{
+    if (!topNavbar || !header || !navSpacer) return;
+    const headerBottom = header.offsetTop + header.offsetHeight;
+    if (window.scrollY > headerBottom - navbarHeight) {{
+        topNavbar.classList.add('fixed');
+        navSpacer.style.display = 'block';
+    }} else {{
+        topNavbar.classList.remove('fixed');
+        navSpacer.style.display = 'none';
+    }}
+}}
+
+window.addEventListener('scroll', onScroll);
+window.addEventListener('resize', () => {{
+    updateNavbarHeight();
+    onScroll();
+}});
+updateNavbarHeight();
+onScroll();
 
 // Chart panel toggle — click header to expand/collapse chart content
 function toggleChart(id) {{
