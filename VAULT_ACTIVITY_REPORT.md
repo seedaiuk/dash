@@ -197,7 +197,7 @@ The system has successfully transitioned from active load testing (Phase 2) and 
 
 ## Source Documentation
 
-This report references the SeedAI 7-Agent framework documentation at `H:\Shared drives\SeedAI/core/docs/`:
+This report references the SeedAI 7-Agent framework documentation at `C:\Users\vivobook\Projects\SeedAI\core/docs\`:
 - `phases.md` — Phase 1–4 definitions
 - `recovery.md` — Recovery tiers and re-entry protocol
 - `predictive.md` — Predictive generation mechanism and Bayesian-smoothed friction analysis

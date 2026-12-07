@@ -2,7 +2,7 @@
 """Shared 7-Agent node map and log-file rendering helpers.
 
 Single source of truth for the canonical Agent -> Node mapping. It mirrors
-H:/Shared drives/SeedAI/core/docs/agents/agent_*.md and the vault's CLAUDE.md
+C:/Users/vivobook/Projects/SeedAI/core/docs/agents/agent_*.md and the vault's CLAUDE.md
 guardrails, and is used by both scripts/migrate_csv.py and scripts/log_event.py
 so the two can never diverge on what constitutes a valid Agent/Node pair.
 """
@@ -44,7 +44,7 @@ CSV_COLUMNS = [
     "friction",
 ]
 
-DEFAULT_DATA = Path(r"H:/Shared drives/SeedAI/darren/data/log_master.csv")
+DEFAULT_DATA = Path(r"C:/Users/vivobook/Projects/SeedAI/darren/data/log_master.csv")
 DEFAULT_VAULT = Path(r"C:/Users/vivobook/Documents/Obsidian Vault")
 
 DATETIME_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d")

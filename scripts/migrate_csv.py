@@ -22,7 +22,7 @@ Usage:
     python scripts/migrate_csv.py [INPUT_CSV_OR_DIR] [VAULT_ROOT]
 
 Defaults:
-    INPUT   = H:/Shared drives/SeedAI/darren/data/log_master.csv
+    INPUT   = C:/Users/vivobook/Projects/SeedAI/darren/data/log_master.csv
     VAULT   = C:/Users/vivobook/Documents/Obsidian Vault
 """
 

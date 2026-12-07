@@ -28,7 +28,7 @@ adding signal.
 ## Canonical Agent -> Node map
 
 Source of truth: `scripts/seven_agent.py` (mirrors
-`H:/Shared drives/SeedAI/core/docs/agents/agent_*.md`).
+`C:/Users/vivobook/Projects/SeedAI/core/docs/agents/agent_*.md`).
 
 | Agent folder | Valid nodes |
 |---|---|
@@ -46,7 +46,7 @@ Log entries whose Agent/Node pair does not match the map cleanly live in
 
 ## Migration provenance
 
-Source CSV: `H:/Shared drives/SeedAI/darren/data/log_master.csv` (1673 rows,
+Source CSV: `C:/Users/vivobook/Projects/SeedAI/darren/data/log_master.csv` (1673 rows,
 9 columns: DateTime, AgentNumber, AgentName, AgentNode, Event, EventValue,
 EventMetric, Status, Friction). Migrated with `scripts/migrate_csv.py`; every
 row became `logs/<Agent>/<Node>/YYYY-MM-DD_HHMMSS_<slug>.md` with all columns

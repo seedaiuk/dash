@@ -2,9 +2,9 @@
 r"""
 dashboard.py — Generate a daily 7-Agent predictive dashboard HTML report.
 
-Reads goals from H:/Shared drives/SeedAI/darren/docs/goals.md and computes
+Reads goals from C:/Users/vivobook/Projects/SeedAI/darren/docs/goals.md and computes
 probability of completing each goal based on vault log records, using the
-predictive model from H:/Shared drives/SeedAI/core/docs/predictive.md.
+predictive model from C:/Users/vivobook/Projects/SeedAI/core/docs/predictive.md.
 
 Clean light theme. Each goal panel is self-contained: RAG probability ring,
 smoothed success rate, recent success rate, time-in-window, and entry counts
@@ -295,7 +295,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
 LOGS = VAULT / "logs"
-GOALS_FILE = Path(r"H:\Shared drives\SeedAI\darren\docs\goals.md")
+GOALS_FILE = Path(r"C:\Users\vivobook\Projects\SeedAI\darren\docs\goals.md")
 LOGO_FILE = VAULT / "scripts" / "logo.png"
 APPLE_TOUCH_ICON_FILE = VAULT / "scripts" / "apple-touch-icon.png"
 README_SRC = Path(r"C:\Users\vivobook\Projects\ingestion/README.md")
