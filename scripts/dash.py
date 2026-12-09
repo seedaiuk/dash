@@ -536,10 +536,6 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
         base_prob = (smoothed_success * (0.7 * data_confidence + 0.3)
                      + recent_success_rate * momentum_weight)
 
-        is_blocked = len(recent_hf) > 0
-        if is_blocked:
-            base_prob *= 0.4
-
         # Clamp to valid probability range (no artificial 99% cap — real values show through)
         prob = max(0.0, min(1.0, base_prob))
 
@@ -559,7 +555,7 @@ def compute_goal_probabilities(goals: list[dict], entries: list[dict],
             "target_end_date": goal["target_end_date"],
             "status": goal["status"],
             "friction_threshold": goal["friction_threshold"],
-            "is_blocked": is_blocked,
+            "is_blocked": False,
             "n": n,
             "successes": successes,
             "fails": fails,
@@ -1105,7 +1101,6 @@ def build_html(entries: list[dict], phase_info: dict,
     goal_panels = ""
     for gi, g in enumerate(goal_results):
         pct = g["probability"] * 100
-        blocked = g["is_blocked"]
         pc = p_color(g["probability"])
         agent_display_name = g.get("agent_name") or g["parent_node"].split(":")[1].strip().split("\\")[0].strip("`")
         agent_style = AGENT_CONFIG.get(agent_display_name, {"color": "#94a3b8", "accent": "#64748b", "icon": "📋"})
@@ -1125,11 +1120,6 @@ def build_html(entries: list[dict], phase_info: dict,
             </svg>
         </div>
         """
-
-        blocked_banner = (
-            f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4'
-            if blocked else ""
-        )
 
         # RAG status colour scale — 4 tiers (green / yellow-green / amber / red)
         if pct >= 75:
@@ -1156,15 +1146,13 @@ def build_html(entries: list[dict], phase_info: dict,
             bg_class = "panel-bg-verylow"
 
         html = f"""
-        <article class="goal-panel {'blocked' if blocked else ''}" data-goal-name="{g['name']}">
+        <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
                 </div>
                 <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
             </div>
-
-            {f'<div class="blocked-banner">⚠ Blocked — recent entry with friction ≥ 4</div>' if blocked else ''}
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
@@ -1350,73 +1338,29 @@ def build_html(entries: list[dict], phase_info: dict,
         min-height: 100vh;
     }}
 
-    .container {{ max-width: 1350px; margin: 0 auto; padding: 32px 24px; }}
+    .container {{ max-width: 1350px; margin: 0 auto; padding: 60px 24px 32px; }}
 
     /* Header with logo */
     .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }}
 
-    /* Sticky date-range navbar — appears fixed once scrolled past the main header */
-    .top-navbar {{
-        position: relative;
-        z-index: 60;
-        background: #ffffff;
-        border-bottom: 1px solid var(--border);
-        padding: 10px 24px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        box-shadow: var(--shadow);
-        width: 100%;
-        box-sizing: border-box;
-    }}
-    .top-navbar.fixed {{
+    /* Fixed date panel at top — time/date + refresh, stays visible while scrolling */
+    .date-panel {{
         position: fixed;
         top: 0;
         left: 0;
         right: 0;
-        width: 100%;
-        z-index: 60;
-    }}
-    .nav-spacer {{
-        display: none;
-        height: 56px;
-    }}
-    .top-navbar .live-range-wrap {{
-        flex: 1;
-        min-width: 0;
-        margin: 0;
-    }}
-    .top-navbar .live-range-selector {{
-        gap: 6px;
-    }}
-    .top-navbar .range-btn {{
-        padding: 6px 10px;
-        font-size: 0.85rem;
-    }}
-    .logo-img-small {{
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-        display: block;
-    }}
-    .top-navbar .logo-refresh {{
-        position: absolute;
-        inset: 0;
-        display: none;
+        z-index: 70;
+        background: #ffffff;
+        border-bottom: 1px solid var(--border);
+        padding: 8px 24px;
+        display: flex;
+        justify-content: space-between;
         align-items: center;
-        justify-content: center;
-        font-size: 22px;
-        line-height: 1;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        background: rgba(16, 185, 129, 0.12);
-        color: #10b981;
-        animation: logo-spin 6s linear infinite;
+        box-shadow: var(--shadow);
+        box-sizing: border-box;
     }}
-    .logo-wrap:hover .logo-img-small {{ opacity: 0; }}
-    .logo-wrap:hover .logo-refresh {{ display: flex; }}
+    .date-time {{ color: var(--muted); font-size: 0.875rem; font-weight: 600; }}
+    .date-refresh {{ cursor: pointer; font-size: 1.25rem; line-height: 1; }}
     .logo-badge {{
         display: flex;
         align-items: center;
@@ -1522,21 +1466,13 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 20px;
         box-shadow: var(--shadow);
     }}
-    /* Primary Success Rate card — larger, with RAG circle ring */
+    /* All stat panels same size as Success Rate — large, centered */
     .stat-card--primary {{
-        padding: 34px 26px;
+        padding: 30px 24px;
         text-align: center;
     }}
     .stat-card--primary .stat-value {{
         font-size: 2rem;
-    }}
-    /* Compact supporting cards — smaller */
-    .stat-card--compact {{
-        padding: 14px;
-        text-align: center;
-    }}
-    .stat-card--compact .stat-value {{
-        font-size: 1.15rem;
     }}
     .stat-value.changed {{ color: var(--accent); animation: stat-pulse 0.6s ease; }}
     @keyframes stat-pulse {{
@@ -1638,13 +1574,6 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--text);
     }}
     .goal-panel:hover {{ box-shadow: var(--shadow-hover); }}
-    .goal-panel.blocked {{ border-color: #fca5a5; }}
-    .goal-panel.blocked::before {{
-        content: '';
-        position: absolute;
-        top: 0; left: 0; right: 0; height: 4px;
-        background: var(--danger);
-    }}
     /* Goal panels use plain white background — no RAG gradient on agent name panels */
 
     .panel-header {{
@@ -1675,19 +1604,6 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 8px;
         border: 1px solid;
     }}
-    .blocked-banner {{
-        width: 100%;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--danger);
-        background: #fee2e2;
-        padding: 6px 12px;
-        border-radius: 8px;
-        border: 1px solid #fecaca;
-        margin: 0 0 10px 0;
-        text-align: left;
-    }}
-
     .panel-title {{ font-size: 1.15rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -0.01em; text-align: center; }}
 
     .panel-meta {{
@@ -2658,40 +2574,26 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</p>
             </div>
         </div>
     </div>
 
-    <!-- Sticky date-range navbar — small logo + date range selector, fixed when scrolled past header -->
-    <div class="top-navbar" id="top-navbar">
-        <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
-            <img class="logo-img-small" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
-            <span class="logo-refresh" aria-label="Refresh">🔄</span>
-        </div>
-        <div class="live-range-wrap" id="live-range-wrap">
-            <button class="live-range-nav-btn" aria-label="Previous ranges" id="live-range-prev">‹</button>
-            <div class="live-range-selector" id="live-range-selector">
-                {live_range_buttons}
-            </div>
-            <button class="live-range-nav-btn" aria-label="Next ranges" id="live-range-next">›</button>
-        </div>
+    <!-- Fixed date panel at top — time/date + refresh, stays visible while scrolling -->
+    <div class="date-panel" id="date-panel">
+        <div class="date-time"><strong id="date-time-clock">{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</div>
+        <div class="date-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
     </div>
-    <div class="nav-spacer" id="nav-spacer"></div>
-
-    <!-- Apply sticky navbar state immediately so it never flashes on load/refresh -->
     <script>
-        (function() {{
-            var tn = document.getElementById('top-navbar');
-            var ns = document.getElementById('nav-spacer');
-            var header = document.querySelector('.header');
-            if (!tn || !ns || !header) return;
-            var nh = tn.offsetHeight;
-            ns.style.height = nh + 'px';
-            if (window.scrollY > header.offsetTop + header.offsetHeight - nh) {{
-                tn.classList.add('fixed');
-                ns.style.display = 'block';
+        (function(){{
+            var clock = document.getElementById('date-time-clock');
+            if (!clock) return;
+            function pad(n) {{ return n < 10 ? '0' + n : n; }}
+            function update(){{
+                var now = new Date();
+                clock.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
             }}
+            update();
+            setInterval(update, 60000);
         }})();
     </script>
 
@@ -3069,10 +2971,6 @@ function updateGoalPanels(period) {{
             }}
             if (tiwText) tiwText.textContent = (g.time_factor * 100).toFixed(0) + '%';
         }}
-        // Blocked banner
-        var banner = panel.querySelector('.blocked-banner');
-        if (g.is_blocked && banner) banner.style.display = 'block';
-        if (!g.is_blocked && banner) banner.style.display = 'none';
         // Agent chip color
         var chip = panel.querySelector('.agent-chip');
         if (chip) chip.style.background = pc + '12';
@@ -3103,13 +3001,13 @@ function renderLiveStats() {{
         + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#0f172a">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
-    // Success Rate first (primary, larger, with ring), then the three compact supporting cards
+    // All four stat panels at the same size as Success Rate
     const cards = [
         {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
-        {{ kind: 'compact', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
-        {{ kind: 'compact', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
-        {{ kind: 'compact', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
+        {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
+        {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
+        {{ kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
     ];
     cards.forEach(function(c) {{
         var card = document.createElement('div');
@@ -3265,7 +3163,8 @@ function setLivePeriod(period) {{
     livePeriod = period;
     sessionStorage.setItem('dash_period', period);
     document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{ b.classList.remove('active'); }});
-    document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]').classList.add('active');
+    var activeBtn = document.querySelector('#live-range-selector .range-btn[data-period="' + period + '"]');
+    if (activeBtn) activeBtn.classList.add('active');
     renderLiveStats();
     updateGoalPanels(period);
     setAgentRange(period);
@@ -3274,19 +3173,28 @@ function setLivePeriod(period) {{
 }}
 
 function updateLiveNav() {{
+    var prev = document.getElementById('live-range-prev');
+    var next = document.getElementById('live-range-next');
+    if (!prev || !next) return;
     var idx = LIVE_PERIODS.indexOf(livePeriod);
-    document.getElementById('live-range-prev').disabled = idx <= 0;
-    document.getElementById('live-range-next').disabled = idx >= LIVE_PERIODS.length - 1;
+    prev.disabled = idx <= 0;
+    next.disabled = idx >= LIVE_PERIODS.length - 1;
 }}
 
-document.getElementById('live-range-prev').addEventListener('click', function() {{
-    var idx = Math.max(0, LIVE_PERIODS.indexOf(livePeriod) - 1);
-    setLivePeriod(LIVE_PERIODS[idx]);
-}});
-document.getElementById('live-range-next').addEventListener('click', function() {{
-    var idx = Math.min(LIVE_PERIODS.length - 1, LIVE_PERIODS.indexOf(livePeriod) + 1);
-    setLivePeriod(LIVE_PERIODS[idx]);
-}});
+var prevBtn = document.getElementById('live-range-prev');
+var nextBtn = document.getElementById('live-range-next');
+if (prevBtn) {{
+    prevBtn.addEventListener('click', function() {{
+        var idx = Math.max(0, LIVE_PERIODS.indexOf(livePeriod) - 1);
+        setLivePeriod(LIVE_PERIODS[idx]);
+    }});
+}}
+if (nextBtn) {{
+    nextBtn.addEventListener('click', function() {{
+        var idx = Math.min(LIVE_PERIODS.length - 1, LIVE_PERIODS.indexOf(livePeriod) + 1);
+        setLivePeriod(LIVE_PERIODS[idx]);
+    }});
+}}
 document.querySelectorAll('#live-range-selector .range-btn').forEach(function(btn) {{
     btn.addEventListener('click', function() {{ setLivePeriod(btn.dataset.period); }});
 }});
@@ -3383,40 +3291,6 @@ document.addEventListener('DOMContentLoaded', () => {{
         }});
     }});
 }});
-
-// Sticky top navbar — fixed once scrolled past the main header; small logo + date range selector
-const topNavbar = document.getElementById('top-navbar');
-const navSpacer = document.getElementById('nav-spacer');
-const header = document.querySelector('.header');
-let navbarHeight = 0;
-
-function updateNavbarHeight() {{
-    navbarHeight = topNavbar ? topNavbar.offsetHeight : 0;
-    if (navSpacer) navSpacer.style.height = navbarHeight + 'px';
-}}
-
-function onScroll() {{
-    if (!topNavbar || !header || !navSpacer) return;
-    const headerBottom = header.offsetTop + header.offsetHeight;
-    if (window.scrollY > headerBottom - navbarHeight) {{
-        topNavbar.classList.add('fixed');
-        navSpacer.style.display = 'block';
-    }} else {{
-        topNavbar.classList.remove('fixed');
-        navSpacer.style.display = 'none';
-    }}
-}}
-
-window.addEventListener('scroll', onScroll);
-window.addEventListener('resize', () => {{
-    updateNavbarHeight();
-    onScroll();
-}});
-updateNavbarHeight();
-onScroll();
-// Re-evaluate after native scroll restoration settles so the sticky navbar
-// stays fixed across a refresh instead of disappearing (like the header).
-setTimeout(() => {{ onScroll(); }}, 100);
 
 // Chart panel toggle — click header to expand/collapse chart content
 function toggleChart(id) {{
