@@ -1523,7 +1523,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* Primary Success Rate card — larger, with RAG circle ring */
     .stat-card--primary {{
-        padding: 28px 22px;
+        padding: 34px 26px;
         text-align: center;
     }}
     .stat-card--primary .stat-value {{
@@ -3092,14 +3092,14 @@ function renderLiveStats() {{
     // Success rate RAG circle ring for the primary (first) card
     var pct = d.successRate;
     var pc = pColor(pct / 100);
-    var size = 64, r = 24, strokeW = 10, cx = 32, cy = 32;
+    var size = 104, r = 40, strokeW = 13, cx = 52, cy = 52;
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
-    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 10px auto;">'
+    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 14px auto;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#e2e8f0" stroke-width="' + strokeW + '" fill="none"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" fill="#0f172a">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#0f172a">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // Success Rate first (primary, larger, with ring), then the three compact supporting cards
@@ -3116,7 +3116,9 @@ function renderLiveStats() {{
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#64748b;margin-top:2px;">' + c.fc + '</div>' : '';
         var inner = '';
         if (c.html) inner += c.html;
-        inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>' + fcHtml;
+        // Primary card shows its percentage inside the SVG ring — don't duplicate it below.
+        if (!c.html) inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
+        inner += '<div class="stat-label">' + c.label + '</div>' + fcHtml;
         card.innerHTML = inner;
         grid.appendChild(card);
     }});

@@ -216,7 +216,7 @@
     }
     /* Primary Success Rate card — larger, with RAG circle ring */
     .stat-card--primary {
-        padding: 28px 22px;
+        padding: 34px 26px;
         text-align: center;
     }
     .stat-card--primary .stat-value {
@@ -1350,7 +1350,7 @@
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>21:08</strong> 09/12/2026</p>
+                <p><strong>21:12</strong> 09/12/2026</p>
             </div>
         </div>
     </div>
@@ -3860,7 +3860,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 09/12/2026 21:08 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 09/12/2026 21:12 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
         </div>
     </div>
 
@@ -4267,14 +4267,14 @@ function renderLiveStats() {
     // Success rate RAG circle ring for the primary (first) card
     var pct = d.successRate;
     var pc = pColor(pct / 100);
-    var size = 64, r = 24, strokeW = 10, cx = 32, cy = 32;
+    var size = 104, r = 40, strokeW = 13, cx = 52, cy = 52;
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
-    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 10px auto;">'
+    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 14px auto;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#e2e8f0" stroke-width="' + strokeW + '" fill="none"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" fill="#0f172a">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#0f172a">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // Success Rate first (primary, larger, with ring), then the three compact supporting cards
@@ -4291,7 +4291,9 @@ function renderLiveStats() {
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#64748b;margin-top:2px;">' + c.fc + '</div>' : '';
         var inner = '';
         if (c.html) inner += c.html;
-        inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>' + fcHtml;
+        // Primary card shows its percentage inside the SVG ring — don't duplicate it below.
+        if (!c.html) inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
+        inner += '<div class="stat-label">' + c.label + '</div>' + fcHtml;
         card.innerHTML = inner;
         grid.appendChild(card);
     });
