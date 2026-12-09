@@ -298,8 +298,6 @@ LOGS = VAULT / "logs"
 GOALS_FILE = Path(r"C:\Users\vivobook\Projects\SeedAI\darren\docs\goals.md")
 LOGO_FILE = VAULT / "scripts" / "logo.png"
 APPLE_TOUCH_ICON_FILE = VAULT / "scripts" / "apple-touch-icon.png"
-README_SRC = Path(r"C:\Users\vivobook\Projects\ingestion/README.md")
-
 # Predictive model constants from predictive.md
 GLOBAL_BASELINE_FAILURE = 0.16
 PSEUDOCOUNT_WEIGHT = 5
@@ -355,9 +353,7 @@ USER_STATED_PHASE = "Phase 2: Load Test (end)"
 LOGS_CHANGELOG: list[str] = [
     "Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied",
     "Live range selector dynamically generated from data availability; All option added; year increments after 6 months",
-    "README converted to HTML with index.html-style header, logo palette colors, and header emojis",
-    "ReadMe content embedded in dashboard with collapsible emoji heading panels",
-    "Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view",
+    "Agent panels, charts, and sections made collapsible for cleaner mobile/tablet view",
 ]
 
 AGENT_CONFIG = {
