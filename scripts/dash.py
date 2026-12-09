@@ -1302,6 +1302,7 @@ def build_html(entries: list[dict], phase_info: dict,
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>7-Agent > Darren</title>
@@ -3273,6 +3274,11 @@ function toggleChart(id) {{
 
 </script>
 
+<script>
+		if ("serviceWorker" in navigator) {{
+			navigator.serviceWorker.register("./service-worker.js", {{ scope: "./" }});
+		}}
+	</script>
 </body>
 </html>
 """
