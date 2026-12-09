@@ -1162,7 +1162,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        {mini_ring(g['confidence'] * 100)}
+                        {mini_ring(g['confidence'] * 100, 17)}
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
@@ -2982,7 +2982,7 @@ function renderLiveStats() {{
     const cards = [
         {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
-        {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
+        {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: fcNext ? '5%' : '' }},
         {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
         {{ kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
     ];
