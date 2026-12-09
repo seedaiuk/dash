@@ -1258,17 +1258,14 @@ def build_html(entries: list[dict], phase_info: dict,
         to {{ opacity: 1; transform: translateY(0); }}
     }}
     .phase-badge {{
-        display: block;
         align-items: center;
         gap: 8px;
-        padding: 7px 16px;
+        padding: 6px 14px;
         border-radius: 20px;
         font-size: 0.875rem;
         font-weight: 600;
-        margin-left: auto;
-        margin-right: auto;
-        position: relative;
         max-width: fit-content;
+        display: inline-flex;
     }}
     .phase-2 {{ background: #fdf3e3; color: #d97706; border: 1px solid #fdba74; }}
 
@@ -2245,7 +2242,7 @@ def build_html(entries: list[dict], phase_info: dict,
 </head>
 <body>
 <div class="container">
-    <!-- Fixed top navigation bar — logo + title at start, date/time + refresh, stays visible while scrolling -->
+    <!-- Fixed top navigation bar — logo + title at start, build timestamp + phase, refresh at right, stays visible while scrolling -->
     <nav class="top-nav" id="top-nav">
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
@@ -2254,24 +2251,12 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:#1e3a8a;">Darren</span></div>
-                <div class="nav-title-sub"><strong id="date-time-clock">{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</div>
+                <div class="nav-title-sub"><strong>{(build_timestamp or now_london).strftime('%d/%m/%Y %H:%M')}</strong> <span class="build-tz">(London)</span></div>
             </div>
         </div>
+        <div class="phase-badge phase-{phase_key}">{phase_info['name']}</div>
         <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
     </nav>
-    <script>
-        (function(){{
-            var clock = document.getElementById('date-time-clock');
-            if (!clock) return;
-            function pad(n) {{ return n < 10 ? '0' + n : n; }}
-            function update(){{
-                var now = new Date();
-                clock.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
-            }}
-            update();
-            setInterval(update, 60000);
-        }})();
-    </script>
 
     <!-- Message icon + alert panel logic -->
     <script>
@@ -2405,11 +2390,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div id="agent-forecast-container"></div>
             </div>
         </div>
-
-    <!-- Phase panel moved to bottom above footer -->
-    <div class="phase-badge phase-{phase_key}" style="margin-top:24px;">
-        {phase_info['name']}
-    </div>
 
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
