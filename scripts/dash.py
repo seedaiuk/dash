@@ -2976,7 +2976,7 @@ const LIVE_PERIOD_LABELS = {live_period_labels_json};
 // Auto-refresh interval for the remote index.html. Full page reload (like the
 // manual refresh) so inline scripts and the sticky navbar re-initialise cleanly
 // without the DOM-swap that used to break panels below the date bar.
-const AUTO_REFRESH_MS = 10 * 1000; // 10 seconds
+const AUTO_REFRESH_MS = 10 * 60 * 1000; // 10 minutes
 // Restore the selected date range across refreshes
 let livePeriod = sessionStorage.getItem('dash_period');
 if (!LIVE_PERIODS.includes(livePeriod)) livePeriod = LIVE_PERIODS[0];

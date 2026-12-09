@@ -1350,7 +1350,7 @@
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>21:46</strong> 09/12/2026</p>
+                <p><strong>21:47</strong> 09/12/2026</p>
             </div>
         </div>
     </div>
@@ -3781,7 +3781,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 09/12/2026 21:46 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 09/12/2026 21:47 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> README converted to HTML with index.html-style header, logo palette colors, and header emojis</li><li><strong>Change:</strong> ReadMe content embedded in dashboard with collapsible emoji heading panels</li><li><strong>Change:</strong> Agent panels, charts, and ReadMe sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
         </div>
     </div>
 
@@ -4071,7 +4071,7 @@ const LIVE_PERIOD_LABELS = ["Today", "Yesterday", "This Week", "Last Week", "Las
 // Auto-refresh interval for the remote index.html. Full page reload (like the
 // manual refresh) so inline scripts and the sticky navbar re-initialise cleanly
 // without the DOM-swap that used to break panels below the date bar.
-const AUTO_REFRESH_MS = 10 * 1000; // 10 seconds
+const AUTO_REFRESH_MS = 10 * 60 * 1000; // 10 minutes
 // Restore the selected date range across refreshes
 let livePeriod = sessionStorage.getItem('dash_period');
 if (!LIVE_PERIODS.includes(livePeriod)) livePeriod = LIVE_PERIODS[0];
