@@ -1399,10 +1399,6 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.12);
         color: #10b981;
-        animation: logo-spin 6s linear infinite;
-    }}
-    @keyframes logo-spin {{
-        to {{ transform: rotate(360deg); }}
     }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
@@ -1451,20 +1447,19 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 16px;
         padding: 20px;
         box-shadow: var(--shadow);
+        min-height: 210px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
     }}
     /* All stat panels same size as Success Rate — large, centered */
     .stat-card--primary {{
         padding: 30px 24px;
         text-align: center;
+        min-height: 210px;
     }}
     .stat-card--primary .stat-value {{
         font-size: 2rem;
-    }}
-    .stat-value.changed {{ color: var(--accent); animation: stat-pulse 0.6s ease; }}
-    @keyframes stat-pulse {{
-        0% {{ transform: scale(1); color: var(--text); }}
-        50% {{ transform: scale(1.15); color: var(--accent); }}
-        100% {{ transform: scale(1); color: var(--text); }}
     }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
     .stat-forecast {{ font-size: 0.72rem; color: #64748b; margin-top: 4px; }}
@@ -1646,10 +1641,10 @@ def build_html(entries: list[dict], phase_info: dict,
     .side-stats .stat-item.half .stat-label {{ font-size: 0.58rem; line-height: 1.15; }}
     .mini-ring {{ display: flex; align-items: center; justify-content: center; }}
     .mini-ring svg {{ margin: 0 auto 4px auto; }}
-    .mini-ring circle {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
+    .mini-ring circle {{ transition: none; }}
     .prob-ring {{ text-align: center; }}
     .ring-bg {{ transition: stroke 0.3s ease; }}
-    .ring-fill {{ transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease; }}
+    .ring-fill {{ transition: none; }}
     .stat-item {{ text-align: center; }}
     .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
@@ -3258,21 +3253,6 @@ function refreshDashboard() {{
         location.reload();
     }}, 300);
 }}
-
-// Page-load animation: fade in + animate stat values and SVG rings to their
-// figures so every refresh feels dynamic.
-document.addEventListener('DOMContentLoaded', () => {{
-    // Animate probability rings and mini rings from empty to final value
-    document.querySelectorAll('.ring-fill, .mini-ring circle').forEach(ring => {{
-        const d = parseFloat(ring.getAttribute('stroke-dasharray') || '0');
-        if (!d || isNaN(d)) return;
-        const current = parseFloat(ring.getAttribute('stroke-dashoffset') || '0');
-        ring.setAttribute('stroke-dashoffset', d);
-        requestAnimationFrame(() => {{
-            ring.setAttribute('stroke-dashoffset', current);
-        }});
-    }});
-}});
 
 // Chart panel toggle — click header to expand/collapse chart content
 function toggleChart(id) {{
