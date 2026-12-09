@@ -295,8 +295,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
 LOGS = VAULT / "logs"
 GOALS_FILE = Path(r"C:\Users\vivobook\Projects\SeedAI\darren\docs\goals.md")
-LOGO_FILE = VAULT / "scripts" / "logo.png"
-APPLE_TOUCH_ICON_FILE = VAULT / "scripts" / "apple-touch-icon.png"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+LOGO_FILE = PROJECT_ROOT / "media" / "logo.png"
+APPLE_TOUCH_ICON_FILE = PROJECT_ROOT / "media" / "apple-touch-icon.png"
+FAVICON_FILE = PROJECT_ROOT / "media" / "favicon.ico"
 # Predictive model constants from predictive.md
 GLOBAL_BASELINE_FAILURE = 0.16
 PSEUDOCOUNT_WEIGHT = 5
@@ -1138,9 +1140,9 @@ def build_html(entries: list[dict], phase_info: dict,
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>7-Agent > Darren</title>
-<link rel="icon" type="image/png" href="logo.png">
-<link rel="shortcut icon" href="favicon.ico">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="media/logo.png">
+<link rel="shortcut icon" href="media/favicon.ico">
+<link rel="apple-touch-icon" href="media/apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -2966,12 +2968,10 @@ def publish_github_pages(html: str) -> None:
     GITHUB_PAGES_DIR.mkdir(parents=True, exist_ok=True)
     GITHUB_PAGES_INDEX.write_text(html, encoding="utf-8")
     print(f"Written: {GITHUB_PAGES_INDEX}")
-    _copy_asset(LOGO_FILE, GITHUB_PAGES_DIR)
-    # favicon.ico shortcut icon referenced in HTML — copy logo as favicon
-    favicon_dest = GITHUB_PAGES_DIR / "favicon.ico"
-    favicon_dest.write_bytes(LOGO_FILE.read_bytes())
-    print(f"Written: {favicon_dest}")
-    _copy_asset(APPLE_TOUCH_ICON_FILE, GITHUB_PAGES_DIR)
+    media_dir = GITHUB_PAGES_DIR / "media"
+    _copy_asset(LOGO_FILE, media_dir)
+    _copy_asset(FAVICON_FILE, media_dir)
+    _copy_asset(APPLE_TOUCH_ICON_FILE, media_dir)
     print("GitHub Pages output ready — commit and push to publish.")
 
 

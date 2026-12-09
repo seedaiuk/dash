@@ -3,9 +3,9 @@ const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo.png",
-  "./apple-touch-icon.png",
-  "./favicon.ico",
+  "./media/logo.png",
+  "./media/apple-touch-icon.png",
+  "./media/favicon.ico",
 ];
 
 self.addEventListener("install", (event) => {
