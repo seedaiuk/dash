@@ -1201,7 +1201,23 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-title-main {{ font-size: 1.15rem; font-weight: 800; color: #0f172a; white-space: nowrap; }}
     .nav-title-main span {{ color: #1e3a8a; }}
     .nav-title-sub {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
-    .nav-refresh {{ cursor: pointer; font-size: 1.25rem; line-height: 1; }}
+    .nav-refresh {{
+        cursor: pointer;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        line-height: 1;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        transition: transform 0.3s ease;
+    }}
+    .nav-refresh:hover {{
+        transform: rotate(180deg);
+    }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
         .nav-title-main {{ font-size: 1rem; }}
