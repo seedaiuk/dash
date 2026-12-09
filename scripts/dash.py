@@ -2641,10 +2641,36 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong>{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</p>
+                <p><strong><span id="live-time">--:--</span></strong> <span id="live-date">--/--/----</span></p>
             </div>
         </div>
     </div>
+
+    <!-- Live header clock — always shows current London time regardless of build time -->
+    <script>
+        (function(){{
+            function tick(){{
+                try {{
+                    var s = new Date().toLocaleString('en-GB', {{
+                        timeZone: 'Europe/London',
+                        hour12: false,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    }});
+                    var parts = s.split(', ');
+                    var tEl = document.getElementById('live-time');
+                    var dEl = document.getElementById('live-date');
+                    if (tEl) tEl.textContent = parts[1];
+                    if (dEl) dEl.textContent = parts[0];
+                }} catch (e) {{}}
+            }}
+            tick();
+            setInterval(tick, 1000);
+        }})();
+    </script>
 
     <!-- Sticky date-range navbar — small logo + date range selector, fixed when scrolled past header -->
     <div class="top-navbar" id="top-navbar">
