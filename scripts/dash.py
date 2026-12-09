@@ -970,7 +970,8 @@ def build_html(entries: list[dict], phase_info: dict,
             active_period_keys.append(key)
             active_period_labels.append(label)
 
-    # After 6 months of data, switch to 1-year increments (capped at 4 years max)
+    # After 6 months of data, add the 1-year option only (2-4 years removed
+    # to keep the top date panel compact).
     if entries:
         oldest_dt = min(e["datetime"] for e in entries)
         # oldest_dt is naive (from strptime); make it London-aware for subtraction
@@ -978,7 +979,7 @@ def build_html(entries: list[dict], phase_info: dict,
         days_old = (now_london - oldest_dt).days
         if days_old > 179:
             years = 1
-            while years <= 4 and years * 365 <= days_old:
+            while years <= 1 and years * 365 <= days_old:
                 key = f"y{years}"
                 label = f"{years} Year" if years == 1 else f"{years} Years"
                 ents = entries_in_date_range(entries, today_date - timedelta(days=years * 365), today_date)
