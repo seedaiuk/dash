@@ -20,7 +20,6 @@ Publish to GitHub Pages (free, recommended):
 from __future__ import annotations
 
 import base64
-import html as html_mod
 import json
 import re
 import sys
@@ -592,172 +591,10 @@ def uk_month(ym: str) -> str:
     except Exception:
         return ym
 
-def markdown_to_html(text: str) -> str:
-    """Convert Markdown to HTML (subset needed for this README).
-
-    Handles headings, bold, links, images, inline code, fenced code blocks,
-    tables, horizontal rules, bullet lists, and paragraphs. Existing raw HTML
-    (e.g. the emoji <span>) is preserved.
-    """
-    # Preserve existing raw HTML blocks (e.g. the emoji <span>)
-    html_blocks: dict[str, str] = {}
-
-    def _extract_html(match: re.Match) -> str:
-        key = f"__HTML_BLOCK_{len(html_blocks)}__"
-        html_blocks[key] = match.group(0)
-        return key
-
-    text = re.sub(r"<[^>]+>", _extract_html, text)
-
-    def _inline(t: str) -> str:
-        t = html_mod.escape(t)
-        t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
-        # Images must run BEFORE links so ![alt](url) inside [![alt](img)](link) is handled first
-        t = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1">', t)
-        t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', t)
-        t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
-        return t
-
-    lines = text.split("\n")
-    out: list[str] = []
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-
-        # Fenced code block
-        if line.strip().startswith("```"):
-            code_lines: list[str] = []
-            i += 1
-            while i < len(lines) and not lines[i].strip().startswith("```"):
-                code_lines.append(lines[i])
-                i += 1
-            i += 1  # skip closing ```
-            out.append("<pre><code>" + html_mod.escape("\n".join(code_lines)) + "</code></pre>")
-            out.append("")
-            continue
-
-        # Horizontal rule
-        if line.strip() == "---":
-            out.append("<hr>")
-            i += 1
-            continue
-
-        # Table
-        if "|" in line and line.strip().startswith("|"):
-            rows: list[str] = []
-            while i < len(lines) and "|" in lines[i] and lines[i].strip().startswith("|"):
-                rows.append(lines[i])
-                i += 1
-            html_rows = ["<table>"]
-            for j, row in enumerate(rows):
-                cells = [c.strip() for c in row.strip("|").split("|")]
-                if j == 1 and all(c.strip().lstrip("-").strip() == "" for c in cells):
-                    continue  # separator row
-                tag = "th" if j == 0 else "td"
-                html_rows.append(
-                    "<tr>" + "".join(f"<{tag}>{_inline(c)}</{tag}>" for c in cells) + "</tr>"
-                )
-            html_rows.append("</table>")
-            out.append("\n".join(html_rows))
-            out.append("")
-            continue
-
-        # Heading
-        if line.startswith("#"):
-            level = len(line) - len(line.lstrip("#"))
-            out.append(f"<h{level}>{_inline(line[level:].strip())}</h{level}>")
-            i += 1
-            continue
-
-        # Bullet list
-        if line.strip().startswith("- "):
-            items: list[str] = []
-            while i < len(lines) and lines[i].strip().startswith("- "):
-                items.append(_inline(lines[i].strip()[2:]))
-                i += 1
-            out.append("<ul>" + "".join(f"<li>{item}</li>" for item in items) + "</ul>")
-            out.append("")
-            continue
-
-        # Blank line
-        if line.strip() == "":
-            out.append("")
-            i += 1
-            continue
-
-        # Paragraph
-        para = [line]
-        i += 1
-        while i < len(lines) and lines[i].strip() and not lines[i].startswith("#") and not lines[i].strip().startswith("- ") and "|" not in lines[i] and lines[i].strip() != "---" and not lines[i].strip().startswith("```"):
-            para.append(lines[i])
-            i += 1
-        out.append("<p>" + _inline(" ".join(para)) + "</p>")
-        out.append("")
-
-    html_text = "\n".join(out)
-    for key, val in html_blocks.items():
-        html_text = html_text.replace(key, val)
-
-    return html_text
-
-
-def wrap_readme_sections(html_text: str) -> str:
-    """Wrap each <h2> heading section of the converted README in a collapsible
-    panel (icon card + toggleable content below), matching the parent ReadMe
-    panel style. Returns the HTML with sub-section panels."""
-    # Split on h2 opening tags, keeping the delimiter
-    chunks = re.split(r"(?=<h2[^>]*>)", html_text)
-
-    result: list[str] = []
-    section_idx = 0
-    section_opened = False  # tracks whether current open section needs closing
-
-    for chunk in chunks:
-        if not chunk.strip():
-            continue
-
-        # Close previous section's two divs before opening a new one
-        if section_opened:
-            result.append("</div></div>")  # close sub-content, close subsection
-
-        if re.match(r"<h2[^>]*>", chunk):
-            m = re.match(r"(<h2[^>]*>.*?</h2>)", chunk, re.DOTALL)
-            heading_html = m.group(1) if m else chunk
-            rest = chunk[m.end():] if m else ""
-            heading_text = re.sub(r"<[^>]+>", "", heading_html).strip()
-            # Skip "Recent Runs" section — it belongs in the Logs panel instead
-            if "Recent Runs" in heading_text:
-                continue  # don't open a section, don't close anything
-        else:
-            heading_html = ""
-            rest = chunk
-            heading_text = "Overview"
-
-        result.append(
-            f"""
-        <div class="readme-subsection">
-            <div class="readme-sub-toggle" onclick="toggleReadmeSub('readme-sub-{section_idx}')">
-                <span class="readme-sub-label">{heading_text}</span>
-                <span class="readme-sub-arrow" id="readme-sub-arrow-{section_idx}">▼</span>
-            </div>
-            <div class="readme-sub-content" id="readme-sub-{section_idx}" style="display:none;">
-            {rest}
-        """
-        )
-        section_opened = True
-        section_idx += 1
-
-    # Close the last section's two divs
-    if section_opened:
-        result.append("</div></div>")
-
-    return "".join(result)
-
-
 def wrap_forecast_series(html_text: str) -> str:
     """Wrap each <section class="forecast-series"> in a collapsible
     panel (heading + meta as toggle bar, chart as collapsible content
-    below), matching the ReadMe sub-section style."""
+    below), matching the sub-section style."""
     # Split on forecast-series opening tags, keeping the delimiter at the
     # start of each chunk so every series gets its own toggle.
     chunks = re.split(
@@ -867,7 +704,6 @@ def build_html(entries: list[dict], phase_info: dict,
                goals: list[dict],
                goal_results: list[dict],
                now: datetime,
-               readme_html: str = "",
                forecast_html: str = "",
                build_timestamp: datetime | None = None) -> str:
     now_london = datetime.now(ZoneInfo("Europe/London"))
@@ -1876,140 +1712,6 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .footer code {{ background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: var(--accent); }}
 
-    /* README panel — card around the icon, content toggles dynamically below */
-    .readme-section {{
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: #ffffff;
-        box-shadow: var(--shadow);
-        overflow: hidden;
-        margin: 32px 0;
-    }}
-    .readme-toggle {{
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 18px 22px;
-        cursor: pointer;
-        background: #f8fafc;
-        border-bottom: 1px solid var(--border);
-        transition: background 0.2s;
-    }}
-    .readme-toggle:hover {{
-        background: #f1f5f9;
-    }}
-    .readme-icon {{
-        font-size: clamp(32px, 10vw, 64px);
-        line-height: 1;
-        display: block;
-    }}
-    .readme-label {{
-        font-weight: 700;
-        color: var(--text);
-        flex: 1;
-        font-size: 1rem;
-    }}
-    .readme-arrow {{
-        font-size: 0.8rem;
-        color: var(--muted);
-        transition: transform 0.2s, color 0.2s;
-    }}
-    .readme-arrow.open {{
-        color: var(--accent);
-    }}
-    .readme-content {{
-        padding: 22px;
-        border-top: 1px solid var(--border);
-        background: #ffffff;
-    }}
-    .readme-content h1, .readme-content h2 {{
-        color: var(--text);
-        margin-top: 1.5rem;
-    }}
-    .readme-content h1 {{ font-size: 1.5rem; }}
-    .readme-content h2 {{ font-size: 1.25rem; }}
-    .readme-content a {{ color: var(--accent); text-decoration: none; }}
-    .readme-content a:hover {{ text-decoration: underline; }}
-    .readme-content code {{ background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: var(--text); }}
-    .readme-content pre {{ background: #f8fafc; padding: 1rem; border-radius: 8px; overflow-x: auto; }}
-    .readme-content table {{
-        border-collapse: collapse;
-        width: 100%;
-        margin: 1rem 0;
-    }}
-    .readme-content th, .readme-content td {{
-        border: 1px solid var(--border);
-        padding: 8px 12px;
-        text-align: left;
-        font-size: 0.85rem;
-    }}
-    .readme-content th {{ background: #fefdf2; color: var(--text); }}
-    .readme-content hr {{
-        border: none;
-        border-top: 1px solid var(--border);
-        margin: 1.5rem 0;
-    }}
-    .readme-content ul {{
-        margin-left: 0;
-        margin: 1rem 0;
-        padding-left: 1.5rem;
-    }}
-    .readme-content ol {{
-        margin-left: 0;
-        margin: 1rem 0;
-        padding-left: 1.5rem;
-    }}
-    .readme-content li {{
-        margin-left: 0;
-        margin: 0.25rem 0;
-        list-style-position: outside;
-    }}
-
-    /* ReadMe sub-section panels — collapsible per emoji heading */
-    .readme-subsection {{
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: #ffffff;
-        box-shadow: var(--shadow);
-        overflow: hidden;
-        margin: 16px 0;
-    }}
-    .readme-sub-toggle {{
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 14px 18px;
-        cursor: pointer;
-        background: #f8fafc;
-        border-bottom: 1px solid var(--border);
-        transition: background 0.2s;
-    }}
-    .readme-sub-toggle:hover {{
-        background: #f1f5f9;
-    }}
-    .readme-sub-label {{
-        font-weight: 700;
-        color: var(--text);
-        flex: 1;
-        font-size: 0.95rem;
-    }}
-    .readme-sub-arrow {{
-        font-size: 0.75rem;
-        color: var(--muted);
-        transition: transform 0.2s, color 0.2s;
-    }}
-    .readme-sub-arrow.open {{
-        color: var(--accent);
-    }}
-    .readme-sub-content {{
-        padding: 18px 22px;
-        border-top: 1px solid var(--border);
-        background: #ffffff;
-    }}
-    .readme-sub-content h2 {{
-        margin-top: 0;
-        font-size: 1.1rem;
-    }}
 
     /* Goal panel arrow */
     .goal-arrow {{
@@ -2088,7 +1790,7 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-left: 6px;
     }}
 
-    /* Logs panel — same card style as ReadMe */
+    /* Logs panel — same card style */
     .logs-section {{
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -2150,7 +1852,7 @@ def build_html(entries: list[dict], phase_info: dict,
         list-style-position: outside;
     }}
 
-    /* Forecast panel — same card style as Logs/ReadMe */
+    /* Forecast panel — same card style as Logs */
     .forecast-section {{
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -2683,18 +2385,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- README panel — clickable icon card that expands README content dynamically below -->
-    <div class="readme-section">
-        <div class="readme-toggle" onclick="toggleReadme()">
-            <span role="img" aria-label="README" class="readme-icon">📄</span>
-            <span class="readme-label">ReadMe</span>
-            <span class="readme-arrow" id="readme-arrow">▼</span>
-        </div>
-        <div class="readme-content" id="readme-content" style="display:none;">
-            {wrap_readme_sections(readme_html)}
-        </div>
-    </div>
-
     <!-- CHARTS -->
     <div class="chart-panel">
             <div class="chart-toggle" onclick="toggleChart('chart-agent')">
@@ -3200,9 +2890,6 @@ function togglePanel(contentId, arrowId) {{
     arrow.textContent = isHidden ? '▲' : '▼';
 }}
 
-// README panel toggle
-function toggleReadme() {{ togglePanel('readme-content', 'readme-arrow'); }}
-
 // Logs panel toggle
 function toggleLogs() {{ togglePanel('logs-content', 'logs-arrow'); }}
 
@@ -3216,9 +2903,6 @@ function toggleForecast() {{
 
 // Forecast sub-section toggle
 function toggleForecastSub(id) {{ togglePanel(id, id.replace('forecast-sub-', 'forecast-sub-arrow-')); }}
-
-// ReadMe sub-section toggle
-function toggleReadmeSub(id) {{ togglePanel(id, id.replace('readme-sub-', 'readme-sub-arrow-')); }}
 
 // Goal panel toggle
 function toggleGoalPanel(id) {{ togglePanel(id.replace('goal-', 'goal-body-'), id.replace('goal-', 'goal-arrow-')); }}
@@ -3338,16 +3022,7 @@ def main() -> None:
     for g in goal_results:
         print(f"  {g['name']}: {g['probability']:.0%} {'BLOCKED' if g['is_blocked'] else ''}")
 
-    # Read and convert README.md to HTML for embedding in index.html
-    readme_html = ""
-    if README_SRC.exists():
-        md_text = README_SRC.read_text(encoding="utf-8", errors="replace")
-        readme_html = markdown_to_html(md_text)
-        print(f"Readme converted to HTML: {len(readme_html):,} chars")
-    else:
-        print(f"WARNING: {README_SRC} not found — README panel will be empty")
-
-    # Read forecast.html body (inline like Logs/ReadMe so it works on file:// too).
+    # Read forecast.html body (inline so it works on file:// too).
     # Strip the standalone <style> block so it does not override index.html's layout.
     forecast_html = ""
     if FORECAST_SRC.exists():
@@ -3360,7 +3035,7 @@ def main() -> None:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
 
     html = build_html(entries, phase_info, goals, goal_results, now,
-                      readme_html=readme_html, forecast_html=forecast_html,
+                      forecast_html=forecast_html,
                       build_timestamp=build_timestamp)
 
     # Write dashboard + assets to vault root so GitHub Pages can serve them free.
