@@ -1341,10 +1341,8 @@ def build_html(entries: list[dict], phase_info: dict,
     .container {{ max-width: 1350px; margin: 0 auto; padding: 60px 24px 32px; }}
 
     /* Header with logo */
-    .header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }}
-
-    /* Fixed date panel at top — time/date + refresh, stays visible while scrolling */
-    .date-panel {{
+    /* Fixed top navigation bar — logo + title at start, date/time + refresh, stays visible while scrolling */
+    .top-nav {{
         position: fixed;
         top: 0;
         left: 0;
@@ -1354,22 +1352,25 @@ def build_html(entries: list[dict], phase_info: dict,
         border-bottom: 1px solid var(--border);
         padding: 8px 24px;
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
         box-shadow: var(--shadow);
         box-sizing: border-box;
     }}
-    .date-time {{ color: var(--muted); font-size: 0.875rem; font-weight: 600; }}
-    .date-refresh {{ cursor: pointer; font-size: 1.25rem; line-height: 1; }}
-    .logo-badge {{
+    .nav-brand {{
         display: flex;
         align-items: center;
-        gap: 16px;
-        background: #ffffff;
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 12px 24px;
-        box-shadow: var(--shadow);
+        gap: 12px;
+        flex-shrink: 0;
+    }}
+    .nav-title-main {{ font-size: 1.15rem; font-weight: 800; color: #0f172a; white-space: nowrap; }}
+    .nav-title-main span {{ color: #1e3a8a; }}
+    .nav-title-sub {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
+    .nav-refresh {{ cursor: pointer; font-size: 1.25rem; line-height: 1; }}
+    @media (max-width: 640px){{
+        .top-nav {{ padding: 8px 12px; }}
+        .nav-title-main {{ font-size: 1rem; }}
+        .logo-img {{ width: 36px; height: 36px; border-radius: 10px; }}
     }}
     .logo-wrap {{
         position: relative;
@@ -1427,21 +1428,6 @@ def build_html(entries: list[dict], phase_info: dict,
         from {{ opacity: 0; transform: translateY(6px); }}
         to {{ opacity: 1; transform: translateY(0); }}
     }}
-    .header-text h1 {{
-        font-size: 1.5rem;
-        font-weight: 800;
-        letter-spacing: -0.025em;
-        margin-bottom: 2px;
-    }}
-    .header-text h1 span {{ color: var(--accent); }}
-    .header-text p {{ color: var(--muted); font-size: 0.875rem; }}
-    @media (max-width: 640px) {{
-        .header-text {{ flex: 1; min-width: 0; }}
-        .header-text h1 {{
-            width: 100%;
-        }}
-    }}
-
     .phase-badge {{
         display: block;
         align-items: center;
@@ -2565,24 +2551,20 @@ def build_html(entries: list[dict], phase_info: dict,
 </head>
 <body>
 <div class="container">
-    <!-- Main header with logo -->
-    <div class="header">
-        <div class="logo-badge">
+    <!-- Fixed top navigation bar — logo + title at start, date/time + refresh, stays visible while scrolling -->
+    <nav class="top-nav" id="top-nav">
+        <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
                 <span class="logo-refresh" aria-label="Refresh">🔄</span>
             </div>
-            <div class="header-text">
-                <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
+            <div class="nav-title">
+                <div class="nav-title-main">7-Agent > <span style="color:#1e3a8a;">Darren</span></div>
+                <div class="nav-title-sub"><strong id="date-time-clock">{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</div>
             </div>
         </div>
-    </div>
-
-    <!-- Fixed date panel at top — time/date + refresh, stays visible while scrolling -->
-    <div class="date-panel" id="date-panel">
-        <div class="date-time"><strong id="date-time-clock">{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</div>
-        <div class="date-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
-    </div>
+        <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
+    </nav>
     <script>
         (function(){{
             var clock = document.getElementById('date-time-clock');
