@@ -1521,6 +1521,22 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 20px;
         box-shadow: var(--shadow);
     }}
+    /* Primary Success Rate card — larger, with RAG circle ring */
+    .stat-card--primary {{
+        padding: 28px 22px;
+        text-align: center;
+    }}
+    .stat-card--primary .stat-value {{
+        font-size: 2rem;
+    }}
+    /* Compact supporting cards — smaller */
+    .stat-card--compact {{
+        padding: 14px;
+        text-align: center;
+    }}
+    .stat-card--compact .stat-value {{
+        font-size: 1.15rem;
+    }}
     .stat-value.changed {{ color: var(--accent); animation: stat-pulse 0.6s ease; }}
     @keyframes stat-pulse {{
         0% {{ transform: scale(1); color: var(--text); }}
@@ -2641,36 +2657,10 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="header-text">
                 <h1 style="color:#0f172a;">7-Agent > <span style="color:#1e3a8a;">Darren</span></h1>
-                <p><strong><span id="live-time">--:--</span></strong> <span id="live-date">--/--/----</span></p>
+                <p><strong>{now_london.strftime('%H:%M')}</strong> {now_london.strftime('%d/%m/%Y')}</p>
             </div>
         </div>
     </div>
-
-    <!-- Live header clock — always shows current London time regardless of build time -->
-    <script>
-        (function(){{
-            function tick(){{
-                try {{
-                    var s = new Date().toLocaleString('en-GB', {{
-                        timeZone: 'Europe/London',
-                        hour12: false,
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric'
-                    }});
-                    var parts = s.split(', ');
-                    var tEl = document.getElementById('live-time');
-                    var dEl = document.getElementById('live-date');
-                    if (tEl) tEl.textContent = parts[1];
-                    if (dEl) dEl.textContent = parts[0];
-                }} catch (e) {{}}
-            }}
-            tick();
-            setInterval(tick, 1000);
-        }})();
-    </script>
 
     <!-- Sticky date-range navbar — small logo + date range selector, fixed when scrolled past header -->
     <div class="top-navbar" id="top-navbar">
@@ -3099,18 +3089,35 @@ function renderLiveStats() {{
         : null;
     const fcNext = arima ? arima.forecast_mean ? arima.forecast_mean[0] : null : null;
 
+    // Success rate RAG circle ring for the primary (first) card
+    var pct = d.successRate;
+    var pc = pColor(pct / 100);
+    var size = 64, r = 24, strokeW = 10, cx = 32, cy = 32;
+    var circumference = 2 * Math.PI * r;
+    var offset = circumference * (1 - pct / 100);
+    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 10px auto;">'
+        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#e2e8f0" stroke-width="' + strokeW + '" fill="none"/>'
+        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
+        + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
+        + '<text x="' + cx + '" y="' + (cy + 3) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" fill="#0f172a">' + pct.toFixed(0) + '%</text>'
+        + '</svg>';
+
+    // Success Rate first (primary, larger, with ring), then the three compact supporting cards
     const cards = [
-        {{ value: d.entries.toLocaleString(), label: 'Entries', cls: '',
-           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
-        {{ value: d.successRate + '%', label: 'Success Rate', cls: successCls(d.successRate) }},
-        {{ value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction) }},
-        {{ value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '' }}
+        {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
+          fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
+        {{ kind: 'compact', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
+        {{ kind: 'compact', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
+        {{ kind: 'compact', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
     ];
     cards.forEach(function(c) {{
         var card = document.createElement('div');
-        card.className = 'stat-card';
+        card.className = 'stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact');
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#64748b;margin-top:2px;">' + c.fc + '</div>' : '';
-        card.innerHTML = '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>' + fcHtml;
+        var inner = '';
+        if (c.html) inner += c.html;
+        inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div><div class="stat-label">' + c.label + '</div>' + fcHtml;
+        card.innerHTML = inner;
         grid.appendChild(card);
     }});
     updateLiveNav();
