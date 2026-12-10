@@ -2316,7 +2316,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="phase-badge phase-{phase_key}">{phase_info['name']}</div>
-        <div class="nav-theme" onclick="toggleTheme()" title="Toggle dark/light theme" id="nav-theme">🌙</div>
+        <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
         <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
     </nav>
 
@@ -2326,17 +2326,36 @@ def build_html(entries: list[dict], phase_info: dict,
             var themeEl = document.getElementById('nav-theme');
             var root = document.documentElement;
 
+            function emojiFor(theme) {{
+                return theme === 'light' ? '☀️' : '🌙';
+            }}
+            function oppositeEmoji(theme) {{
+                return theme === 'light' ? '🌙' : '☀️';
+            }}
+
             function setTheme(theme) {{
                 root.setAttribute('data-theme', theme);
                 localStorage.setItem('dashboard-theme', theme);
                 if (themeEl) {{
-                    themeEl.textContent = theme === 'light' ? '☀️' : '🌙';
+                    themeEl.textContent = emojiFor(theme);
                 }}
             }}
 
             function toggleTheme() {{
                 var current = root.getAttribute('data-theme') || 'dark';
                 setTheme(current === 'dark' ? 'light' : 'dark');
+            }}
+
+            if (themeEl) {{
+                themeEl.addEventListener('mouseenter', function(){{
+                    var current = root.getAttribute('data-theme') || 'dark';
+                    themeEl.textContent = oppositeEmoji(current);
+                }});
+                themeEl.addEventListener('mouseleave', function(){{
+                    var current = root.getAttribute('data-theme') || 'dark';
+                    themeEl.textContent = emojiFor(current);
+                }});
+                themeEl.addEventListener('click', toggleTheme);
             }}
 
             window.toggleTheme = toggleTheme;
