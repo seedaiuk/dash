@@ -1,4 +1,4 @@
-const CACHE_NAME = "7agent-dashboard-v3";
+const CACHE_NAME = "7agent-dashboard-v4";
 const STATIC_ASSETS = [
   "./manifest.json",
   "./media/logo.png",
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
   // Network-first for index.html so the live site always shows the latest batch.
-  if (url.pathname === "/" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("index.html")) {
+  if (url.pathname === "/" || url.pathname.endsWith("/") || url.pathname.endsWith("/index.html") || url.pathname.endsWith("index.html")) {
     event.respondWith(
       fetch(event.request).then((response) => {
         if (response && response.status === 200) {
