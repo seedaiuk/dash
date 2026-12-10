@@ -1,7 +1,6 @@
-const CACHE_NAME = "7agent-dashboard-v2";
+const CACHE_NAME = "7agent-dashboard-v3";
 const STATIC_ASSETS = [
   "./",
-  "./index.html",
   "./manifest.json",
   "./media/logo.png",
   "./media/apple-touch-icon.png",
@@ -31,6 +30,25 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+
+  // Network-first for index.html so the live site always shows the latest batch.
+  if (url.pathname === "/" || url.pathname.endsWith("/index.html") || url.pathname.endsWith("index.html")) {
+    event.respondWith(
+      fetch(event.request).then((response) => {
+        if (response && response.status === 200) {
+          const responseToCache = response.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return response;
+      }).catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for everything else (manifest, images, shell).
   event.respondWith(
     caches.match(event.request).then((response) => {
       if (response) {
