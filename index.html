@@ -85,6 +85,12 @@
         gap: 12px;
         flex-shrink: 0;
     }
+    .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
     .nav-title-main { font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }
     .nav-title-main span { color: var(--accent); }
     .nav-title-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
@@ -100,7 +106,6 @@
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
-        margin-right: 8px;
         transition: background 0.2s ease, color 0.2s ease;
     }
     .nav-theme:hover {
@@ -1176,11 +1181,13 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><strong>10/12/2026 01:37</strong> <span class="build-tz">(London)</span></div>
+                <div class="nav-title-sub"><strong>10/12/2026 01:40</strong> <span class="build-tz">(London)</span></div>
             </div>
         </div>
-        <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
-        <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
+        <div class="nav-right">
+            <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
+            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
+        </div>
     </nav>
 
     <!-- Theme toggle (dark/light) -->
@@ -3608,7 +3615,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 10/12/2026 01:37 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> Agent panels, charts, and sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00+00:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00+00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 10/12/2026 01:40 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> Agent panels, charts, and sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00+00:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00+00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
         </div>
     </div>
 

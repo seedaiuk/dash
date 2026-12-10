@@ -1221,6 +1221,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         flex-shrink: 0;
     }}
+    .nav-right {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }}
     .nav-title-main {{ font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }}
     .nav-title-main span {{ color: var(--accent); }}
     .nav-title-sub {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
@@ -1236,7 +1242,6 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
-        margin-right: 8px;
         transition: background 0.2s ease, color 0.2s ease;
     }}
     .nav-theme:hover {{
@@ -2315,8 +2320,10 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="nav-title-sub"><strong>{(build_timestamp or now_london).strftime('%d/%m/%Y %H:%M')}</strong> <span class="build-tz">(London)</span></div>
             </div>
         </div>
-        <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
-        <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
+        <div class="nav-right">
+            <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
+            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
+        </div>
     </nav>
 
     <!-- Theme toggle (dark/light) -->
