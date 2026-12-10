@@ -354,11 +354,7 @@ NODE_EMOJI = {
 USER_STATED_PHASE = "Phase 2: Load Test (end)"
 
 # Logs changelog — GitHub-style descriptions shown in the Logs panel
-LOGS_CHANGELOG: list[str] = [
-    "Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied",
-    "Live range selector dynamically generated from data availability; All option added; year increments after 6 months",
-    "Agent panels, charts, and sections made collapsible for cleaner mobile/tablet view",
-]
+LOGS_CHANGELOG: list[str] = []
 
 AGENT_CONFIG = {
     "Horizon": {"color": "#0066cc", "accent": "#4da6ff", "icon": "🎯", "desc": "Macro trajectory steering, long-horizon goals, logic filtering, and structural phase transitions."},
