@@ -1,4 +1,4 @@
-const CACHE_NAME = "7agent-dashboard-v1";
+const CACHE_NAME = "7agent-dashboard-v2";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
