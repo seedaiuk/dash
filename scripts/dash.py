@@ -700,11 +700,11 @@ def mini_ring(pct: float, size: int = 34) -> str:
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
         f'style="display:block; margin:0 auto 4px auto;">'
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="#334155" stroke-width="{stroke_w}" fill="none"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="#3a3a3a" stroke-width="{stroke_w}" fill="none"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{color}" stroke-width="{stroke_w}" fill="none"'
         f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" stroke-linecap="round"/>'
         f'<text x="{cx}" y="{cy + size * 0.05}" text-anchor="middle" font-family="Inter,sans-serif"'
-        f' font-size="{size * 0.28}" font-weight="800" fill="#f1f5f9">{pct:.0f}%</text>'
+        f' font-size="{size * 0.28}" font-weight="800" fill="#e8e8e8">{pct:.0f}%</text>'
         f'</svg>'
     )
 
@@ -943,7 +943,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pct = g["probability"] * 100
         pc = p_color(g["probability"])
         agent_display_name = g.get("agent_name") or g["parent_node"].split(":")[1].strip().split("\\")[0].strip("`")
-        agent_style = AGENT_CONFIG.get(agent_display_name, {"color": "#94a3b8", "accent": "#64748b", "icon": "📋"})
+        agent_style = AGENT_CONFIG.get(agent_display_name, {"color": "#999", "accent": "#4a9eff", "icon": "📋"})
         agent_icon = agent_style["icon"]
         # Agent chip color from RAG probability percentage, not agent fixed colour
         agent_color = p_color(g["probability"])
@@ -952,11 +952,11 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#334155" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="{pc}" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="{283 * (1 - pct/100):.2f}" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#f1f5f9">{pct:.0f}%</text>
+                    font-weight="800" fill="#e8e8e8">{pct:.0f}%</text>
             </svg>
         </div>
         """
@@ -1057,7 +1057,7 @@ def build_html(entries: list[dict], phase_info: dict,
         items = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
         labels = [a for a, v in items]
         values = [v for a, v in items]
-        colors = [AGENT_CONFIG.get(a, {}).get('color', '#94a3b8') for a, v in items]
+        colors = [AGENT_CONFIG.get(a, {}).get('color', '#999') for a, v in items]
         return labels, values, colors
 
     # Pre-compute agent distribution for every live period so the Agent
@@ -1156,17 +1156,17 @@ def build_html(entries: list[dict], phase_info: dict,
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 
     :root {{
-        --bg: #0f172a;
-        --card: #1e293b;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --accent: #38bdf8;
-        --success: #10b981;
-        --warning: #f59e0b;
-        --danger: #ef4444;
-        --border: #334155;
-        --shadow: 0 4px 20px rgba(0,0,0,0.4);
-        --shadow-hover: 0 12px 40px rgba(0,0,0,0.6);
+        --bg: #1a1a1a;
+        --card: #252525;
+        --text: #e8e8e8;
+        --muted: #999;
+        --accent: #4a9eff;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --danger: #f87171;
+        --border: #3a3a3a;
+        --shadow: 0 4px 20px rgba(0,0,0,0.45);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.55);
     }}
 
     html {{ scroll-behavior: smooth; }}
@@ -1274,9 +1274,9 @@ def build_html(entries: list[dict], phase_info: dict,
         align-items: center;
         gap: 7px;
     }}
-    .btn-refresh:hover {{ background: #1e293b; color: var(--text); border-color: var(--accent); }}
+    .btn-refresh:hover {{ background: var(--card); color: var(--text); border-color: var(--accent); }}
     .btn-refresh:active {{ transform: scale(0.95); }}
-    .btn-refresh.refreshing {{ background: #1e3a8a; color: #93c5fd; border-color: #3b82f6; }}
+    .btn-refresh.refreshing {{ background: #4a9eff; color: var(--text); border-color: #4a9eff; }}
     @keyframes page-fadein {{
         from {{ opacity: 0; transform: translateY(6px); }}
         to {{ opacity: 1; transform: translateY(0); }}
@@ -1340,8 +1340,8 @@ def build_html(entries: list[dict], phase_info: dict,
         top: 120%;
         left: 50%;
         transform: translateX(-50%);
-        background: #1e293b;
-        color: #ffffff;
+        background: var(--card);
+        color: var(--text);
         padding: 8px 12px;
         border-radius: 8px;
         font-size: 0.75rem;
@@ -1455,7 +1455,7 @@ def build_html(entries: list[dict], phase_info: dict,
         font-weight: 600;
         padding: 2px 8px;
         border-radius: 6px;
-        background: #1e293b;
+        background: var(--card);
         color: var(--muted);
         margin-left: 6px;
     }}
@@ -1507,7 +1507,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .table-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }}
     table {{ width: 100%; border-collapse: collapse; }}
     th {{
-        background: #0f172a;
+        background: var(--bg);
         color: var(--muted);
         font-size: 0.7rem;
         text-transform: uppercase;
@@ -1519,7 +1519,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     td {{ padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }}
     tr:last-child td {{ border-bottom: none; }}
-    tr:hover {{ background: #0f172a; }}
+    tr:hover {{ background: var(--bg); }}
 
     .rank-badge {{
         display: inline-flex;
@@ -1528,7 +1528,7 @@ def build_html(entries: list[dict], phase_info: dict,
         width: 26px;
         height: 26px;
         border-radius: 50%;
-        background: #1e293b;
+        background: var(--card);
         font-size: 0.75rem;
         font-weight: 700;
         color: var(--muted);
@@ -1577,7 +1577,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 4px;
-        background: #0f172a;
+        background: var(--bg);
     }}
     .range-btn {{
         flex: 1;
@@ -1593,11 +1593,11 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .range-btn.active {{
         background: var(--accent);
-        color: #ffffff;
+        color: var(--text);
         box-shadow: 0 2px 6px rgba(0,0,0,0.6);
     }}
     .range-btn:hover:not(.active) {{
-        background: #1e293b;
+        background: var(--card);
     }}
     .range-selector-wrap {{
         position: relative;
@@ -1624,7 +1624,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: none;
     }}
     .range-nav-btn:hover {{
-        background: #1e293b;
+        background: var(--card);
         color: var(--text);
         border-color: var(--text);
     }}
@@ -1656,7 +1656,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 4px;
-        background: #0f172a;
+        background: var(--bg);
         gap: 6px;
     }}
     .live-range-selector::-webkit-scrollbar {{
@@ -1685,7 +1685,7 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: all 0.2s;
     }}
     .live-range-nav-btn:hover {{
-        background: #1e293b;
+        background: var(--card);
         color: var(--text);
         border-color: var(--text);
     }}
@@ -1714,7 +1714,7 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: all 0.2s;
     }}
     .month-nav-btn:hover {{
-        background: #1e293b;
+        background: var(--card);
         color: var(--text);
         border-color: var(--accent);
     }}
@@ -1731,7 +1731,7 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.85rem;
         text-align: center;
     }}
-    .footer code {{ background: #1e293b; padding: 2px 6px; border-radius: 4px; color: var(--accent); }}
+    .footer code {{ background: var(--card); padding: 2px 6px; border-radius: 4px; color: var(--accent); }}
 
 
     /* Goal panel arrow */
@@ -1760,12 +1760,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         padding: 18px 22px;
         cursor: pointer;
-        background: #0f172a;
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
         transition: background 0.2s;
     }}
     .chart-toggle:hover {{
-        background: #1e293b;
+        background: var(--card);
     }}
     .chart-icon {{
         font-size: clamp(32px, 10vw, 64px);
@@ -1795,7 +1795,7 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Build info banner shown at the top of the Logs panel */
     .build-info {{
         padding: 12px 22px;
-        background: #0f172a;
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
         font-size: 0.82rem;
         color: var(--muted);
@@ -1826,12 +1826,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         padding: 18px 22px;
         cursor: pointer;
-        background: #0f172a;
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
         transition: background 0.2s;
     }}
     .logs-toggle:hover {{
-        background: #1e293b;
+        background: var(--card);
     }}
     .logs-icon {{
         font-size: clamp(32px, 10vw, 64px);
@@ -1888,12 +1888,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         padding: 18px 22px;
         cursor: pointer;
-        background: #0f172a;
+        background: var(--bg);
         border-bottom: 1px solid var(--border);
         transition: background 0.2s;
     }}
     .forecast-toggle:hover {{
-        background: #1e293b;
+        background: var(--card);
     }}
     .forecast-icon {{
         font-size: clamp(32px, 10vw, 64px);
@@ -1931,7 +1931,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .forecast-content .forecast-series {{
         background: var(--card);
-        border: 1px solid #334155;
+        border: 1px solid #3a3a3a;
         border-radius: 12px;
         padding: 1.5rem;
         margin-bottom: 1.5rem;
@@ -1961,7 +1961,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* Collapsible forecast-series panels inside the Forecast section */
     .forecast-subsection {{
-        border: 1px solid #334155;
+        border: 1px solid #3a3a3a;
         border-radius: 12px;
         background: var(--card);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -1974,12 +1974,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 10px;
         padding: 12px 16px;
         cursor: pointer;
-        background: #0f172a;
-        border-bottom: 1px solid #334155;
+        background: var(--bg);
+        border-bottom: 1px solid #3a3a3a;
         transition: background 0.2s;
     }}
     .forecast-sub-toggle:hover {{
-        background: #1e293b;
+        background: var(--card);
     }}
     .forecast-sub-label {{
         font-weight: 700;
@@ -1997,7 +1997,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .forecast-sub-content {{
         padding: 16px;
-        border-top: 1px solid #334155;
+        border-top: 1px solid #3a3a3a;
         background: var(--card);
     }}
     .forecast-meta-centered {{
@@ -2009,10 +2009,10 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Agent forecast list (per-agent 7-day entry projection) */
     .agent-forecast {{
-        border: 1px solid #334155;
+        border: 1px solid #3a3a3a;
         border-radius: 10px;
         padding: 12px 16px;
-        background: #0f172a;
+        background: var(--bg);
         font-size: 0.85rem;
     }}
     .agent-forecast-title {{
@@ -2029,7 +2029,7 @@ def build_html(entries: list[dict], phase_info: dict,
         align-items: center;
         gap: 12px;
         padding: 5px 0;
-        border-bottom: 1px solid #334155;
+        border-bottom: 1px solid #3a3a3a;
     }}
     .agent-forecast-row:last-child {{ border-bottom: none; }}
     .agent-forecast-agent {{ color: var(--muted); }}
@@ -2113,8 +2113,8 @@ def build_html(entries: list[dict], phase_info: dict,
         width: 48px;
         height: 48px;
         border-radius: 50%;
-        background: #0f172a;
-        color: #ffffff;
+        background: var(--bg);
+        color: var(--text);
         border: none;
         font-size: 1.5rem;
         cursor: pointer;
@@ -2158,7 +2158,7 @@ def build_html(entries: list[dict], phase_info: dict,
         width: 100%;
         max-width: 420px;
         background: var(--card);
-        border: 1px solid #334155;
+        border: 1px solid #3a3a3a;
         border-top-left-radius: 16px;
         box-shadow: 0 -8px 24px rgba(0,0,0,0.12);
         z-index: 1001;
@@ -2173,8 +2173,8 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .alert-panel-header {{
         padding: 16px;
-        border-bottom: 1px solid #334155;
-        background: #0f172a;
+        border-bottom: 1px solid #3a3a3a;
+        background: var(--bg);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -2187,7 +2187,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .alert-panel-count {{
         font-size: 0.75rem;
         color: var(--muted);
-        background: #334155;
+        background: #3a3a3a;
         padding: 2px 8px;
         border-radius: 10px;
     }}
@@ -2663,10 +2663,10 @@ function renderLiveStats() {{
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
     var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 14px auto;">'
-        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#334155" stroke-width="' + strokeW + '" fill="none"/>'
+        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#3a3a3a" stroke-width="' + strokeW + '" fill="none"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#f1f5f9">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#e8e8e8">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
@@ -2680,7 +2680,7 @@ function renderLiveStats() {{
     cards.forEach(function(c) {{
         var card = document.createElement('div');
         card.className = 'stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact');
-        var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#64748b;margin-top:2px;">' + c.fc + '</div>' : '';
+        var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">' + c.fc + '</div>' : '';
         var inner = '';
         if (c.html) inner += c.html;
         // Primary card shows its percentage inside the SVG ring — don't duplicate it below.
@@ -2766,7 +2766,7 @@ function renderArimaChart() {{
                 title: {{
                     display: true,
                     text: 'ARIMA(' + fc.order[0] + ',' + fc.order[1] + ',' + fc.order[2] + ') · 7-day forecast (entries/day)',
-                    color: '#334155',
+                    color: '#3a3a3a',
                     font: {{ size: 14 }}
                 }},
                 legend: {{ display: true, position: 'bottom' }}
