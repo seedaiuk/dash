@@ -700,11 +700,11 @@ def mini_ring(pct: float, size: int = 34) -> str:
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
         f'style="display:block; margin:0 auto 4px auto;">'
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="#e2e8f0" stroke-width="{stroke_w}" fill="none"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="#334155" stroke-width="{stroke_w}" fill="none"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{color}" stroke-width="{stroke_w}" fill="none"'
         f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" stroke-linecap="round"/>'
         f'<text x="{cx}" y="{cy + size * 0.05}" text-anchor="middle" font-family="Inter,sans-serif"'
-        f' font-size="{size * 0.28}" font-weight="800" fill="#0f172a">{pct:.0f}%</text>'
+        f' font-size="{size * 0.28}" font-weight="800" fill="#f1f5f9">{pct:.0f}%</text>'
         f'</svg>'
     )
 
@@ -952,11 +952,11 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#e2e8f0" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#334155" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="{pc}" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="{283 * (1 - pct/100):.2f}" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#0f172a">{pct:.0f}%</text>
+                    font-weight="800" fill="#f1f5f9">{pct:.0f}%</text>
             </svg>
         </div>
         """
@@ -1156,23 +1156,23 @@ def build_html(entries: list[dict], phase_info: dict,
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 
     :root {{
-        --bg: #ffffff;
-        --card: #ffffff;
-        --text: #0f172a;
-        --muted: #475569;
-        --accent: #11585b;
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
         --success: #10b981;
         --warning: #f59e0b;
         --danger: #ef4444;
-        --border: #dbe5ed;
-        --shadow: 0 4px 20px rgba(0,0,0,0.06);
-        --shadow-hover: 0 12px 40px rgba(0,0,0,0.1);
+        --border: #334155;
+        --shadow: 0 4px 20px rgba(0,0,0,0.4);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.6);
     }}
 
     html {{ scroll-behavior: smooth; }}
     body {{
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-        background: #f8fafc;
+        background: var(--bg);
         color: var(--text);
         padding: 0;
         line-height: 1.6;
@@ -1189,7 +1189,7 @@ def build_html(entries: list[dict], phase_info: dict,
         left: 0;
         right: 0;
         z-index: 70;
-        background: #ffffff;
+        background: var(--card);
         border-bottom: 1px solid var(--border);
         padding: 8px 24px;
         display: flex;
@@ -1204,8 +1204,8 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         flex-shrink: 0;
     }}
-    .nav-title-main {{ font-size: 1.15rem; font-weight: 800; color: #0f172a; white-space: nowrap; }}
-    .nav-title-main span {{ color: #1e3a8a; }}
+    .nav-title-main {{ font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }}
+    .nav-title-main span {{ color: var(--accent); }}
     .nav-title-sub {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
     .nav-refresh {{
         cursor: pointer;
@@ -1239,7 +1239,7 @@ def build_html(entries: list[dict], phase_info: dict,
         width: 44px;
         height: 44px;
         border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.6);
         transition: opacity 0.2s ease;
         display: block;
     }}
@@ -1261,7 +1261,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
     .btn-refresh {{
         margin-left: 14px;
-        background: #ffffff;
+        background: var(--card);
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 8px 14px;
@@ -1274,9 +1274,9 @@ def build_html(entries: list[dict], phase_info: dict,
         align-items: center;
         gap: 7px;
     }}
-    .btn-refresh:hover {{ background: #f1f5f9; color: var(--text); border-color: var(--accent); }}
+    .btn-refresh:hover {{ background: #1e293b; color: var(--text); border-color: var(--accent); }}
     .btn-refresh:active {{ transform: scale(0.95); }}
-    .btn-refresh.refreshing {{ background: #dbeafe; color: #1e3a8a; border-color: #3b82f6; }}
+    .btn-refresh.refreshing {{ background: #1e3a8a; color: #93c5fd; border-color: #3b82f6; }}
     @keyframes page-fadein {{
         from {{ opacity: 0; transform: translateY(6px); }}
         to {{ opacity: 1; transform: translateY(0); }}
@@ -1291,7 +1291,7 @@ def build_html(entries: list[dict], phase_info: dict,
         max-width: fit-content;
         display: inline-flex;
     }}
-    .phase-2 {{ background: #fdf3e3; color: #d97706; border: 1px solid #fdba74; }}
+    .phase-2 {{ background: #78350f; color: #fcd34d; border: 1px solid #d97706; }}
 
     /* Stats grid */
     .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }}
@@ -1316,7 +1316,7 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 2rem;
     }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
-    .stat-forecast {{ font-size: 0.72rem; color: #64748b; margin-top: 4px; }}
+    .stat-forecast {{ font-size: 0.72rem; color: var(--muted); margin-top: 4px; }}
     .stat-label-with-tooltip {{
         display: inline-flex;
         align-items: center;
@@ -1353,7 +1353,7 @@ def build_html(entries: list[dict], phase_info: dict,
         z-index: 50;
         pointer-events: none;
         transition: opacity 0.2s, visibility 0.2s;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     }}
     /* Hover tooltips only on pointer devices; mobile uses tap-to-toggle via JS */
     @media (hover: hover) {{
@@ -1401,7 +1401,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid var(--border);
         border-radius: 16px;
         padding: 24px 24px 28px 24px;
-        background: #ffffff;
+        background: var(--card);
         box-shadow: var(--shadow);
         position: relative;
         max-width: 100%;
@@ -1455,8 +1455,8 @@ def build_html(entries: list[dict], phase_info: dict,
         font-weight: 600;
         padding: 2px 8px;
         border-radius: 6px;
-        background: #f1f5f9;
-        color: #475569;
+        background: #1e293b;
+        color: var(--muted);
         margin-left: 6px;
     }}
     .friction-high {{ color: var(--danger); font-weight: 800; }}
@@ -1507,7 +1507,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .table-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }}
     table {{ width: 100%; border-collapse: collapse; }}
     th {{
-        background: #f8fafc;
+        background: #0f172a;
         color: var(--muted);
         font-size: 0.7rem;
         text-transform: uppercase;
@@ -1519,7 +1519,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     td {{ padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 0.85rem; }}
     tr:last-child td {{ border-bottom: none; }}
-    tr:hover {{ background: #f8fafc; }}
+    tr:hover {{ background: #0f172a; }}
 
     .rank-badge {{
         display: inline-flex;
@@ -1528,10 +1528,10 @@ def build_html(entries: list[dict], phase_info: dict,
         width: 26px;
         height: 26px;
         border-radius: 50%;
-        background: #f1f5f9;
+        background: #1e293b;
         font-size: 0.75rem;
         font-weight: 700;
-        color: #64748b;
+        color: var(--muted);
     }}
 
     .agent-cell {{ display: flex; align-items: center; gap: 8px; }}
@@ -1577,7 +1577,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 4px;
-        background: #f8fafc;
+        background: #0f172a;
     }}
     .range-btn {{
         flex: 1;
@@ -1594,10 +1594,10 @@ def build_html(entries: list[dict], phase_info: dict,
     .range-btn.active {{
         background: var(--accent);
         color: #ffffff;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.6);
     }}
     .range-btn:hover:not(.active) {{
-        background: #f1f5f9;
+        background: #1e293b;
     }}
     .range-selector-wrap {{
         position: relative;
@@ -1611,7 +1611,7 @@ def build_html(entries: list[dict], phase_info: dict,
         height: 32px;
         border: 1px solid var(--border);
         border-radius: 8px;
-        background: #ffffff;
+        background: var(--card);
         color: var(--muted);
         font-size: 1rem;
         font-weight: 700;
@@ -1624,7 +1624,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: none;
     }}
     .range-nav-btn:hover {{
-        background: #f1f5f9;
+        background: #1e293b;
         color: var(--text);
         border-color: var(--text);
     }}
@@ -1656,7 +1656,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid var(--border);
         border-radius: 10px;
         padding: 4px;
-        background: #f8fafc;
+        background: #0f172a;
         gap: 6px;
     }}
     .live-range-selector::-webkit-scrollbar {{
@@ -1673,7 +1673,7 @@ def build_html(entries: list[dict], phase_info: dict,
         height: 32px;
         border: 1px solid var(--border);
         border-radius: 8px;
-        background: #ffffff;
+        background: var(--card);
         color: var(--muted);
         font-size: 1rem;
         font-weight: 700;
@@ -1685,7 +1685,7 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: all 0.2s;
     }}
     .live-range-nav-btn:hover {{
-        background: #f1f5f9;
+        background: #1e293b;
         color: var(--text);
         border-color: var(--text);
     }}
@@ -1703,7 +1703,7 @@ def build_html(entries: list[dict], phase_info: dict,
         height: 32px;
         border: 1px solid var(--border);
         border-radius: 8px;
-        background: #ffffff;
+        background: var(--card);
         color: var(--muted);
         font-size: 1rem;
         font-weight: 700;
@@ -1714,7 +1714,7 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: all 0.2s;
     }}
     .month-nav-btn:hover {{
-        background: #f1f5f9;
+        background: #1e293b;
         color: var(--text);
         border-color: var(--accent);
     }}
@@ -1731,7 +1731,7 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.85rem;
         text-align: center;
     }}
-    .footer code {{ background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: var(--accent); }}
+    .footer code {{ background: #1e293b; padding: 2px 6px; border-radius: 4px; color: var(--accent); }}
 
 
     /* Goal panel arrow */
@@ -1749,7 +1749,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .chart-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
-        background: #ffffff;
+        background: var(--card);
         box-shadow: var(--shadow);
         overflow: hidden;
         margin: 32px 0;
@@ -1760,12 +1760,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         padding: 18px 22px;
         cursor: pointer;
-        background: #f8fafc;
+        background: #0f172a;
         border-bottom: 1px solid var(--border);
         transition: background 0.2s;
     }}
     .chart-toggle:hover {{
-        background: #f1f5f9;
+        background: #1e293b;
     }}
     .chart-icon {{
         font-size: clamp(32px, 10vw, 64px);
@@ -1789,13 +1789,13 @@ def build_html(entries: list[dict], phase_info: dict,
     .chart-content {{
         padding: 22px;
         border-top: 1px solid var(--border);
-        background: #ffffff;
+        background: var(--card);
     }}
 
     /* Build info banner shown at the top of the Logs panel */
     .build-info {{
         padding: 12px 22px;
-        background: #f8fafc;
+        background: #0f172a;
         border-bottom: 1px solid var(--border);
         font-size: 0.82rem;
         color: var(--muted);
@@ -1815,7 +1815,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .logs-section {{
         border: 1px solid var(--border);
         border-radius: 16px;
-        background: #ffffff;
+        background: var(--card);
         box-shadow: var(--shadow);
         overflow: hidden;
         margin: 32px 0;
@@ -1826,12 +1826,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         padding: 18px 22px;
         cursor: pointer;
-        background: #f8fafc;
+        background: #0f172a;
         border-bottom: 1px solid var(--border);
         transition: background 0.2s;
     }}
     .logs-toggle:hover {{
-        background: #f1f5f9;
+        background: #1e293b;
     }}
     .logs-icon {{
         font-size: clamp(32px, 10vw, 64px);
@@ -1855,7 +1855,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .logs-content {{
         padding: 22px;
         border-top: 1px solid var(--border);
-        background: #ffffff;
+        background: var(--card);
     }}
     .logs-content ul {{
         margin-left: 0;
@@ -1877,7 +1877,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .forecast-section {{
         border: 1px solid var(--border);
         border-radius: 16px;
-        background: #ffffff;
+        background: var(--card);
         box-shadow: var(--shadow);
         overflow: hidden;
         margin: 32px 0;
@@ -1888,12 +1888,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 12px;
         padding: 18px 22px;
         cursor: pointer;
-        background: #f8fafc;
+        background: #0f172a;
         border-bottom: 1px solid var(--border);
         transition: background 0.2s;
     }}
     .forecast-toggle:hover {{
-        background: #f1f5f9;
+        background: #1e293b;
     }}
     .forecast-icon {{
         font-size: clamp(32px, 10vw, 64px);
@@ -1917,33 +1917,33 @@ def build_html(entries: list[dict], phase_info: dict,
     .forecast-content {{
         padding: 22px;
         border-top: 1px solid var(--border);
-        background: #ffffff;
+        background: var(--card);
     }}
     .forecast-content h1 {{
-        color: #1e293b;
+        color: var(--text);
         margin: 0 0 0.5rem 0;
         font-size: 1.25rem;
     }}
     .forecast-content .note {{
-        color: #64748b;
+        color: var(--muted);
         font-size: 0.85rem;
         margin-top: 1rem;
     }}
     .forecast-content .forecast-series {{
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--card);
+        border: 1px solid #334155;
         border-radius: 12px;
         padding: 1.5rem;
         margin-bottom: 1.5rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     }}
     .forecast-content h3 {{
-        color: #334155;
+        color: var(--muted);
         margin-top: 0;
         font-size: 1.1rem;
     }}
     .forecast-content .forecast-meta {{
-        color: #64748b;
+        color: var(--muted);
         font-size: 0.9rem;
         margin: 0.25rem 0 1rem 0;
     }}
@@ -1961,9 +1961,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* Collapsible forecast-series panels inside the Forecast section */
     .forecast-subsection {{
-        border: 1px solid #e2e8f0;
+        border: 1px solid #334155;
         border-radius: 12px;
-        background: #ffffff;
+        background: var(--card);
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
         overflow: hidden;
         margin: 0 0 1rem 0;
@@ -1974,12 +1974,12 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 10px;
         padding: 12px 16px;
         cursor: pointer;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
+        background: #0f172a;
+        border-bottom: 1px solid #334155;
         transition: background 0.2s;
     }}
     .forecast-sub-toggle:hover {{
-        background: #f1f5f9;
+        background: #1e293b;
     }}
     .forecast-sub-label {{
         font-weight: 700;
@@ -1997,8 +1997,8 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .forecast-sub-content {{
         padding: 16px;
-        border-top: 1px solid #e2e8f0;
-        background: #ffffff;
+        border-top: 1px solid #334155;
+        background: var(--card);
     }}
     .forecast-meta-centered {{
         text-align: center;
@@ -2009,10 +2009,10 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Agent forecast list (per-agent 7-day entry projection) */
     .agent-forecast {{
-        border: 1px solid #e2e8f0;
+        border: 1px solid #334155;
         border-radius: 10px;
         padding: 12px 16px;
-        background: #f8fafc;
+        background: #0f172a;
         font-size: 0.85rem;
     }}
     .agent-forecast-title {{
@@ -2029,12 +2029,12 @@ def build_html(entries: list[dict], phase_info: dict,
         align-items: center;
         gap: 12px;
         padding: 5px 0;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid #334155;
     }}
     .agent-forecast-row:last-child {{ border-bottom: none; }}
     .agent-forecast-agent {{ color: var(--muted); }}
     .agent-forecast-value {{ font-weight: 800; color: var(--text); }}
-    .agent-forecast-sub {{ color: #64748b; font-size: 0.75rem; }}
+    .agent-forecast-sub {{ color: var(--muted); font-size: 0.75rem; }}
 
     /* Mobile responsive */
     @media (max-width: 640px) {{
@@ -2122,7 +2122,7 @@ def build_html(entries: list[dict], phase_info: dict,
         visibility: visible;
         transform: translateY(0);
         transition: transform 0.2s, background 0.2s;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.6);
         z-index: 1000;
         display: flex;
         align-items: center;
@@ -2130,7 +2130,7 @@ def build_html(entries: list[dict], phase_info: dict,
         line-height: 1;
     }}
     .msg-btn:hover {{
-        background: #1e3a8a;
+        background: var(--accent);
         transform: scale(1.05);
     }}
     .msg-badge {{
@@ -2157,8 +2157,8 @@ def build_html(entries: list[dict], phase_info: dict,
         bottom: 0;
         width: 100%;
         max-width: 420px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--card);
+        border: 1px solid #334155;
         border-top-left-radius: 16px;
         box-shadow: 0 -8px 24px rgba(0,0,0,0.12);
         z-index: 1001;
@@ -2173,8 +2173,8 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .alert-panel-header {{
         padding: 16px;
-        border-bottom: 1px solid #e2e8f0;
-        background: #f8fafc;
+        border-bottom: 1px solid #334155;
+        background: #0f172a;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -2182,12 +2182,12 @@ def build_html(entries: list[dict], phase_info: dict,
     .alert-panel-title {{
         font-weight: 700;
         font-size: 1rem;
-        color: #0f172a;
+        color: var(--text);
     }}
     .alert-panel-count {{
         font-size: 0.75rem;
-        color: #64748b;
-        background: #e2e8f0;
+        color: var(--muted);
+        background: #334155;
         padding: 2px 8px;
         border-radius: 10px;
     }}
@@ -2196,11 +2196,11 @@ def build_html(entries: list[dict], phase_info: dict,
         border: none;
         font-size: 1.5rem;
         cursor: pointer;
-        color: #64748b;
+        color: var(--muted);
         line-height: 1;
         padding: 0;
     }}
-    .alert-close:hover {{ color: #0f172a; }}
+    .alert-close:hover {{ color: var(--text); }}
     .alert-list {{
         overflow-y: auto;
         max-height: 60vh;
@@ -2208,7 +2208,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .alert-item {{
         padding: 14px 16px;
-        border-bottom: 1px solid #f1f5f9;
+        border-bottom: 1px solid var(--border);
         display: flex;
         flex-direction: column;
         gap: 6px;
@@ -2223,7 +2223,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .alert-agent {{
         font-weight: 700;
-        color: #0f172a;
+        color: var(--text);
         font-size: 0.9rem;
     }}
     .alert-severity {{
@@ -2246,17 +2246,17 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
         gap: 12px;
         font-size: 0.75rem;
-        color: #64748b;
+        color: var(--muted);
     }}
     .alert-event {{
         font-size: 0.85rem;
-        color: #334155;
+        color: var(--muted);
         margin: 0;
     }}
     .alert-empty {{
         padding: 24px 16px;
         text-align: center;
-        color: #64748b;
+        color: var(--muted);
         font-size: 0.9rem;
     }}
     .alert-empty {{ display: none; }}
@@ -2274,7 +2274,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <span class="logo-refresh" aria-label="Refresh">🔄</span>
             </div>
             <div class="nav-title">
-                <div class="nav-title-main">7-Agent > <span style="color:#1e3a8a;">Darren</span></div>
+                <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><strong>{(build_timestamp or now_london).strftime('%d/%m/%Y %H:%M')}</strong> <span class="build-tz">(London)</span></div>
             </div>
         </div>
@@ -2663,10 +2663,10 @@ function renderLiveStats() {{
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
     var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 14px auto;">'
-        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#e2e8f0" stroke-width="' + strokeW + '" fill="none"/>'
+        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#334155" stroke-width="' + strokeW + '" fill="none"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#0f172a">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#f1f5f9">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
