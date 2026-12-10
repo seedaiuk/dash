@@ -1169,6 +1169,23 @@ def build_html(entries: list[dict], phase_info: dict,
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.55);
     }}
 
+    /* Light theme — restored to the original light appearance */
+    [data-theme="light"] {{
+        --bg: #ffffff;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #11585b;
+        --border: #dbe5ed;
+        --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+    }}
+
+    @keyframes spin {{
+        from {{ transform: rotate(0deg); }}
+        to {{ transform: rotate(360deg); }}
+    }}
+
     html {{ scroll-behavior: smooth; }}
     body {{
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -1207,6 +1224,24 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-title-main {{ font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }}
     .nav-title-main span {{ color: var(--accent); }}
     .nav-title-sub {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
+    .nav-theme {{
+        cursor: pointer;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        line-height: 1;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        margin-right: 8px;
+        transition: background 0.2s ease, color 0.2s ease;
+    }}
+    .nav-theme:hover {{
+        background: rgba(16, 185, 129, 0.2);
+    }}
     .nav-refresh {{
         cursor: pointer;
         width: 44px;
@@ -1219,10 +1254,12 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
-        transition: transform 0.3s ease;
     }}
     .nav-refresh:hover {{
-        transform: rotate(180deg);
+        animation: spin 8s linear infinite;
+    }}
+    .logo-refresh:hover {{
+        animation: spin 8s linear infinite;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
@@ -1257,8 +1294,8 @@ def build_html(entries: list[dict], phase_info: dict,
         background: rgba(16, 185, 129, 0.12);
         color: #10b981;
     }}
-    .logo-wrap:hover .logo-img {{ opacity: 0; }}
-    .logo-wrap:hover .logo-refresh {{ display: flex; }}
+    .logo-wrap:hover .logo-img {{ opacity: 0; animation: spin 8s linear infinite; }}
+    .logo-wrap:hover .logo-refresh {{ display: flex; animation: spin 8s linear infinite; }}
     .btn-refresh {{
         margin-left: 14px;
         background: var(--card);
@@ -2279,8 +2316,35 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="phase-badge phase-{phase_key}">{phase_info['name']}</div>
+        <div class="nav-theme" onclick="toggleTheme()" title="Toggle dark/light theme" id="nav-theme">🌙</div>
         <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
     </nav>
+
+    <!-- Theme toggle (dark/light) -->
+    <script>
+        (function(){{
+            var themeEl = document.getElementById('nav-theme');
+            var root = document.documentElement;
+
+            function setTheme(theme) {{
+                root.setAttribute('data-theme', theme);
+                localStorage.setItem('dashboard-theme', theme);
+                if (themeEl) {{
+                    themeEl.textContent = theme === 'light' ? '☀️' : '🌙';
+                }}
+            }}
+
+            function toggleTheme() {{
+                var current = root.getAttribute('data-theme') || 'dark';
+                setTheme(current === 'dark' ? 'light' : 'dark');
+            }}
+
+            window.toggleTheme = toggleTheme;
+
+            var saved = localStorage.getItem('dashboard-theme');
+            setTheme(saved || 'dark');
+        }})();
+    </script>
 
     <!-- Message icon + alert panel logic -->
     <script>

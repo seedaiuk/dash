@@ -33,6 +33,23 @@
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.55);
     }
 
+    /* Light theme — restored to the original light appearance */
+    [data-theme="light"] {
+        --bg: #ffffff;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #11585b;
+        --border: #dbe5ed;
+        --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
     html { scroll-behavior: smooth; }
     body {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -71,6 +88,24 @@
     .nav-title-main { font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }
     .nav-title-main span { color: var(--accent); }
     .nav-title-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .nav-theme {
+        cursor: pointer;
+        width: 44px;
+        height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        line-height: 1;
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        margin-right: 8px;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+    .nav-theme:hover {
+        background: rgba(16, 185, 129, 0.2);
+    }
     .nav-refresh {
         cursor: pointer;
         width: 44px;
@@ -83,10 +118,12 @@
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
-        transition: transform 0.3s ease;
     }
     .nav-refresh:hover {
-        transform: rotate(180deg);
+        animation: spin 8s linear infinite;
+    }
+    .logo-refresh:hover {
+        animation: spin 8s linear infinite;
     }
     @media (max-width: 640px){
         .top-nav { padding: 8px 12px; }
@@ -121,8 +158,8 @@
         background: rgba(16, 185, 129, 0.12);
         color: #10b981;
     }
-    .logo-wrap:hover .logo-img { opacity: 0; }
-    .logo-wrap:hover .logo-refresh { display: flex; }
+    .logo-wrap:hover .logo-img { opacity: 0; animation: spin 8s linear infinite; }
+    .logo-wrap:hover .logo-refresh { display: flex; animation: spin 8s linear infinite; }
     .btn-refresh {
         margin-left: 14px;
         background: var(--card);
@@ -1139,12 +1176,39 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><strong>10/12/2026 01:14</strong> <span class="build-tz">(London)</span></div>
+                <div class="nav-title-sub"><strong>10/12/2026 01:18</strong> <span class="build-tz">(London)</span></div>
             </div>
         </div>
         <div class="phase-badge phase-2">Phase 2: Load Test (end)</div>
+        <div class="nav-theme" onclick="toggleTheme()" title="Toggle dark/light theme" id="nav-theme">🌙</div>
         <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
     </nav>
+
+    <!-- Theme toggle (dark/light) -->
+    <script>
+        (function(){
+            var themeEl = document.getElementById('nav-theme');
+            var root = document.documentElement;
+
+            function setTheme(theme) {
+                root.setAttribute('data-theme', theme);
+                localStorage.setItem('dashboard-theme', theme);
+                if (themeEl) {
+                    themeEl.textContent = theme === 'light' ? '☀️' : '🌙';
+                }
+            }
+
+            function toggleTheme() {
+                var current = root.getAttribute('data-theme') || 'dark';
+                setTheme(current === 'dark' ? 'light' : 'dark');
+            }
+
+            window.toggleTheme = toggleTheme;
+
+            var saved = localStorage.getItem('dashboard-theme');
+            setTheme(saved || 'dark');
+        })();
+    </script>
 
     <!-- Message icon + alert panel logic -->
     <script>
@@ -3526,7 +3590,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 10/12/2026 01:14 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> Agent panels, charts, and sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00+00:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00+00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 10/12/2026 01:18 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>Change:</strong> Dashboard panels sorted by lowest success rate first, Details button added, agent tooltips removed, dark-green logo gradient applied</li><li><strong>Change:</strong> Live range selector dynamically generated from data availability; All option added; year increments after 6 months</li><li><strong>Change:</strong> Agent panels, charts, and sections made collapsible for cleaner mobile/tablet view</li><li><strong>2026-12-11 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-11 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-11 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li><li><strong>2026-12-11 16:45:00+00:00</strong> — Cognitive / Entertainment: register  compnay (Partial, friction 1)</li><li><strong>2026-12-11 16:00:00+00:00</strong> — Biological / Hydration: Taper drink down sharply (Partial, friction 1)</li></ul>
         </div>
     </div>
 
