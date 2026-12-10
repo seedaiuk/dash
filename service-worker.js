@@ -1,6 +1,5 @@
 const CACHE_NAME = "7agent-dashboard-v3";
 const STATIC_ASSETS = [
-  "./dash",
   "./manifest.json",
   "./media/logo.png",
   "./media/apple-touch-icon.png",
