@@ -2315,7 +2315,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="nav-title-sub"><strong>{(build_timestamp or now_london).strftime('%d/%m/%Y %H:%M')}</strong> <span class="build-tz">(London)</span></div>
             </div>
         </div>
-        <div class="phase-badge phase-{phase_key}">{phase_info['name']}</div>
         <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
         <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
     </nav>
@@ -2497,6 +2496,8 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div id="agent-forecast-container"></div>
             </div>
         </div>
+
+    <div class="phase-badge phase-{phase_key}" style="position:fixed; bottom:0; left:0; right:0; z-index:60; display:flex; justify-content:center; align-items:center; height:48px; background:var(--card); border-top:1px solid var(--border);">{phase_info['name']}</div>
 
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
