@@ -303,6 +303,9 @@ FAVICON_FILE = PROJECT_ROOT / "media" / "favicon.ico"
 GLOBAL_BASELINE_FAILURE = 0.16
 PSEUDOCOUNT_WEIGHT = 5
 FRICTION_HIGH = 4
+# Only load entries from the last N days for dashboard display.
+# Older, already-processed events stay in the vault but are excluded from the UI.
+DISPLAY_CUTOFF_DAYS = 30
 
 # Contextual emoji per node (mirrors agent_N.md node names).
 # Each node gets ONE unique emoji that does NOT duplicate any agent icon
@@ -428,6 +431,7 @@ def load_goals() -> list[dict]:
 
 def load_entries() -> list[dict]:
     entries: list[dict] = []
+    cutoff = datetime.now(ZoneInfo("Europe/London")) - timedelta(days=DISPLAY_CUTOFF_DAYS)
     for f in LOGS.rglob("*.md"):
         try:
             text = f.read_text(encoding="utf-8", errors="replace")
@@ -446,8 +450,10 @@ def load_entries() -> list[dict]:
             fm[key.strip()] = value.strip().strip("'").strip('"')
         dt_str = fm.get("datetime", "")
         try:
-            dt = datetime.strptime(dt_str, "%Y-%m-%d %H:%M")
+            dt = datetime.strptime(dt_str, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/London"))
         except Exception:
+            continue
+        if dt < cutoff:
             continue
         entries.append({
             "datetime": dt,
