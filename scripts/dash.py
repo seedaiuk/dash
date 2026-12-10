@@ -292,10 +292,13 @@ def compute_goal_predictions(goals: list[dict], entries: list[dict],
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-VAULT = Path(r"C:\Users\vivobook\Projects\Obsidian Vault")
-LOGS = VAULT / "logs"
-GOALS_FILE = Path(r"C:\Users\vivobook\Projects\SeedAI\darren\docs\goals.md")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Vault and goals live as siblings of the dash/ project folder, so resolve
+# them portably from PROJECT_ROOT.parent (the Projects/ directory).
+VAULT = PROJECT_ROOT.parent / "Obsidian Vault"
+LOGS = VAULT / "logs"
+GOALS_FILE = PROJECT_ROOT.parent / "SeedAI" / "darren" / "docs" / "goals.md"
 LOGO_FILE = PROJECT_ROOT / "media" / "logo.png"
 APPLE_TOUCH_ICON_FILE = PROJECT_ROOT / "media" / "apple-touch-icon.png"
 FAVICON_FILE = PROJECT_ROOT / "media" / "favicon.ico"
@@ -3056,7 +3059,7 @@ function toggleChart(id) {{
     return html
 
 
-GITHUB_PAGES_DIR = Path(r"C:\Users\vivobook\Projects\dash")
+GITHUB_PAGES_DIR = PROJECT_ROOT
 GITHUB_PAGES_INDEX = GITHUB_PAGES_DIR / "index.html"
 FORECAST_SRC = GITHUB_PAGES_DIR / "forecast.html"
 
