@@ -706,88 +706,13 @@
         background: var(--card);
     }
 
-    /* Build info banner shown at the top of the Logs panel */
-    .build-info {
-        padding: 12px 22px;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
-        font-size: 0.82rem;
-        color: var(--muted);
-    }
-    .build-timestamp {
-        font-weight: 700;
-        color: var(--text);
-        margin-bottom: 4px;
-    }
     .build-tz {
         font-weight: 500;
         color: var(--accent);
         margin-left: 6px;
     }
 
-    /* Logs panel — same card style */
-    .logs-section {
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--card);
-        box-shadow: var(--shadow);
-        overflow: hidden;
-        margin: 32px 0;
-    }
-    .logs-toggle {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 18px 22px;
-        cursor: pointer;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
-        transition: background 0.2s;
-    }
-    .logs-toggle:hover {
-        background: var(--card);
-    }
-    .logs-icon {
-        font-size: clamp(32px, 10vw, 64px);
-        line-height: 1;
-        display: block;
-    }
-    .logs-label {
-        font-weight: 700;
-        color: var(--text);
-        flex: 1;
-        font-size: 1rem;
-    }
-    .logs-arrow {
-        font-size: 0.8rem;
-        color: var(--muted);
-        transition: transform 0.2s, color 0.2s;
-    }
-    .logs-arrow.open {
-        color: var(--accent);
-    }
-    .logs-content {
-        padding: 22px;
-        border-top: 1px solid var(--border);
-        background: var(--card);
-    }
-    .logs-content ul {
-        margin-left: 0;
-        margin: 1rem 0;
-        padding-left: 1.5rem;
-    }
-    .logs-content ol {
-        margin-left: 0;
-        margin: 1rem 0;
-        padding-left: 1.5rem;
-    }
-    .logs-content li {
-        margin-left: 0;
-        margin: 0.25rem 0;
-        list-style-position: outside;
-    }
-
-    /* Forecast panel — same card style as Logs */
+    /* Forecast panel — same card style */
     .forecast-section {
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -1186,7 +1111,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>04:00</b> 11 December 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>04:04</b> 11 December 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -3772,18 +3697,6 @@
         </div>
     </div>
 
-    <!-- Logs panel — clickable icon card that expands log content dynamically below -->
-    <div class="logs-section">
-        <div class="logs-toggle" onclick="toggleLogs()">
-            <span role="img" aria-label="Logs" class="logs-icon">📋</span>
-            <span class="logs-label">Logs</span>
-            <span class="logs-arrow" id="logs-arrow">▼</span>
-        </div>
-        <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 11/12/2026 04:00 <span class="build-tz">🇬🇧</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>2026-12-12 21:30:00+00:00</strong> — Cognitive / Entertainment: New broadband (Partial, friction 1)</li><li><strong>2026-12-12 20:30:00+00:00</strong> — Cognitive / Entertainment: upgrade 3 to DD for faster speeds (Partial, friction 1)</li><li><strong>2026-12-12 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-12 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-12 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li></ul>
-        </div>
-    </div>
-
     <div class="phase-badge phase-2" style="position:fixed; bottom:0; left:0; right:0; z-index:60; display:flex; justify-content:center; align-items:center; height:48px; background:var(--card); border-top:1px solid var(--border);">Phase 2: Load Test (end)</div>
 
     <div class="footer">
@@ -4217,8 +4130,6 @@ function togglePanel(contentId, arrowId) {
     arrow.textContent = isHidden ? '▲' : '▼';
 }
 
-// Logs panel toggle
-function toggleLogs() { togglePanel('logs-content', 'logs-arrow'); }
 
 // Forecast panel toggle — render ARIMA chart when panel is opened
 function toggleForecast() {

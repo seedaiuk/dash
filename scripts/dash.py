@@ -356,9 +356,6 @@ NODE_EMOJI = {
 # User-stated phase
 USER_STATED_PHASE = "Phase 2: Load Test (end)"
 
-# Logs changelog — GitHub-style descriptions shown in the Logs panel
-LOGS_CHANGELOG: list[str] = []
-
 AGENT_CONFIG = {
     "Horizon": {"color": "#0066cc", "accent": "#4da6ff", "icon": "🎯", "desc": "Macro trajectory steering, long-horizon goals, logic filtering, and structural phase transitions."},
     "Environmental": {"color": "#009933", "accent": "#66cc66", "icon": "🏠", "desc": "The physical substrate (living areas, bedroom, flat, balcony)."},
@@ -1102,32 +1099,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 _years += 1
     agent_period_json = json.dumps(agent_period_data)
 
-    # --- Build Logs panel HTML ---
-    # Build info: when dash.py/main.py last ran, embedded into the static HTML.
-    ts = build_timestamp or datetime.now(ZoneInfo("Europe/London"))
-    ts_str = ts.strftime("%d/%m/%Y %H:%M")
-
-    build_info_html = (
-        f'<div class="build-info">'
-        f'<div class="build-timestamp">Last build: {ts_str} <span class="build-tz">🇬🇧</span> — '
-        f'dash.py + ingestion/main.py ran and wrote index.html</div>'
-        f'</div>'
-    )
-
-    log_entries = []
-    for change in LOGS_CHANGELOG:
-        log_entries.append(
-            f'<li><strong>Change:</strong> {change}</li>'
-        )
-    # Add recent run summaries from entries
-    recent_for_logs = sorted(entries, key=lambda e: e["datetime"], reverse=True)[:5]
-    for e in recent_for_logs:
-        log_entries.append(
-            f'<li><strong>{e["datetime"]}</strong> — {e["agent_name"]} / {e["agent_node"]}: '
-            f'{e["event"]} ({e["status"]}, friction {e["friction"]})</li>'
-        )
-    logs_html = build_info_html + "<ul>" + "".join(log_entries) + "</ul>"
-
     # Read logo as base64 for embedding
     logo_b64 = ""
     if LOGO_FILE.exists():
@@ -1841,88 +1812,13 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--card);
     }}
 
-    /* Build info banner shown at the top of the Logs panel */
-    .build-info {{
-        padding: 12px 22px;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
-        font-size: 0.82rem;
-        color: var(--muted);
-    }}
-    .build-timestamp {{
-        font-weight: 700;
-        color: var(--text);
-        margin-bottom: 4px;
-    }}
     .build-tz {{
         font-weight: 500;
         color: var(--accent);
         margin-left: 6px;
     }}
 
-    /* Logs panel — same card style */
-    .logs-section {{
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--card);
-        box-shadow: var(--shadow);
-        overflow: hidden;
-        margin: 32px 0;
-    }}
-    .logs-toggle {{
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 18px 22px;
-        cursor: pointer;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
-        transition: background 0.2s;
-    }}
-    .logs-toggle:hover {{
-        background: var(--card);
-    }}
-    .logs-icon {{
-        font-size: clamp(32px, 10vw, 64px);
-        line-height: 1;
-        display: block;
-    }}
-    .logs-label {{
-        font-weight: 700;
-        color: var(--text);
-        flex: 1;
-        font-size: 1rem;
-    }}
-    .logs-arrow {{
-        font-size: 0.8rem;
-        color: var(--muted);
-        transition: transform 0.2s, color 0.2s;
-    }}
-    .logs-arrow.open {{
-        color: var(--accent);
-    }}
-    .logs-content {{
-        padding: 22px;
-        border-top: 1px solid var(--border);
-        background: var(--card);
-    }}
-    .logs-content ul {{
-        margin-left: 0;
-        margin: 1rem 0;
-        padding-left: 1.5rem;
-    }}
-    .logs-content ol {{
-        margin-left: 0;
-        margin: 1rem 0;
-        padding-left: 1.5rem;
-    }}
-    .logs-content li {{
-        margin-left: 0;
-        margin: 0.25rem 0;
-        list-style-position: outside;
-    }}
-
-    /* Forecast panel — same card style as Logs */
+    /* Forecast panel — same card style */
     .forecast-section {{
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -2477,18 +2373,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Logs panel — clickable icon card that expands log content dynamically below -->
-    <div class="logs-section">
-        <div class="logs-toggle" onclick="toggleLogs()">
-            <span role="img" aria-label="Logs" class="logs-icon">📋</span>
-            <span class="logs-label">Logs</span>
-            <span class="logs-arrow" id="logs-arrow">▼</span>
-        </div>
-        <div class="logs-content" id="logs-content" style="display:none;">
-            {logs_html}
-        </div>
-    </div>
-
     <div class="phase-badge phase-{phase_key}" style="position:fixed; bottom:0; left:0; right:0; z-index:60; display:flex; justify-content:center; align-items:center; height:48px; background:var(--card); border-top:1px solid var(--border);">{phase_info['name']}</div>
 
     <div class="footer">
@@ -2922,8 +2806,6 @@ function togglePanel(contentId, arrowId) {{
     arrow.textContent = isHidden ? '▲' : '▼';
 }}
 
-// Logs panel toggle
-function toggleLogs() {{ togglePanel('logs-content', 'logs-arrow'); }}
 
 // Forecast panel toggle — render ARIMA chart when panel is opened
 function toggleForecast() {{
