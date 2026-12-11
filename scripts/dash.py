@@ -687,7 +687,7 @@ def p_color(prob: float) -> str:
     return "#ef4444"       # red — danger
 
 
-def mini_ring(pct: float, size: int = 34) -> str:
+def mini_ring(pct: float, size: int = 44) -> str:
     """Small RAG-colored ring for side stats (Confidence / Time in Window)."""
     import math
     r = size * 0.37
@@ -1006,7 +1006,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     </div>
                     <div class="stat-item half">
                         {mini_ring(g['time_factor'] * 100)}
-                        <div class="stat-label">Time in Window</div>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
