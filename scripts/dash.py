@@ -1462,6 +1462,14 @@ def build_html(entries: list[dict], phase_info: dict,
     /* SVG theme-aware colors — presentation attributes are overridden by CSS */
     .ring-bg {{ stroke: var(--svg-ring-bg); }}
     .ring-text {{ fill: var(--svg-text); }}
+    /* Staggered pop-in for stat cards and agent panels on dynamic refresh */
+    @keyframes stat-refresh-in {{
+        from {{ transform: scale(0.95); opacity: 0; }}
+        to {{ transform: scale(1); opacity: 1; }}
+    }}
+    .stat-card.refresh-in, .goal-panel.refresh-in {{
+        animation: stat-refresh-in 0.4s ease-out both;
+    }}
     .stat-card {{
         background: var(--card);
         border: 1px solid var(--border);
@@ -2870,6 +2878,23 @@ function renderGoalForecasts(period) {{
     }});
 }}
 
+// Staggered pop-in for stat cards and agent panels on dynamic refresh.
+// Called only from setLivePeriod() (period switch), not on initial load —
+// initial paint stays instant via server-rendered HTML.
+function animateRefreshIn() {{
+    var cards = document.querySelectorAll('.stat-card, .goal-panel');
+    cards.forEach(function(card, i) {{
+        card.classList.remove('refresh-in');
+        void card.offsetWidth; // force reflow so re-adding the class re-triggers
+        card.style.animationDelay = (i * 50) + 'ms';
+        card.classList.add('refresh-in');
+        setTimeout(function() {{
+            card.classList.remove('refresh-in');
+            card.style.animationDelay = '';
+        }}, 400 + i * 50);
+    }});
+}}
+
 function setLivePeriod(period) {{
     livePeriod = period;
     sessionStorage.setItem('dash_period', period);
@@ -2880,6 +2905,7 @@ function setLivePeriod(period) {{
     updateGoalPanels(period);
     renderAgentForecast(period);
     renderGoalForecasts(period);
+    animateRefreshIn();
 }}
 
 function updateLiveNav() {{
