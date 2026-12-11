@@ -982,7 +982,6 @@ def build_html(entries: list[dict], phase_info: dict,
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary">'
         f'{_ring_svg}'
-        f'<div class="stat-value {_success_class}">{_pct:.0f}%</div>'
         f'<div class="stat-label">Success Rate</div>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-card stat-card--primary">'
