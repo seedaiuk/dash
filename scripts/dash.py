@@ -1170,14 +1170,14 @@ def build_html(entries: list[dict], phase_info: dict,
         --svg-ring-bg: #3a3a3a;
     }}
 
-    /* Light theme — restored to the original light appearance */
+    /* Light theme — graded shades mirroring the dark theme so cards pop off the background */
     [data-theme="light"] {{
-        --bg: #ffffff;
+        --bg: #f1f5f9;
         --card: #ffffff;
         --text: #0f172a;
-        --muted: #475569;
-        --accent: #11585b;
-        --border: #dbe5ed;
+        --muted: #64748b;
+        --accent: #0f766e;
+        --border: #e2e8f0;
         --shadow: 0 4px 20px rgba(0,0,0,0.08);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
         --svg-text: #0f172a;
