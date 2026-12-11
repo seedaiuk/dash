@@ -1186,7 +1186,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     @keyframes spin {{
         from {{ transform: rotate(0deg); }}
-        to {{ transform: rotate(360deg); }}
+        to {{ transform: rotate(-360deg); }}
     }}
 
     html {{ scroll-behavior: smooth; }}
@@ -1263,16 +1263,18 @@ def build_html(entries: list[dict], phase_info: dict,
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
     }}
-    .nav-refresh:hover {{
-        animation: spin 8s linear infinite;
+    .refresh-emoji {{
+        display: inline-block;
+        animation: spin 16s linear infinite;
     }}
     .logo-refresh:hover {{
-        animation: spin 8s linear infinite;
+        animation: spin 16s linear infinite;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
         .nav-title-main {{ font-size: 1rem; }}
         .logo-img {{ width: 36px; height: 36px; border-radius: 10px; }}
+        .build-tz {{ font-size: 0.65rem; }}
     }}
     .logo-wrap {{
         position: relative;
@@ -1302,8 +1304,8 @@ def build_html(entries: list[dict], phase_info: dict,
         background: rgba(16, 185, 129, 0.12);
         color: #10b981;
     }}
-    .logo-wrap:hover .logo-img {{ opacity: 0; animation: spin 8s linear infinite; }}
-    .logo-wrap:hover .logo-refresh {{ display: flex; animation: spin 8s linear infinite; }}
+    .logo-wrap:hover .logo-img {{ opacity: 0; }}
+    .logo-wrap:hover .logo-refresh {{ display: flex; animation: spin 16s linear infinite; }}
     .btn-refresh {{
         margin-left: 14px;
         background: var(--card);
@@ -2325,12 +2327,12 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><strong>{(build_timestamp or now_london).strftime('%d/%m/%Y %H:%M')}</strong> <span class="build-tz">(London)</span></div>
+                <div class="nav-title-sub"><strong>{(build_timestamp or now_london).strftime('%d/%m/%Y %H:%M')}</strong> <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
             <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
-            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">🔄</div>
+            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
         </div>
     </nav>
 
