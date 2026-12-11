@@ -1297,6 +1297,8 @@ def build_html(entries: list[dict], phase_info: dict,
         justify-content: center;
         width: 44px;
         height: 44px;
+        font-size: 22px;
+        line-height: 1;
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.12);
     }}
