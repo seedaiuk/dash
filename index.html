@@ -231,6 +231,8 @@
     }
     .stat-agent-donut {
         overflow: visible;
+        width: 130px;
+        margin: 0 auto 10px auto !important;
     }
     .stat-label { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
     .stat-forecast { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
@@ -1114,7 +1116,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>05:34</b> 11 December 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>05:36</b> 11 December 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -1242,7 +1244,7 @@
 
     <!-- Stats — cards rendered server-side so no jump on refresh -->
     <div class="section">
-        <div class="grid" id="live-stats-grid"><div class="stat-card stat-card--primary"><svg width="104" height="104" viewBox="0 0 104 104" style="display:block;margin:0 auto 14px auto;"><circle cx="52" cy="52" r="40" stroke-width="13" fill="none" class="ring-bg"/><circle cx="52" cy="52" r="40" stroke="#f59e0b" stroke-width="13" fill="none" stroke-dasharray="251.3" stroke-dashoffset="125.7" stroke-linecap="round"/><text x="52" y="59" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" class="ring-text">50%</text></svg><h2 class="stat-label">Success Rate</h2><div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">→ fc 23</div></div><div class="stat-card stat-card--primary"><div class="stat-agent-donut" style="overflow:visible;margin:0 auto 10px auto;"><canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas></div><div class="stat-value">32</div><h2 class="stat-label">Entries</h2></div><div class="stat-card stat-card--primary"><div class="stat-value stat-value-warn">1.56</div><div class="stat-label">Avg Friction</div></div><div class="stat-card stat-card--primary"><div class="stat-value stat-value-danger">1</div><div class="stat-label">High Friction (≥4)</div></div></div>
+        <div class="grid" id="live-stats-grid"><div class="stat-card stat-card--primary"><svg width="104" height="104" viewBox="0 0 104 104" style="display:block;margin:0 auto 14px auto;"><circle cx="52" cy="52" r="40" stroke-width="13" fill="none" class="ring-bg"/><circle cx="52" cy="52" r="40" stroke="#f59e0b" stroke-width="13" fill="none" stroke-dasharray="251.3" stroke-dashoffset="125.7" stroke-linecap="round"/><text x="52" y="59" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" class="ring-text">50%</text></svg><h2 class="stat-label">Success Rate</h2><div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">→ fc 23</div></div><div class="stat-card stat-card--primary"><div class="stat-agent-donut" style="overflow:visible;"><canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas></div><div class="stat-value">32</div><h2 class="stat-label">Entries</h2></div><div class="stat-card stat-card--primary"><div class="stat-value stat-value-warn">1.56</div><div class="stat-label">Avg Friction</div></div><div class="stat-card stat-card--primary"><div class="stat-value stat-value-danger">1</div><div class="stat-label">High Friction (≥4)</div></div></div>
     </div>
 
     <!-- GOALS - self-contained predictive panels -->
@@ -3880,7 +3882,7 @@ function renderLiveStats() {
         { kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' },
         { kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
-          html: '<div class="stat-agent-donut" style="overflow:visible;margin:0 auto 10px auto;"><canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas></div>' },
+          html: '<div class="stat-agent-donut" style="overflow:visible;"><canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas></div>' },
         { kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' },
         { kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }
     ];
