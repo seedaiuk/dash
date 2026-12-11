@@ -20,6 +20,7 @@ Publish to GitHub Pages (free, recommended):
 from __future__ import annotations
 
 import json
+import math
 import re
 import sys
 from collections import Counter, defaultdict
@@ -953,6 +954,58 @@ def build_html(entries: list[dict], phase_info: dict,
             f'</svg>'
         )
 
+    def build_entries_donut_svg(labels: list, values: list, colors: list) -> str:
+        """Build a server-side SVG donut chart for agent entries distribution.
+
+        No JS drawing required — fully rendered server-side so nothing
+        pops in after page load and nothing causes layout jump on refresh.
+        """
+        size = 104
+        r = 40
+        stroke_w = 13
+        cx = cy = size / 2
+
+        total = sum(values) if values else 0
+        if total == 0 or not values:
+            return (
+                f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
+                f'style="display:block;margin:0 auto;">'
+                f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var(--svg-ring-bg)" '
+                f'stroke-width="{stroke_w}" fill="none"/>'
+                f'</svg>'
+            )
+
+        parts = [
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var(--svg-ring-bg)" '
+            f'stroke-width="{stroke_w}" fill="none"/>'
+        ]
+
+        start_angle = 0
+        for value, color in zip(values, colors):
+            sweep_angle = value / total * 360
+            if sweep_angle <= 0:
+                continue
+            end_angle = start_angle + sweep_angle
+            large_arc = 1 if sweep_angle > 180 else 0
+
+            x1 = cx + r * math.cos(math.radians(start_angle))
+            y1 = cy + r * math.sin(math.radians(start_angle))
+            x2 = cx + r * math.cos(math.radians(end_angle))
+            y2 = cy + r * math.sin(math.radians(end_angle))
+
+            parts.append(
+                f'<path d="M {x1:.1f},{y1:.1f} A {r},{r} 0 {large_arc} 1 {x2:.1f},{y2:.1f}" '
+                f'stroke="{color}" stroke-width="{stroke_w}" fill="none" stroke-linecap="round"/>'
+            )
+            start_angle = end_angle
+
+        return (
+            f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
+            f'style="display:block;margin:0 auto;">'
+            f'{"".join(parts)}'
+            f'</svg>'
+        )
+
     # Build stat card HTML for the default (first) live period.
     _default_period = active_period_keys[0] if active_period_keys else "today"
     _d = live_stats_data[_default_period]
@@ -979,14 +1032,52 @@ def build_html(entries: list[dict], phase_info: dict,
     _friction_class = friction_cls(_d["avgFriction"])
     _hf_class = "stat-value-danger" if _d["highFriction"] else ""
 
+
+    def _agent_dataset(counter: Counter):
+        items = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
+        labels = [a for a, v in items]
+        values = [v for a, v in items]
+        colors = [AGENT_CONFIG.get(a, {}).get('color', '#999') for a, v in items]
+        return labels, values, colors
+
+    entries_donut_svg: dict[str, str] = {}
+    for key, _label, ents in period_defs:
+        counter = Counter(e["agent_name"] for e in ents)
+        labels, values, colors = _agent_dataset(counter)
+        entries_donut_svg[key] = build_entries_donut_svg(labels, values, colors)
+    counter_all = Counter(e["agent_name"] for e in entries)
+    labels_all, values_all, colors_all = _agent_dataset(counter_all)
+    entries_donut_svg["all"] = build_entries_donut_svg(labels_all, values_all, colors_all)
+    # Include year ranges (y1-y4) so the Agent Distribution chart updates when
+    # those periods are selected. live_stats_data already contains them.
+    if entries:
+        _oldest_dt = min(e["datetime"] for e in entries)
+        _oldest_dt = _oldest_dt.replace(tzinfo=ZoneInfo("Europe/London"))
+        _days_old = (now_london - _oldest_dt).days
+        if _days_old > 179:
+            _years = 1
+            while _years <= 4 and _years * 365 <= _days_old:
+                _key = f"y{_years}"
+                if _key in live_stats_data:
+                    _ents = entries_in_date_range(entries,
+                                                  today_date - timedelta(days=_years * 365),
+                                                  today_date)
+                    _counter = Counter(e["agent_name"] for e in _ents)
+                    _labels, _values, _colors = _agent_dataset(_counter)
+                    entries_donut_svg[_key] = build_entries_donut_svg(_labels, _values, _colors)
+                _years += 1
+    entries_donut_svg_json = json.dumps(entries_donut_svg)
+    # Pre-render Entries donut SVG for the default period (server-side)
+    _default_donut_svg = entries_donut_svg.get(_default_period, "")
+
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary">'
         f'{_ring_svg}'
         f'<h2 class="stat-label">Success Rate</h2>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-card stat-card--primary">'
-        f'<div class="stat-agent-donut" style="overflow:visible;">'
-        f'<canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas>'
+        f'<div class="stat-agent-donut" id="entries-donut" style="overflow:visible;">'
+        f'{_default_donut_svg}'
         f'</div>'
         f'<div class="stat-value">{_d["entries"]:,}</div>'
         f'<h2 class="stat-label">Entries</h2>'
@@ -1153,55 +1244,12 @@ def build_html(entries: list[dict], phase_info: dict,
 """
         goal_panels += html
 
-    def _agent_dataset(counter: Counter):
-        items = sorted(counter.items(), key=lambda x: (-x[1], x[0]))
-        labels = [a for a, v in items]
-        values = [v for a, v in items]
-        colors = [AGENT_CONFIG.get(a, {}).get('color', '#999') for a, v in items]
-        return labels, values, colors
 
-    # Pre-compute agent distribution for every live period so the Agent
-    # Distribution chart can update without a page reload when the user
-    # picks a range.
-    agent_period_data: dict[str, dict] = {}
-    for key, _label, ents in period_defs:
-        counter = Counter(e["agent_name"] for e in ents)
-        labels, values, colors = _agent_dataset(counter)
-        agent_period_data[key] = {
-            "labels": labels,
-            "values": values,
-            "colors": colors,
-        }
-    counter_all = Counter(e["agent_name"] for e in entries)
-    labels_all, values_all, colors_all = _agent_dataset(counter_all)
-    agent_period_data["all"] = {
-        "labels": labels_all,
-        "values": values_all,
-        "colors": colors_all,
-    }
-    # Include year ranges (y1-y4) so the Agent Distribution chart updates when
-    # those periods are selected. live_stats_data already contains them.
-    if entries:
-        _oldest_dt = min(e["datetime"] for e in entries)
-        _oldest_dt = _oldest_dt.replace(tzinfo=ZoneInfo("Europe/London"))
-        _days_old = (now_london - _oldest_dt).days
-        if _days_old > 179:
-            _years = 1
-            while _years <= 4 and _years * 365 <= _days_old:
-                _key = f"y{_years}"
-                if _key in live_stats_data:
-                    _ents = entries_in_date_range(entries,
-                                                  today_date - timedelta(days=_years * 365),
-                                                  today_date)
-                    _counter = Counter(e["agent_name"] for e in _ents)
-                    _labels, _values, _colors = _agent_dataset(_counter)
-                    agent_period_data[_key] = {
-                        "labels": _labels,
-                        "values": _values,
-                        "colors": _colors,
-                    }
-                _years += 1
-    agent_period_json = json.dumps(agent_period_data)
+
+
+
+    # Pre-render agent distribution donuts as server-side SVG for every live
+    # period — no JS drawing, nothing pops in after page load.
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1430,14 +1478,15 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 36px 24px;
         text-align: center;
         min-height: 210px;
+        overflow: visible;
     }}
     .stat-card--primary .stat-value {{
         font-size: 2rem;
     }}
     .stat-agent-donut {{
         overflow: visible;
-        width: 130px;
-        margin: 0 auto 10px auto !important;
+        width: 140px;
+        margin: 0 auto 14px auto !important;
     }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
     .stat-forecast {{ font-size: 0.72rem; color: var(--muted); margin-top: 4px; }}
@@ -1500,7 +1549,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-value.accent {{ color: var(--accent); }}
 
     /* Sections */
-    .section {{ margin-bottom: 32px; }}
+    .section {{ margin: 32px 0; }}
     .section-title {{
         display: flex;
         align-items: center;
@@ -2523,7 +2572,7 @@ document.addEventListener('click', (e) => {{
 // To make it truly "live," replace liveStatsData with a fetch to your logging API/CSV.
 const liveStatsData = {live_stats_json};
 const goalPeriodData = {goal_period_json};
-const agentPeriodData = {agent_period_json};
+const entriesDonutSvg = {entries_donut_svg_json};
 const arimaForecastData = {arima_forecast_json};
 const agentArimaPeriodData = {agent_arima_period_json};
 const todaysAlerts = {alerts_json};
@@ -2657,7 +2706,7 @@ function renderLiveStats() {{
         {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
-          html: '<div class="stat-agent-donut" style="overflow:visible;"><canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas></div>' }},
+          html: '<div class="stat-agent-donut" style="overflow:visible;">' + (entriesDonutSvg[livePeriod] || '') + '</div>' }},
         {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
         {{ kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
     ];
@@ -2684,33 +2733,6 @@ function renderLiveStats() {{
     }});
     grid.innerHTML = cardHtml;
     updateLiveNav();
-
-    // Agent distribution donut inside the Entries card — no legend, default hover on
-    // the segment with the most entries so the user sees how hover works.
-    (function() {{
-        var canvas = document.getElementById('agentEntriesChart');
-        if (!canvas || !agentPeriodData) return;
-        var d = agentPeriodData[livePeriod];
-        if (!d || !d.values.length) return;
-        var ctx = canvas.getContext('2d');
-        var entriesChart = new Chart(ctx, {{
-            type: 'doughnut',
-            data: {{ labels: d.labels, datasets: [{{ data: d.values, backgroundColor: d.colors, borderWidth: 0, hoverOffset: 4 }}] }},
-            options: {{
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: {{ duration: 0 }},
-                plugins: {{ legend: {{ display: false }}, title: {{ display: false }} }}
-            }}
-        }});
-        // Default hover on the segment with the most entries
-        var maxIdx = 0;
-        for (var i = 1; i < d.values.length; i++) {{
-            if (d.values[i] > d.values[maxIdx]) maxIdx = i;
-        }}
-        entriesChart.setActiveElements([{{ datasetIndex: 0, index: maxIdx }}]);
-        entriesChart.update();
-    }})();
 }}
 
 function renderArimaChart() {{
