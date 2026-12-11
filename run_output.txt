@@ -1,0 +1,28 @@
+C:\Users\razza\AppData\Local\Programs\Python\Python313\Lib\site-packages\statsmodels\tsa\statespace\mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+  start_params = self.start_params
+C:\Users\razza\AppData\Local\Programs\Python\Python313\Lib\site-packages\statsmodels\tsa\statespace\mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
+  start_params = self.start_params
+C:\Users\razza\AppData\Local\Programs\Python\Python313\Lib\site-packages\statsmodels\tsa\statespace\mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+  start_params = self.start_params
+C:\Users\razza\AppData\Local\Programs\Python\Python313\Lib\site-packages\statsmodels\tsa\statespace\mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
+  start_params = self.start_params
+C:\Users\razza\AppData\Local\Programs\Python\Python313\Lib\site-packages\statsmodels\tsa\statespace\mlemodel.py:679: EstimationWarning: Non-stationary starting autoregressive parameters found. Using zeros as starting parameters.
+  start_params = self.start_params
+C:\Users\razza\AppData\Local\Programs\Python\Python313\Lib\site-packages\statsmodels\tsa\statespace\mlemodel.py:679: EstimationWarning: Non-invertible starting MA parameters found. Using zeros as starting parameters.
+  start_params = self.start_params
+Loaded 1417 vault entries
+Loaded 7 goals from goals.md
+Goal predictions computed for 7 goals
+  Compound Execution & Telemetry Velocity: 23% 
+  Boundary Containment & Institutional Audit: 33% 
+  Capital Generation: 66% 
+  Systemic Architecture Automation: 87% 
+  Physical Substrate Optimisation: 89% 
+  Exit Strategy & Jurisdiction Relocation: 100% 
+  Queue Elimination & Friction Stabilization: 100% 
+Forecast content inlined: 453,932 chars
+Written: \\DESKTOP-OPOK0F6\Projects\dash\index.html
+Written: \\DESKTOP-OPOK0F6\Projects\dash\media\logo.png
+Written: \\DESKTOP-OPOK0F6\Projects\dash\media\favicon.ico
+Written: \\DESKTOP-OPOK0F6\Projects\dash\media\apple-touch-icon.png
+GitHub Pages output ready — commit and push to publish.

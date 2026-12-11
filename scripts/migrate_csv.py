@@ -22,8 +22,8 @@ Usage:
     python scripts/migrate_csv.py [INPUT_CSV_OR_DIR] [VAULT_ROOT]
 
 Defaults:
-    INPUT   = C:/Users/vivobook/Projects/SeedAI/darren/data/log_master.csv
-    VAULT   = C:/Users/vivobook/Documents/Obsidian Vault
+    INPUT   = <SeedAI>/darren/data/log_master.csv  (resolved from seven_agent.DEFAULT_DATA)
+    VAULT   = <Obsidian Vault>                     (resolved from seven_agent.DEFAULT_VAULT)
 """
 
 from __future__ import annotations

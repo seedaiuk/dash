@@ -44,8 +44,11 @@ CSV_COLUMNS = [
     "friction",
 ]
 
-DEFAULT_DATA = Path(r"C:/Users/vivobook/Projects/SeedAI/darren/data/log_master.csv")
-DEFAULT_VAULT = Path(r"C:/Users/vivobook/Documents/Obsidian Vault")
+SCRIPTS_DIR = Path(__file__).resolve().parent
+PROJECTS_DIR = SCRIPTS_DIR.parent
+
+DEFAULT_DATA = PROJECTS_DIR.parent / "SeedAI" / "darren" / "data" / "log_master.csv"
+DEFAULT_VAULT = PROJECTS_DIR.parent / "Obsidian Vault"
 
 DATETIME_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d")
 
