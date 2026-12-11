@@ -19,7 +19,6 @@ Publish to GitHub Pages (free, recommended):
 """
 from __future__ import annotations
 
-import base64
 import json
 import re
 import sys
@@ -1098,11 +1097,6 @@ def build_html(entries: list[dict], phase_info: dict,
                     }
                 _years += 1
     agent_period_json = json.dumps(agent_period_data)
-
-    # Read logo as base64 for embedding
-    logo_b64 = ""
-    if LOGO_FILE.exists():
-        logo_b64 = base64.b64encode(LOGO_FILE.read_bytes()).decode("ascii")
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -2212,7 +2206,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <nav class="top-nav" id="top-nav">
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
-                <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
+                <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
                 <span class="logo-refresh" aria-label="Refresh"><span class="refresh-emoji">🔄</span></span>
             </div>
             <div class="nav-title">
