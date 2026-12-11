@@ -1290,16 +1290,16 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Light theme — graded shades mirroring the dark theme so cards pop off the background */
     [data-theme="light"] {{
-        --bg: #cfd8e3;
-        --card: #dbe3ef;
+        --bg: #a8b8c8;
+        --card: #c0cfdd;
         --text: #0f172a;
         --muted: #475569;
         --accent: #0f766e;
-        --border: #cbd5e1;
-        --shadow: 0 4px 20px rgba(0,0,0,0.10);
-        --shadow-hover: 0 12px 40px rgba(0,0,0,0.16);
+        --border: #9db0c0;
+        --shadow: 0 4px 20px rgba(0,0,0,0.15);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.20);
         --svg-text: #0f172a;
-        --svg-ring-bg: #cbd5e1;
+        --svg-ring-bg: #9db0c0;
     }}
 
     @keyframes spin {{
@@ -2378,7 +2378,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).day} {(build_timestamp or now_london).strftime('%B %Y')} <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).day} {(build_timestamp or now_london).strftime('%B %Y')} <span class="build-tz">UK</span></div>
             </div>
         </div>
         <div class="nav-right">
