@@ -699,11 +699,11 @@ def mini_ring(pct: float, size: int = 34) -> str:
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
         f'style="display:block; margin:0 auto 4px auto;">'
-        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="#3a3a3a" stroke-width="{stroke_w}" fill="none"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" fill="none" class="ring-bg"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{color}" stroke-width="{stroke_w}" fill="none"'
         f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" stroke-linecap="round"/>'
         f'<text x="{cx}" y="{cy + size * 0.05}" text-anchor="middle" font-family="Inter,sans-serif"'
-        f' font-size="{size * 0.28}" font-weight="800" fill="#e8e8e8">{pct:.0f}%</text>'
+        f' font-size="{size * 0.28}" font-weight="800" class="ring-text">{pct:.0f}%</text>'
         f'</svg>'
     )
 
@@ -951,11 +951,11 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="{pc}" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="{283 * (1 - pct/100):.2f}" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">{pct:.0f}%</text>
+                    font-weight="800" class="ring-text">{pct:.0f}%</text>
             </svg>
         </div>
         """
@@ -1166,6 +1166,8 @@ def build_html(entries: list[dict], phase_info: dict,
         --border: #3a3a3a;
         --shadow: 0 4px 20px rgba(0,0,0,0.45);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.55);
+        --svg-text: #e8e8e8;
+        --svg-ring-bg: #3a3a3a;
     }}
 
     /* Light theme — restored to the original light appearance */
@@ -1178,6 +1180,8 @@ def build_html(entries: list[dict], phase_info: dict,
         --border: #dbe5ed;
         --shadow: 0 4px 20px rgba(0,0,0,0.08);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+        --svg-text: #0f172a;
+        --svg-ring-bg: #e2e8f0;
     }}
 
     @keyframes spin {{
@@ -1337,6 +1341,10 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Stats grid — min-height prevents layout jump when renderLiveStats() clears
        and rebuilds cards on refresh */
     .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; min-height: 210px; }}
+
+    /* SVG theme-aware colors — presentation attributes are overridden by CSS */
+    .ring-bg {{ stroke: var(--svg-ring-bg); }}
+    .ring-text {{ fill: var(--svg-text); }}
     .stat-card {{
         background: var(--card);
         border: 1px solid var(--border);
@@ -2753,10 +2761,10 @@ function renderLiveStats() {{
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
     var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 14px auto;">'
-        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#3a3a3a" stroke-width="' + strokeW + '" fill="none"/>'
+        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#e8e8e8">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate

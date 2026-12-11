@@ -31,6 +31,8 @@
         --border: #3a3a3a;
         --shadow: 0 4px 20px rgba(0,0,0,0.45);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.55);
+        --svg-text: #e8e8e8;
+        --svg-ring-bg: #3a3a3a;
     }
 
     /* Light theme — restored to the original light appearance */
@@ -43,6 +45,8 @@
         --border: #dbe5ed;
         --shadow: 0 4px 20px rgba(0,0,0,0.08);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+        --svg-text: #0f172a;
+        --svg-ring-bg: #e2e8f0;
     }
 
     @keyframes spin {
@@ -202,6 +206,10 @@
     /* Stats grid — min-height prevents layout jump when renderLiveStats() clears
        and rebuilds cards on refresh */
     .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; min-height: 210px; }
+
+    /* SVG theme-aware colors — presentation attributes are overridden by CSS */
+    .ring-bg { stroke: var(--svg-ring-bg); }
+    .ring-text { fill: var(--svg-text); }
     .stat-card {
         background: var(--card);
         border: 1px solid var(--border);
@@ -1182,7 +1190,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><strong>11/12/2026 01:06</strong> <span class="build-tz">(London)</span></div>
+                <div class="nav-title-sub"><strong>11/12/2026 01:11</strong> <span class="build-tz">(London)</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -1330,11 +1338,11 @@
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="#ef4444" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="216.64" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">23%</text>
+                    font-weight="800" class="ring-text">23%</text>
             </svg>
         </div>
         
@@ -1342,11 +1350,11 @@
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke="#3a3a3a" stroke-width="2.72" fill="none"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#ef4444" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="37.5" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" fill="#e8e8e8">5%</text></svg>
+                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke-width="2.72" fill="none" class="ring-bg"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#ef4444" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="37.5" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" class="ring-text">5%</text></svg>
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke="#3a3a3a" stroke-width="5.44" fill="none"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" fill="#e8e8e8">0%</text></svg>
+                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke-width="5.44" fill="none" class="ring-bg"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" class="ring-text">0%</text></svg>
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -1406,11 +1414,11 @@
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="#ef4444" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="189.99" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">33%</text>
+                    font-weight="800" class="ring-text">33%</text>
             </svg>
         </div>
         
@@ -1418,11 +1426,11 @@
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke="#3a3a3a" stroke-width="2.72" fill="none"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#f59e0b" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="19.8" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" fill="#e8e8e8">50%</text></svg>
+                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke-width="2.72" fill="none" class="ring-bg"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#f59e0b" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="19.8" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" class="ring-text">50%</text></svg>
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke="#3a3a3a" stroke-width="5.44" fill="none"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" fill="#e8e8e8">0%</text></svg>
+                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke-width="5.44" fill="none" class="ring-bg"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" class="ring-text">0%</text></svg>
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -1482,11 +1490,11 @@
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="#84cc16" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="94.95" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">66%</text>
+                    font-weight="800" class="ring-text">66%</text>
             </svg>
         </div>
         
@@ -1494,11 +1502,11 @@
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke="#3a3a3a" stroke-width="2.72" fill="none"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#ef4444" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="33.6" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" fill="#e8e8e8">15%</text></svg>
+                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke-width="2.72" fill="none" class="ring-bg"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#ef4444" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="33.6" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" class="ring-text">15%</text></svg>
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke="#3a3a3a" stroke-width="5.44" fill="none"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" fill="#e8e8e8">0%</text></svg>
+                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke-width="5.44" fill="none" class="ring-bg"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" class="ring-text">0%</text></svg>
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -1558,11 +1566,11 @@
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="#10b981" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="65.01" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">77%</text>
+                    font-weight="800" class="ring-text">77%</text>
             </svg>
         </div>
         
@@ -1570,11 +1578,11 @@
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke="#3a3a3a" stroke-width="2.72" fill="none"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#10b981" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="0.0" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" fill="#e8e8e8">100%</text></svg>
+                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke-width="2.72" fill="none" class="ring-bg"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#10b981" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="0.0" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" class="ring-text">100%</text></svg>
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke="#3a3a3a" stroke-width="5.44" fill="none"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" fill="#e8e8e8">0%</text></svg>
+                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke-width="5.44" fill="none" class="ring-bg"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" class="ring-text">0%</text></svg>
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -1634,11 +1642,11 @@
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="#10b981" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="30.44" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">89%</text>
+                    font-weight="800" class="ring-text">89%</text>
             </svg>
         </div>
         
@@ -1646,11 +1654,11 @@
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke="#3a3a3a" stroke-width="2.72" fill="none"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#10b981" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="0.0" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" fill="#e8e8e8">100%</text></svg>
+                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke-width="2.72" fill="none" class="ring-bg"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#10b981" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="0.0" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" class="ring-text">100%</text></svg>
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke="#3a3a3a" stroke-width="5.44" fill="none"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" fill="#e8e8e8">0%</text></svg>
+                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke-width="5.44" fill="none" class="ring-bg"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" class="ring-text">0%</text></svg>
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -1710,11 +1718,11 @@
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="#10b981" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="0.00" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">100%</text>
+                    font-weight="800" class="ring-text">100%</text>
             </svg>
         </div>
         
@@ -1722,11 +1730,11 @@
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke="#3a3a3a" stroke-width="2.72" fill="none"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#f59e0b" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="19.8" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" fill="#e8e8e8">50%</text></svg>
+                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke-width="2.72" fill="none" class="ring-bg"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#f59e0b" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="19.8" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" class="ring-text">50%</text></svg>
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke="#3a3a3a" stroke-width="5.44" fill="none"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" fill="#e8e8e8">0%</text></svg>
+                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke-width="5.44" fill="none" class="ring-bg"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" class="ring-text">0%</text></svg>
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -1786,11 +1794,11 @@
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
-                <circle class="ring-bg" cx="55" cy="55" r="45" stroke="#3a3a3a" stroke-width="8" fill="none"/>
+                <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="#10b981" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="0.00" stroke-linecap="round"/>
                 <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
-                    font-weight="800" fill="#e8e8e8">100%</text>
+                    font-weight="800" class="ring-text">100%</text>
             </svg>
         </div>
         
@@ -1798,11 +1806,11 @@
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke="#3a3a3a" stroke-width="2.72" fill="none"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#f59e0b" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="19.8" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" fill="#e8e8e8">50%</text></svg>
+                        <svg width="17" height="17" viewBox="0 0 17 17" style="display:block; margin:0 auto 4px auto;"><circle cx="8.5" cy="8.5" r="6.29" stroke-width="2.72" fill="none" class="ring-bg"/><circle cx="8.5" cy="8.5" r="6.29" stroke="#f59e0b" stroke-width="2.72" fill="none" stroke-dasharray="39.5" stroke-dashoffset="19.8" stroke-linecap="round"/><text x="8.5" y="9.35" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.760000000000001" font-weight="800" class="ring-text">50%</text></svg>
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke="#3a3a3a" stroke-width="5.44" fill="none"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" fill="#e8e8e8">0%</text></svg>
+                        <svg width="34" height="34" viewBox="0 0 34 34" style="display:block; margin:0 auto 4px auto;"><circle cx="17.0" cy="17.0" r="12.58" stroke-width="5.44" fill="none" class="ring-bg"/><circle cx="17.0" cy="17.0" r="12.58" stroke="#ef4444" stroke-width="5.44" fill="none" stroke-dasharray="79.0" stroke-dashoffset="79.0" stroke-linecap="round"/><text x="17.0" y="18.7" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.520000000000001" font-weight="800" class="ring-text">0%</text></svg>
                         <div class="stat-label">Time in Window</div>
                     </div>
                 </div>
@@ -3695,7 +3703,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 11/12/2026 01:06 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>2026-12-12 21:30:00+00:00</strong> — Cognitive / Entertainment: New broadband (Partial, friction 1)</li><li><strong>2026-12-12 20:30:00+00:00</strong> — Cognitive / Entertainment: upgrade 3 to DD for faster speeds (Partial, friction 1)</li><li><strong>2026-12-12 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-12 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-12 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 11/12/2026 01:11 <span class="build-tz">(London)</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>2026-12-12 21:30:00+00:00</strong> — Cognitive / Entertainment: New broadband (Partial, friction 1)</li><li><strong>2026-12-12 20:30:00+00:00</strong> — Cognitive / Entertainment: upgrade 3 to DD for faster speeds (Partial, friction 1)</li><li><strong>2026-12-12 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-12 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-12 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li></ul>
         </div>
     </div>
 
@@ -3969,10 +3977,10 @@ function renderLiveStats() {
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
     var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 14px auto;">'
-        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="#3a3a3a" stroke-width="' + strokeW + '" fill="none"/>'
+        + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" fill="#e8e8e8">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
