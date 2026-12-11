@@ -2494,21 +2494,6 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- CHARTS -->
-    <div class="chart-panel">
-            <div class="chart-toggle" onclick="toggleChart('chart-agent')">
-                <span role="img" aria-label="Agent Distribution" class="chart-icon">📈</span>
-                <span class="chart-label">Agent Distribution</span>
-                <span class="chart-arrow" id="chart-arrow-agent">▼</span>
-            </div>
-            <div class="chart-content" id="chart-content-agent" style="display:none;">
-                <div class="chart-wrap">
-                    <canvas id="agentChart"></canvas>
-                </div>
-                <div id="agent-forecast-container"></div>
-            </div>
-        </div>
-
     <div class="phase-badge phase-{phase_key}" style="position:fixed; bottom:0; left:0; right:0; z-index:60; display:flex; justify-content:center; align-items:center; height:48px; background:var(--card); border-top:1px solid var(--border);">{phase_info['name']}</div>
 
     <div class="footer">
@@ -2530,81 +2515,6 @@ def build_html(entries: list[dict], phase_info: dict,
 </div>
 
 <script>
-    // Agent distribution chart — dynamic range selector (same periods as top selector)
-    function buildAgentDataset(period) {{
-        const d = agentPeriodData[period];
-        if (!d) return {{ labels: [], datasets: [{{ data: [], backgroundColor: [] }}] }};
-        return {{
-            labels: d.labels,
-            datasets: [{{
-                data: d.values,
-                backgroundColor: d.colors,
-                borderWidth: 0,
-                hoverOffset: 4
-            }}]
-        }};
-    }}
-
-    const agentChart = new Chart(document.getElementById('agentChart'), {{
-        type: 'doughnut',
-        data: {{ labels: [], datasets: [{{ data: [], backgroundColor: [] }}] }},
-        options: {{
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {{
-                legend: {{
-                    position: 'bottom',
-                    labels: {{
-                        color: 'var(--muted)',
-                        padding: 8,
-                        boxWidth: 12,
-                        font: {{ size: 11 }}
-                    }}
-                }},
-                title: {{ display: false }}
-            }}
-        }}
-    }});
-
-    function setAgentRange(period) {{
-        document.querySelectorAll('#agent-range-selector .range-btn').forEach(b => b.classList.remove('active'));
-        const btn = document.querySelector('#agent-range-selector .range-btn[data-period="' + period + '"]');
-        if (btn) btn.classList.add('active');
-        const ds = buildAgentDataset(period);
-        agentChart.data.labels = ds.labels;
-        agentChart.data.datasets[0].data = ds.datasets[0].data;
-        agentChart.data.datasets[0].backgroundColor = ds.datasets[0].backgroundColor;
-        agentChart.update();
-    }}
-
-    // Build agent range selector buttons from the same periods as the top selector
-    function buildAgentRangeButtons() {{
-        const container = document.getElementById('agent-range-selector');
-        if (!container) return;
-        container.innerHTML = '';
-        LIVE_PERIODS.forEach((period, i) => {{
-            const btn = document.createElement('button');
-            btn.className = 'range-btn' + (period === livePeriod ? ' active' : '');
-            btn.setAttribute('data-period', period);
-            btn.textContent = LIVE_PERIOD_LABELS[i] || period;
-            btn.addEventListener('click', () => setAgentRange(period));
-            container.appendChild(btn);
-        }});
-    }}
-
-    // Mobile range selector arrows
-    const rangeWrap = document.querySelector('.range-selector-wrap');
-    const rangePrev = document.querySelector('.range-prev');
-    const rangeNext = document.querySelector('.range-next');
-    if (rangeWrap && rangePrev && rangeNext) {{
-        rangePrev.addEventListener('click', () => {{
-            rangeWrap.querySelector('.range-selector').scrollBy({{ left: -120, behavior: 'smooth' }});
-        }});
-        rangeNext.addEventListener('click', () => {{
-            rangeWrap.querySelector('.range-selector').scrollBy({{ left: 120, behavior: 'smooth' }});
-        }});
-    }}
-</script>
 <script>
 // Tap-to-toggle tooltips on mobile (hover handles desktop)
 document.querySelectorAll('.help-icon').forEach(icon => {{
@@ -2648,8 +2558,6 @@ let livePeriod = sessionStorage.getItem('dash_period');
 if (!LIVE_PERIODS.includes(livePeriod)) livePeriod = LIVE_PERIODS[0];
 
 buildAgentRangeButtons();
-setAgentRange(livePeriod);
-
 // Sync the top navbar's active button with the restored period
 document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{
     b.classList.toggle('active', b.getAttribute('data-period') === livePeriod);
@@ -2768,7 +2676,8 @@ function renderLiveStats() {{
     const cards = [
         {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
-        {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: fcNext ? '5%' : '' }},
+        {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
+          html: '<div class="stat-agent-donut" style="margin:0 auto 10px auto;"><canvas id="agentEntriesChart" width="104" height="104"></canvas></div>' }},
         {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
         {{ kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
     ];
@@ -2778,14 +2687,46 @@ function renderLiveStats() {{
     cards.forEach(function(c) {{
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">' + c.fc + '</div>' : '';
         var inner = '';
-        if (c.html) inner += c.html;
-        // Primary card shows its percentage inside the SVG ring — don't duplicate it below.
-        if (!c.html) inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
+        if (c.html) {{
+            inner += c.html;
+            // Agent donut card: entry number sits below the donut (at the bottom of the card).
+            inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
+        }} else {{
+            // Primary card shows its percentage inside the SVG ring — don't duplicate it below.
+            inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
+        }}
         inner += '<div class="stat-label">' + c.label + '</div>' + fcHtml;
         cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '">' + inner + '</div>';
     }});
     grid.innerHTML = cardHtml;
     updateLiveNav();
+
+    // Agent distribution donut inside the Entries card — no legend, default hover on
+    // the segment with the most entries so the user sees how hover works.
+    (function() {{
+        var canvas = document.getElementById('agentEntriesChart');
+        if (!canvas || !agentPeriodData) return;
+        var d = agentPeriodData[livePeriod];
+        if (!d || !d.values.length) return;
+        var ctx = canvas.getContext('2d');
+        var entriesChart = new Chart(ctx, {{
+            type: 'doughnut',
+            data: {{ labels: d.labels, datasets: [{{ data: d.values, backgroundColor: d.colors, borderWidth: 0, hoverOffset: 4 }}] }},
+            options: {{
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {{ duration: 0 }},
+                plugins: {{ legend: {{ display: false }}, title: {{ display: false }} }}
+            }}
+        }});
+        // Default hover on the segment with the most entries
+        var maxIdx = 0;
+        for (var i = 1; i < d.values.length; i++) {{
+            if (d.values[i] > d.values[maxIdx]) maxIdx = i;
+        }}
+        entriesChart.setActiveElements([{{ datasetIndex: 0, index: maxIdx }}]);
+        entriesChart.update();
+    }})();
 }}
 
 function renderArimaChart() {{
@@ -3047,7 +2988,6 @@ function toggleChart(id) {{
     if (!isHidden) {{
         setTimeout(() => {{
             if (window.monthlyChart) window.monthlyChart.resize();
-            if (window.agentChart) window.agentChart.resize();
         }}, 100);
     }}
 }}
