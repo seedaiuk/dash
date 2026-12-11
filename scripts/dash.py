@@ -2501,12 +2501,6 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="chart-content" id="chart-content-agent" style="display:none;">
                 <div class="chart-wrap">
-                    <div class="range-selector-wrap">
-                        <button class="range-nav-btn range-prev" aria-label="Previous ranges">‹</button>
-                        <div class="range-selector" id="agent-range-selector">
-                        </div>
-                        <button class="range-nav-btn range-next" aria-label="Next ranges">›</button>
-                    </div>
                     <canvas id="agentChart"></canvas>
                 </div>
                 <div id="agent-forecast-container"></div>
