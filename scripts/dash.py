@@ -1290,8 +1290,8 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Light theme — graded shades mirroring the dark theme so cards pop off the background */
     [data-theme="light"] {{
-        --bg: #e2e8f0;
-        --card: #f1f5f9;
+        --bg: #cfd8e3;
+        --card: #dbe3ef;
         --text: #0f172a;
         --muted: #475569;
         --accent: #0f766e;
