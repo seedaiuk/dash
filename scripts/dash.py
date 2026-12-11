@@ -896,6 +896,112 @@ def build_html(entries: list[dict], phase_info: dict,
     arima_forecasts = compute_arima_forecasts(entries, steps=7)
     arima_forecast_json = json.dumps(arima_forecasts)
 
+    # ---------------------------------------------------------------------------
+    # Stat cards rendered server-side (mirroring JS renderLiveStats) so the
+    # Success Rate panel is present on initial paint — no layout jump on
+    # refresh. Agent panels below already render this way; stat cards now do too.
+    # JS renderLiveStats() is kept for period switching only.
+    # ---------------------------------------------------------------------------
+    def p_color(p: float) -> str:
+        """Mirror of JS pColor(p) — p is 0-1."""
+        if p >= 0.75:
+            return "#10b981"
+        elif p >= 0.60:
+            return "#84cc16"
+        elif p >= 0.40:
+            return "#f59e0b"
+        return "#ef4444"
+
+    def success_cls(r: float) -> str:
+        """Mirror of JS successCls(r) — r is 0-100."""
+        if r >= 90:
+            return "stat-value-success"
+        elif r >= 80:
+            return "stat-value-warn"
+        return "stat-value-danger"
+
+    def friction_cls(f: float) -> str:
+        """Mirror of JS frictionCls(f)."""
+        if f > 2:
+            return "stat-value-danger"
+        elif f > 1:
+            return "stat-value-warn"
+        return "stat-value-success"
+
+    def build_ring_svg(pct: float) -> str:
+        """Mirror of JS ring SVG in renderLiveStats."""
+        size = 104
+        r = 40
+        stroke_w = 13
+        cx = 52
+        cy = 52
+        circumference = 2 * 3.141592653589793 * r
+        offset = circumference * (1 - pct / 100)
+        pc = p_color(pct / 100)
+        return (
+            f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
+            f'style="display:block;margin:0 auto 14px auto;">'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
+            f'fill="none" class="ring-bg"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{pc}" '
+            f'stroke-width="{stroke_w}" fill="none"'
+            f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
+            f'stroke-linecap="round"/>'
+            f'<text x="{cx}" y="{cy + 7}" text-anchor="middle" '
+            f'font-family="Inter,sans-serif" font-size="26" font-weight="800" '
+            f'class="ring-text">{pct:.0f}%</text>'
+            f'</svg>'
+        )
+
+    # Build stat card HTML for the default (first) live period.
+    _default_period = active_period_keys[0] if active_period_keys else "today"
+    _d = live_stats_data[_default_period]
+    _pct = _d["successRate"]
+    _fc_next = None
+    try:
+        _arima = arima_forecasts.get("count", {})
+        _fc_mean = _arima.get("forecast_mean")
+        if _fc_mean:
+            _fc_next = _fc_mean[0]
+    except Exception:
+        _fc_next = None
+
+    def _fc_html(fc_next) -> str:
+        if fc_next is not None:
+            return (
+                f'<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">'
+                f'→ fc {round(fc_next)}</div>'
+            )
+        return ""
+
+    _ring_svg = build_ring_svg(_pct)
+    _success_class = success_cls(_pct)
+    _friction_class = friction_cls(_d["avgFriction"])
+    _hf_class = "stat-value-danger" if _d["highFriction"] else ""
+
+    stat_cards_html = (
+        f'<div class="stat-card stat-card--primary">'
+        f'{_ring_svg}'
+        f'<div class="stat-value {_success_class}">{_pct:.0f}%</div>'
+        f'<div class="stat-label">Success Rate</div>{_fc_html(_fc_next)}'
+        f'</div>'
+        f'<div class="stat-card stat-card--primary">'
+        f'<div class="stat-agent-donut" style="margin:0 auto 10px auto;">'
+        f'<canvas id="agentEntriesChart" width="104" height="104"></canvas>'
+        f'</div>'
+        f'<div class="stat-value">{_d["entries"]:,}</div>'
+        f'<div class="stat-label">Entries</div>'
+        f'</div>'
+        f'<div class="stat-card stat-card--primary">'
+        f'<div class="stat-value {_friction_class}">{_d["avgFriction"]:.2f}</div>'
+        f'<div class="stat-label">Avg Friction</div>'
+        f'</div>'
+        f'<div class="stat-card stat-card--primary">'
+        f'<div class="stat-value {_hf_class}">{_d["highFriction"]}</div>'
+        f'<div class="stat-label">High Friction (≥4)</div>'
+        f'</div>'
+    )
+
     # Per-period ARIMA forecasts for agents, so the agent forecast
     # panel updates when the user switches the live range. Goal forecasts
     # are now wrapped inside goal_period_data alongside goal probabilities.
@@ -2337,9 +2443,9 @@ def build_html(entries: list[dict], phase_info: dict,
         }}());
     </script>
 
-    <!-- Stats -->
+    <!-- Stats — cards rendered server-side so no jump on refresh -->
     <div class="section">
-        <div class="grid" id="live-stats-grid"></div>
+        <div class="grid" id="live-stats-grid">{stat_cards_html}</div>
     </div>
 
     <!-- GOALS - self-contained predictive panels -->
