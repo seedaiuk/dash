@@ -1334,8 +1334,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .phase-2 {{ background: #78350f; color: #fcd34d; border: 1px solid #d97706; }}
 
-    /* Stats grid */
-    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }}
+    /* Stats grid — min-height prevents layout jump when renderLiveStats() clears
+       and rebuilds cards on refresh */
+    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; min-height: 210px; }}
     .stat-card {{
         background: var(--card);
         border: 1px solid var(--border);
@@ -2738,7 +2739,6 @@ function updateGoalPanels(period) {{
 function renderLiveStats() {{
     const d = liveStatsData[livePeriod];
     const grid = document.getElementById('live-stats-grid');
-    grid.innerHTML = '';
 
     // Pull next-day ARIMA forecast for the current period's metric
     const arima = arimaForecastData && arimaForecastData['count']
@@ -2767,18 +2767,19 @@ function renderLiveStats() {{
         {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
         {{ kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
     ];
+    // Build all card HTML first, then assign in one operation so the grid
+    // never shows an empty state (prevents layout jump on refresh).
+    var cardHtml = '';
     cards.forEach(function(c) {{
-        var card = document.createElement('div');
-        card.className = 'stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact');
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">' + c.fc + '</div>' : '';
         var inner = '';
         if (c.html) inner += c.html;
         // Primary card shows its percentage inside the SVG ring — don't duplicate it below.
         if (!c.html) inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
         inner += '<div class="stat-label">' + c.label + '</div>' + fcHtml;
-        card.innerHTML = inner;
-        grid.appendChild(card);
+        cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '">' + inner + '</div>';
     }});
+    grid.innerHTML = cardHtml;
     updateLiveNav();
 }}
 
