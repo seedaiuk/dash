@@ -1191,7 +1191,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>03:06</b> 11 December 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>03:28</b> 11 December 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -3785,7 +3785,7 @@
             <span class="logs-arrow" id="logs-arrow">▼</span>
         </div>
         <div class="logs-content" id="logs-content" style="display:none;">
-            <div class="build-info"><div class="build-timestamp">Last build: 11/12/2026 03:06 <span class="build-tz">🇬🇧</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>2026-12-12 21:30:00+00:00</strong> — Cognitive / Entertainment: New broadband (Partial, friction 1)</li><li><strong>2026-12-12 20:30:00+00:00</strong> — Cognitive / Entertainment: upgrade 3 to DD for faster speeds (Partial, friction 1)</li><li><strong>2026-12-12 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-12 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-12 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li></ul>
+            <div class="build-info"><div class="build-timestamp">Last build: 11/12/2026 03:28 <span class="build-tz">🇬🇧</span> — dash.py + ingestion/main.py ran and wrote index.html</div></div><ul><li><strong>2026-12-12 21:30:00+00:00</strong> — Cognitive / Entertainment: New broadband (Partial, friction 1)</li><li><strong>2026-12-12 20:30:00+00:00</strong> — Cognitive / Entertainment: upgrade 3 to DD for faster speeds (Partial, friction 1)</li><li><strong>2026-12-12 20:00:00+00:00</strong> — Biological / Hydration: stop drinking 2 hours before bed. (Partial, friction 1)</li><li><strong>2026-12-12 19:30:00+00:00</strong> — Biological / Hydration: Chamomile tea night reset (Partial, friction 1)</li><li><strong>2026-12-12 18:00:00+00:00</strong> — Biological / Food: Exercise: 10 min walk after large meals (Partial, friction 1)</li></ul>
         </div>
     </div>
 
@@ -3850,7 +3850,6 @@ const AUTO_REFRESH_MS = 30 * 1000; // 30 seconds
 let livePeriod = sessionStorage.getItem('dash_period');
 if (!LIVE_PERIODS.includes(livePeriod)) livePeriod = LIVE_PERIODS[0];
 
-buildAgentRangeButtons();
 // Sync the top navbar's active button with the restored period
 document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {
     b.classList.toggle('active', b.getAttribute('data-period') === livePeriod);
@@ -4165,7 +4164,6 @@ function setLivePeriod(period) {
     if (activeBtn) activeBtn.classList.add('active');
     renderLiveStats();
     updateGoalPanels(period);
-    setAgentRange(period);
     renderAgentForecast(period);
     renderGoalForecasts(period);
 }

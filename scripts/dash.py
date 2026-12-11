@@ -2555,7 +2555,6 @@ const AUTO_REFRESH_MS = 30 * 1000; // 30 seconds
 let livePeriod = sessionStorage.getItem('dash_period');
 if (!LIVE_PERIODS.includes(livePeriod)) livePeriod = LIVE_PERIODS[0];
 
-buildAgentRangeButtons();
 // Sync the top navbar's active button with the restored period
 document.querySelectorAll('#live-range-selector .range-btn').forEach(function(b) {{
     b.classList.toggle('active', b.getAttribute('data-period') === livePeriod);
@@ -2870,7 +2869,6 @@ function setLivePeriod(period) {{
     if (activeBtn) activeBtn.classList.add('active');
     renderLiveStats();
     updateGoalPanels(period);
-    setAgentRange(period);
     renderAgentForecast(period);
     renderGoalForecasts(period);
 }}
