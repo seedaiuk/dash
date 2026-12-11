@@ -1265,6 +1265,8 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .refresh-emoji {{
         display: inline-block;
+    }}
+    .nav-refresh:hover .refresh-emoji {{
         animation: spin 16s linear infinite;
     }}
     @media (max-width: 640px){{
@@ -1300,6 +1302,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
+    .logo-wrap:hover .logo-refresh .refresh-emoji {{
+        animation: spin 16s linear infinite;
+    }}
     .btn-refresh {{
         margin-left: 14px;
         background: var(--card);
