@@ -1267,7 +1267,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-block;
     }}
     .nav-refresh:hover .refresh-emoji {{
-        animation: spin 16s linear infinite;
+        animation: spin 8s linear infinite;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
@@ -1305,7 +1305,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
     .logo-wrap:hover .logo-refresh .refresh-emoji {{
-        animation: spin 16s linear infinite;
+        animation: spin 8s linear infinite;
     }}
     .btn-refresh {{
         margin-left: 14px;
@@ -1325,10 +1325,6 @@ def build_html(entries: list[dict], phase_info: dict,
     .btn-refresh:hover {{ background: var(--card); color: var(--text); border-color: var(--accent); }}
     .btn-refresh:active {{ transform: scale(0.95); }}
     .btn-refresh.refreshing {{ background: #4a9eff; color: var(--text); border-color: #4a9eff; }}
-    @keyframes page-fadein {{
-        from {{ opacity: 0; transform: translateY(6px); }}
-        to {{ opacity: 1; transform: translateY(0); }}
-    }}
     .phase-badge {{
         align-items: center;
         gap: 8px;
