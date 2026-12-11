@@ -979,14 +979,14 @@ def build_html(entries: list[dict], phase_info: dict,
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary">'
         f'{_ring_svg}'
-        f'<div class="stat-label">Success Rate</div>{_fc_html(_fc_next)}'
+        f'<h2 class="stat-label">Success Rate</h2>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-card stat-card--primary">'
-        f'<div class="stat-agent-donut" style="margin:0 auto 10px auto;">'
-        f'<canvas id="agentEntriesChart" width="104" height="104"></canvas>'
+        f'<div class="stat-agent-donut" style="overflow:visible;margin:0 auto 10px auto;">'
+        f'<canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas>'
         f'</div>'
         f'<div class="stat-value">{_d["entries"]:,}</div>'
-        f'<div class="stat-label">Entries</div>'
+        f'<h2 class="stat-label">Entries</h2>'
         f'</div>'
         f'<div class="stat-card stat-card--primary">'
         f'<div class="stat-value {_friction_class}">{_d["avgFriction"]:.2f}</div>'
@@ -1430,6 +1430,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-card--primary .stat-value {{
         font-size: 2rem;
+    }}
+    .stat-agent-donut {{
+        overflow: visible;
     }}
     .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
     .stat-forecast {{ font-size: 0.72rem; color: var(--muted); margin-top: 4px; }}
@@ -2648,7 +2651,7 @@ function renderLiveStats() {{
         {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
-          html: '<div class="stat-agent-donut" style="margin:0 auto 10px auto;"><canvas id="agentEntriesChart" width="104" height="104"></canvas></div>' }},
+          html: '<div class="stat-agent-donut" style="overflow:visible;margin:0 auto 10px auto;"><canvas id="agentEntriesChart" width="104" height="104" style="display:block;margin:0 auto;"></canvas></div>' }},
         {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
         {{ kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
     ];
@@ -2668,7 +2671,9 @@ function renderLiveStats() {{
         }} else {{
             inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
         }}
-        inner += '<div class="stat-label">' + c.label + '</div>' + fcHtml;
+        inner += (c.label === 'Success Rate' || c.label === 'Entries'
+            ? '<h2 class="stat-label">' + c.label + '</h2>'
+            : '<div class="stat-label">' + c.label + '</div>') + fcHtml;
         cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '">' + inner + '</div>';
     }});
     grid.innerHTML = cardHtml;
