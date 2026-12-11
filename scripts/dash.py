@@ -1290,16 +1290,26 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Light theme — graded shades mirroring the dark theme so cards pop off the background */
     [data-theme="light"] {{
-        --bg: #a8b8c8;
-        --card: #c0cfdd;
+        --bg: #cfd8e3;
+        --card: #dbe3ef;
         --text: #0f172a;
         --muted: #475569;
         --accent: #0f766e;
-        --border: #9db0c0;
-        --shadow: 0 4px 20px rgba(0,0,0,0.15);
-        --shadow-hover: 0 12px 40px rgba(0,0,0,0.20);
+        --border: #cbd5e1;
+        --shadow: 0 4px 20px rgba(0,0,0,0.10);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.16);
         --svg-text: #0f172a;
-        --svg-ring-bg: #9db0c0;
+        --svg-ring-bg: #cbd5e1;
+    }}
+
+    /* Darken only the inside of stat panels and the agent-name panel at the top (light theme) */
+    [data-theme="light"] .stat-card {{
+        background: #c0cfdd;
+    }}
+    [data-theme="light"] .nav-title {{
+        background: #c0cfdd;
+        border-radius: 10px;
+        padding: 6px 12px;
     }}
 
     @keyframes spin {{
@@ -2378,7 +2388,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).day} {(build_timestamp or now_london).strftime('%B %Y')} <span class="build-tz">UK</span></div>
+                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).day} {(build_timestamp or now_london).strftime('%B %Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
