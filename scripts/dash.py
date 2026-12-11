@@ -2163,25 +2163,24 @@ def build_html(entries: list[dict], phase_info: dict,
         position: relative;
         width: 44px;
         height: 44px;
-        border-radius: 50%;
-        background: var(--card);
-        color: var(--text);
-        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border: none;
         font-size: 22px;
+        line-height: 1;
         cursor: pointer;
         opacity: 1;
         visibility: visible;
-        transform: translateY(0);
-        transition: transform 0.2s, background 0.2s;
+        transition: background 0.2s ease, color 0.2s ease;
         box-shadow: none;
         z-index: 10;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        line-height: 1;
     }}
     .msg-btn:hover {{
-        background: var(--accent);
+        background: rgba(16, 185, 129, 0.2);
         transform: scale(1.05);
     }}
     .msg-badge {{
