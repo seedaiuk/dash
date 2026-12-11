@@ -1306,12 +1306,6 @@ def build_html(entries: list[dict], phase_info: dict,
     [data-theme="light"] .stat-card {{
         background: #c0cfdd;
     }}
-    [data-theme="light"] .nav-title {{
-        background: #c0cfdd;
-        border-radius: 10px;
-        padding: 6px 12px;
-    }}
-
     @keyframes spin {{
         from {{ transform: rotate(0deg); }}
         to {{ transform: rotate(-360deg); }}
@@ -1327,7 +1321,7 @@ def build_html(entries: list[dict], phase_info: dict,
         min-height: 100vh;
     }}
 
-    .container {{ max-width: 1350px; margin: 0 auto; padding: 40px 24px 32px; }}
+    .container {{ max-width: 1350px; margin: 0 auto; padding: 64px 24px 32px; }}
 
     /* Header with logo */
     /* Fixed top navigation bar — logo + title at start, date/time + refresh, stays visible while scrolling */
@@ -1567,7 +1561,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-value.accent {{ color: var(--accent); }}
 
     /* Sections */
-    .section {{ margin: 20px 0; }}
+    .section {{ margin: 0 0 64px 0; }}
     .section-title {{
         display: flex;
         align-items: center;
