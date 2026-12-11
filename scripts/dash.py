@@ -2388,7 +2388,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).day} {(build_timestamp or now_london).strftime('%B %Y')} <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).day} {(build_timestamp or now_london).strftime('%b %Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
