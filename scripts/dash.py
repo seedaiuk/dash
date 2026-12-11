@@ -1001,7 +1001,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        {mini_ring(g['confidence'] * 100, 17)}
+                        {mini_ring(g['confidence'] * 100)}
                         <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
