@@ -947,6 +947,9 @@ def build_html(entries: list[dict], phase_info: dict,
             f'stroke-width="{stroke_w}" fill="none"'
             f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
             f'stroke-linecap="round"/>'
+            f'<text x="{cx}" y="{cy + 7}" text-anchor="middle" '
+            f'font-family="Inter,sans-serif" font-size="26" font-weight="800" '
+            f'class="ring-text">{pct:.0f}%</text>'
             f'</svg>'
         )
 
@@ -1424,7 +1427,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* All stat panels same size as Success Rate — large, centered */
     .stat-card--primary {{
-        padding: 30px 24px;
+        padding: 36px 24px;
         text-align: center;
         min-height: 210px;
     }}
@@ -2644,6 +2647,7 @@ function renderLiveStats() {{
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
+        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
