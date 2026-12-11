@@ -1415,6 +1415,11 @@ def build_html(entries: list[dict], phase_info: dict,
     /* SVG theme-aware colors — presentation attributes are overridden by CSS */
     .ring-bg {{ stroke: var(--svg-ring-bg); }}
     .ring-text {{ fill: var(--svg-text); }}
+    /* Stat cards scale in from 0 on load/refresh — matches the entries donut draw effect */
+    @keyframes stat-scale-in {{
+        from {{ transform: scale(0); opacity: 0; }}
+        to {{ transform: scale(1); opacity: 1; }}
+    }}
     .stat-card {{
         background: var(--card);
         border: 1px solid var(--border);
@@ -1425,6 +1430,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
         flex-direction: column;
         justify-content: center;
+        animation: stat-scale-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
     }}
     /* All stat panels same size as Success Rate — large, centered */
     .stat-card--primary {{
