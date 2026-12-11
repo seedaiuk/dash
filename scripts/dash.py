@@ -1109,7 +1109,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     build_info_html = (
         f'<div class="build-info">'
-        f'<div class="build-timestamp">Last build: {ts_str} <span class="build-tz">(London)</span> — '
+        f'<div class="build-timestamp">Last build: {ts_str} <span class="build-tz">🇬🇧</span> — '
         f'dash.py + ingestion/main.py ran and wrote index.html</div>'
         f'</div>'
     )
@@ -1267,9 +1267,6 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-block;
         animation: spin 16s linear infinite;
     }}
-    .logo-refresh:hover {{
-        animation: spin 16s linear infinite;
-    }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
         .nav-title-main {{ font-size: 1rem; }}
@@ -1296,16 +1293,13 @@ def build_html(entries: list[dict], phase_info: dict,
         display: none;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
-        line-height: 1;
         width: 44px;
         height: 44px;
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.12);
-        color: #10b981;
     }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
-    .logo-wrap:hover .logo-refresh {{ display: flex; animation: spin 16s linear infinite; }}
+    .logo-wrap:hover .logo-refresh {{ display: flex; }}
     .btn-refresh {{
         margin-left: 14px;
         background: var(--card);
@@ -2323,11 +2317,11 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="data:image/png;base64,{logo_b64}" alt="7-Agent Logo">
-                <span class="logo-refresh" aria-label="Refresh">🔄</span>
+                <span class="logo-refresh" aria-label="Refresh"><span class="refresh-emoji">🔄</span></span>
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><strong>{(build_timestamp or now_london).strftime('%d/%m/%Y %H:%M')}</strong> <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).day} {(build_timestamp or now_london).strftime('%B %Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
