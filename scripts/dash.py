@@ -1172,16 +1172,16 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Light theme — graded shades mirroring the dark theme so cards pop off the background */
     [data-theme="light"] {{
-        --bg: #f1f5f9;
+        --bg: #e2e8f0;
         --card: #ffffff;
         --text: #0f172a;
-        --muted: #64748b;
+        --muted: #475569;
         --accent: #0f766e;
-        --border: #e2e8f0;
-        --shadow: 0 4px 20px rgba(0,0,0,0.08);
-        --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+        --border: #cbd5e1;
+        --shadow: 0 4px 20px rgba(0,0,0,0.10);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.16);
         --svg-text: #0f172a;
-        --svg-ring-bg: #e2e8f0;
+        --svg-ring-bg: #cbd5e1;
     }}
 
     @keyframes spin {{
@@ -1284,8 +1284,8 @@ def build_html(entries: list[dict], phase_info: dict,
     .logo-img {{
         width: 44px;
         height: 44px;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        border-radius: 50%;
+        box-shadow: none;
         transition: opacity 0.2s ease;
         display: block;
     }}
@@ -2158,26 +2158,24 @@ def build_html(entries: list[dict], phase_info: dict,
             white-space: nowrap;
         }}
     }}
-    /* Message icon — floats bottom-right, always visible */
+    /* Message icon — sits in the top nav bar, right before the theme toggle */
     .msg-btn {{
-        position: fixed;
-        right: 24px;
-        bottom: 24px;
-        width: 48px;
-        height: 48px;
+        position: relative;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
-        background: var(--bg);
+        background: var(--card);
         color: var(--text);
-        border: none;
-        font-size: 1.5rem;
+        border: 1px solid var(--border);
+        font-size: 22px;
         cursor: pointer;
         opacity: 1;
         visibility: visible;
         transform: translateY(0);
         transition: transform 0.2s, background 0.2s;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.6);
-        z-index: 1000;
-        display: flex;
+        box-shadow: none;
+        z-index: 10;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
         line-height: 1;
@@ -2332,6 +2330,8 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="nav-right">
+            <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">💬</button>
+            <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
             <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
         </div>
@@ -2500,9 +2500,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
     </div>
 
-    <!-- Message icon + alert panel -->
-    <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">💬</button>
-    <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
+    <!-- Alert panel -->
     <div class="alert-panel" id="alert-panel">
         <div class="alert-panel-header">
             <span class="alert-panel-title">Today's Alerts</span>
