@@ -1327,7 +1327,7 @@ def build_html(entries: list[dict], phase_info: dict,
         min-height: 100vh;
     }}
 
-    .container {{ max-width: 1350px; margin: 0 auto; padding: 60px 24px 32px; }}
+    .container {{ max-width: 1350px; margin: 0 auto; padding: 40px 24px 32px; }}
 
     /* Header with logo */
     /* Fixed top navigation bar — logo + title at start, date/time + refresh, stays visible while scrolling */
@@ -1567,7 +1567,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-value.accent {{ color: var(--accent); }}
 
     /* Sections */
-    .section {{ margin: 32px 0; }}
+    .section {{ margin: 20px 0; }}
     .section-title {{
         display: flex;
         align-items: center;
