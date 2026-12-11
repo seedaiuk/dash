@@ -1414,9 +1414,10 @@ def build_html(entries: list[dict], phase_info: dict,
     /* SVG theme-aware colors — presentation attributes are overridden by CSS */
     .ring-bg {{ stroke: var(--svg-ring-bg); }}
     .ring-text {{ fill: var(--svg-text); }}
-    /* Stat cards scale in from 0 on load/refresh — matches the entries donut draw effect */
+    /* Stat cards scale in from 0 on load/refresh — subtle, no bounce so
+       panels never collide with each other */
     @keyframes stat-scale-in {{
-        from {{ transform: scale(0); opacity: 0; }}
+        from {{ transform: scale(0.95); opacity: 0; }}
         to {{ transform: scale(1); opacity: 1; }}
     }}
     .stat-card {{
@@ -1429,7 +1430,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
         flex-direction: column;
         justify-content: center;
-        animation: stat-scale-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        animation: stat-scale-in 0.9s ease-out both;
     }}
     /* All stat panels same size as Success Rate — large, centered */
     .stat-card--primary {{
@@ -1522,6 +1523,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }}
+    /* Agent name panels scale in subtly on load/refresh */
     .goal-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -1532,6 +1534,7 @@ def build_html(entries: list[dict], phase_info: dict,
         max-width: 100%;
         overflow: hidden;
         color: var(--text);
+        animation: stat-scale-in 0.9s ease-out both;
     }}
     .goal-panel:hover {{ box-shadow: var(--shadow-hover); }}
     /* Goal panels use plain white background — no RAG gradient on agent name panels */
