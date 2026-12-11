@@ -2664,10 +2664,12 @@ function renderLiveStats() {{
         var inner = '';
         if (c.html) {{
             inner += c.html;
-            // Agent donut card: entry number sits below the donut (at the bottom of the card).
-            inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
+            // Entries card: number goes below the donut. Success Rate card:
+            // percentage is already inside the SVG ring — don't duplicate it.
+            if (c.label !== 'Success Rate') {{
+                inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
+            }}
         }} else {{
-            // Primary card shows its percentage inside the SVG ring — don't duplicate it below.
             inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
         }}
         inner += '<div class="stat-label">' + c.label + '</div>' + fcHtml;
