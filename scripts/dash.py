@@ -1984,6 +1984,7 @@ def build_html(entries: list[dict], phase_info: dict,
         letter-spacing: 0.12em;
         margin-bottom: 8px;
         display: block;
+        text-align: center;
     }}
 
     /* Goal panels grid */
