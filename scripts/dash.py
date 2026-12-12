@@ -1795,17 +1795,15 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-shrink: 0;
         transform-origin: 50% 50%;
     }}
-    /* Show: fast fade in (uses .hide's transition = 0.25s) */
+    /* Show: appear instantly, no fade */
     .refresh-toast.show {{
         transform: translateX(-50%) translateY(0);
         opacity: 1;
-        transition: transform 0.25s ease, opacity 2s ease;
     }}
-    /* Hide: slow fade out over 2s (uses .show's transition = 2s opacity) */
+    /* Hide: disappear instantly, no fade */
     .refresh-toast.hide {{
-        transform: translateX(-50%) translateY(0);
+        transform: translateX(-50%) translateY(-120%);
         opacity: 0;
-        transition: transform 0.25s ease, opacity 0.25s ease;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
