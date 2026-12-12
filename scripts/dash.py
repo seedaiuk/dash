@@ -2693,11 +2693,35 @@ def build_html(entries: list[dict], phase_info: dict,
     .msg-item.status-waiting .msg-item-dot {{
         color: #f59e0b;
     }}
+    .msg-item.status-unread {{
+        background: rgba(74, 158, 255, 0.06);
+    }}
     .msg-item.status-unread .msg-item-dot {{
         color: #4a9eff;
+        box-shadow: 0 0 0 2px var(--card);
+    }}
+    .msg-item.status-unread .msg-item-from {{
+        font-weight: 900;
+        color: var(--text);
+    }}
+    .msg-item.status-unread .msg-item-text {{
+        color: var(--text);
+        font-weight: 600;
+    }}
+    .msg-item.status-unread .msg-item-time {{
+        color: var(--muted);
+        font-weight: 600;
     }}
     .msg-item.status-read .msg-item-dot {{
         color: #10b981;
+    }}
+    .msg-item.status-read .msg-item-from {{
+        font-weight: 600;
+        color: var(--muted);
+    }}
+    .msg-item.status-read .msg-item-text {{
+        color: var(--muted);
+        font-weight: 400;
     }}
     .msg-item-dot {{
         width: 8px;
