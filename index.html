@@ -256,6 +256,10 @@
         transform: translateX(-50%) translateY(-120%);
         opacity: 0;
     }
+    .refresh-toast-emoji {
+        animation: spin 2.67s linear infinite;
+        display: inline-block;
+    }
     @media (max-width: 640px){
         .top-nav { padding: 8px 12px; }
         .nav-title-main { font-size: 1rem; }
@@ -1565,7 +1569,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>04:51</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>04:52</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -1591,8 +1595,8 @@
 
     <!-- Refresh toast — self-closing notification shown after page reload -->
     <div class="refresh-toast" id="refresh-toast">
-        <span>🔄</span>
-        <span id="refresh-toast-text">Dashboard refreshed</span>
+        <span class="refresh-toast-emoji">🔄</span>
+        <span id="refresh-toast-text">Reloading Dash</span>
     </div>
 
     <!-- PWA install button (first load only) -->

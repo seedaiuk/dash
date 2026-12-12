@@ -1765,6 +1765,10 @@ def build_html(entries: list[dict], phase_info: dict,
         transform: translateX(-50%) translateY(-120%);
         opacity: 0;
     }}
+    .refresh-toast-emoji {{
+        animation: spin 2.67s linear infinite;
+        display: inline-block;
+    }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
         .nav-title-main {{ font-size: 1rem; }}
@@ -3100,8 +3104,8 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- Refresh toast — self-closing notification shown after page reload -->
     <div class="refresh-toast" id="refresh-toast">
-        <span>🔄</span>
-        <span id="refresh-toast-text">Dashboard refreshed</span>
+        <span class="refresh-toast-emoji">🔄</span>
+        <span id="refresh-toast-text">Reloading Dash</span>
     </div>
 
     <!-- PWA install button (first load only) -->
