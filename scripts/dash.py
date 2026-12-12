@@ -1311,24 +1311,36 @@ def build_html(entries: list[dict], phase_info: dict,
     _default_donut_svg = entries_donut_svg.get(_default_period, "")
 
     stat_cards_html = (
-        f'<div class="stat-card stat-card--primary">'
+        f'<div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)">'
         f'{_ring_svg}'
         f'<h2 class="stat-label">Success Rate</h2>{_fc_html(_fc_next)}'
         f'</div>'
-        f'<div class="stat-card stat-card--primary">'
+        f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
+        f'<div class="stat-detail-body">Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.</div>'
+        f'</div>'
+        f'<div class="stat-card stat-card--primary" data-stat-id="entries" onclick="toggleStatDetail(this)">'
         f'<div class="stat-agent-donut" id="entries-donut" style="overflow:visible;">'
         f'{_default_donut_svg}'
         f'</div>'
         f'<div class="stat-value">{_d["entries"]:,}</div>'
         f'<h2 class="stat-label">Entries</h2>'
         f'</div>'
-        f'<div class="stat-card stat-card--primary">'
+        f'<div class="stat-detail" id="stat-detail-entries" style="display:none;">'
+        f'<div class="stat-detail-body">Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.</div>'
+        f'</div>'
+        f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
         f'<div class="stat-value {_friction_class}">{_d["avgFriction"]:.2f}</div>'
         f'<div class="stat-label">Avg Friction</div>'
         f'</div>'
-        f'<div class="stat-card stat-card--primary">'
+        f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
+        f'<div class="stat-detail-body">Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.</div>'
+        f'</div>'
+        f'<div class="stat-card stat-card--primary" data-stat-id="high_friction" onclick="toggleStatDetail(this)">'
         f'<div class="stat-value {_hf_class}">{_d["highFriction"]}</div>'
         f'<div class="stat-label">High Friction (≥4)</div>'
+        f'</div>'
+        f'<div class="stat-detail" id="stat-detail-high_friction" style="display:none;">'
+        f'<div class="stat-detail-body">Count of entries with friction score ≥ 4 in the selected period. These are flagged for review in the message notification center.</div>'
         f'</div>'
     )
 
@@ -1715,6 +1727,37 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 1.2rem;
         flex-shrink: 0;
     }}
+    /* Refresh toast — self-closing popup shown after page reload */
+    .refresh-toast {{
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-120%);
+        z-index: 2000;
+        padding: 10px 18px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: var(--shadow-hover);
+        color: var(--text);
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.25s ease, opacity 0.25s ease;
+        white-space: nowrap;
+    }}
+    .refresh-toast.show {{
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }}
+    .refresh-toast.hide {{
+        transform: translateX(-50%) translateY(-120%);
+        opacity: 0;
+    }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
         .nav-title-main {{ font-size: 1rem; }}
@@ -1824,7 +1867,29 @@ def build_html(entries: list[dict], phase_info: dict,
         width: 64px;
         margin: 0 auto 8px auto !important;
     }}
+    .stat-card:hover {{
+        background: var(--hover-bg);
+        cursor: pointer;
+    }}
+    .stat-card.expanded {{
+        background: var(--hover-bg);
+        cursor: pointer;
+    }}
     .stat-label {{ color: var(--muted); font-size: 0.7rem; font-weight: 600; }}
+    .stat-detail {{
+        margin-top: 6px;
+        padding: 10px 14px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-top: none;
+        border-radius: 0 0 14px 14px;
+        font-size: 0.75rem;
+        color: var(--muted);
+        line-height: 1.4;
+    }}
+    .stat-detail-body {{
+        margin: 0;
+    }}
     .stat-forecast {{ font-size: 0.65rem; color: var(--muted); margin-top: 2px; }}
     .stat-label-with-tooltip {{
         display: inline-flex;
@@ -1904,6 +1969,16 @@ def build_html(entries: list[dict], phase_info: dict,
         box-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
     }}
 
+    .agents-label {{
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-bottom: 8px;
+        display: block;
+    }}
+
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
     .goal-panel {{
@@ -1917,7 +1992,7 @@ def build_html(entries: list[dict], phase_info: dict,
         overflow: hidden;
         color: var(--text);
     }}
-    .goal-panel:hover {{ box-shadow: var(--shadow-hover); }}
+    .goal-panel:hover {{ background: var(--hover-bg); box-shadow: var(--shadow-hover); cursor: pointer; }}
     /* Goal panels use plain white background — no RAG gradient on agent name panels */
 
     .panel-header {{
@@ -2893,118 +2968,6 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.7rem;
         transition: transform 0.2s;
     }}
-    /* Alert panel — slides in from bottom-right */
-    .alert-panel {{
-        position: fixed;
-        right: 0;
-        bottom: 0;
-        width: 100%;
-        max-width: 420px;
-        background: var(--card);
-        border: 1px solid #3a3a3a;
-        border-top-left-radius: 16px;
-        box-shadow: 0 -8px 24px rgba(0,0,0,0.12);
-        z-index: 1001;
-        transform: translateY(100%);
-        transition: transform 0.3s ease;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }}
-    .alert-panel.open {{
-        transform: translateY(0);
-    }}
-    .alert-panel-header {{
-        padding: 16px;
-        border-bottom: 1px solid #3a3a3a;
-        background: var(--bg);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }}
-    .alert-panel-title {{
-        font-weight: 700;
-        font-size: 1rem;
-        color: var(--text);
-    }}
-    .alert-panel-count {{
-        font-size: 0.75rem;
-        color: var(--muted);
-        background: #3a3a3a;
-        padding: 2px 8px;
-        border-radius: 10px;
-    }}
-    .alert-close {{
-        background: none;
-        border: none;
-        font-size: 1.5rem;
-        cursor: pointer;
-        color: var(--muted);
-        line-height: 1;
-        padding: 0;
-    }}
-    .alert-close:hover {{ color: var(--text); }}
-    .alert-list {{
-        overflow-y: auto;
-        max-height: 60vh;
-        padding: 0;
-    }}
-    .alert-item {{
-        padding: 14px 16px;
-        border-bottom: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }}
-    .alert-item:last-child {{ border-bottom: none; }}
-    .alert-item.critical {{ border-left: 4px solid #dc2626; }}
-    .alert-item.low {{ border-left: 4px solid #d97706; }}
-    .alert-item-head {{
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-    }}
-    .alert-agent {{
-        font-weight: 700;
-        color: var(--text);
-        font-size: 0.9rem;
-    }}
-    .alert-severity {{
-        font-size: 0.65rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        padding: 2px 8px;
-        border-radius: 8px;
-        letter-spacing: 0.05em;
-    }}
-    .alert-severity.critical {{
-        background: #fecaca;
-        color: #991b1b;
-    }}
-    .alert-severity.low {{
-        background: #fed7aa;
-        color: #9a3412;
-    }}
-    .alert-meta {{
-        display: flex;
-        gap: 12px;
-        font-size: 0.75rem;
-        color: var(--muted);
-    }}
-    .alert-event {{
-        font-size: 0.85rem;
-        color: var(--muted);
-        margin: 0;
-    }}
-    .alert-empty {{
-        padding: 24px 16px;
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.9rem;
-    }}
-    .alert-empty {{ display: none; }}
-    .alert-panel.open .alert-empty {{ display: block; }}
-    .alert-panel.open:not(.has-alerts) .alert-list {{ display: none; }}
 </style>
 </head>
 <body>
@@ -3041,6 +3004,12 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
         </div>
     </nav>
+
+    <!-- Refresh toast — self-closing notification shown after page reload -->
+    <div class="refresh-toast" id="refresh-toast">
+        <span>🔄</span>
+        <span id="refresh-toast-text">Dashboard refreshed</span>
+    </div>
 
     <!-- PWA install button (first load only) -->
     <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install app">
@@ -3233,6 +3202,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
+        <div class="agents-label">Agents</div>
         <div class="goals-grid">
             {goal_panels}
         </div>
@@ -3324,16 +3294,6 @@ def build_html(entries: list[dict], phase_info: dict,
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
     </div>
 
-    <!-- Alert panel -->
-    <div class="alert-panel" id="alert-panel">
-        <div class="alert-panel-header">
-            <span class="alert-panel-title">Today's Alerts</span>
-            <span class="alert-panel-count" id="alert-count">0</span>
-            <button class="alert-close" onclick="toggleAlerts()" aria-label="Close">×</button>
-        </div>
-        <div class="alert-list" id="alert-list"></div>
-        <div class="alert-empty" id="alert-empty">No alerts today ✅</div>
-    </div>
 </div>
 
 <script>
@@ -3363,7 +3323,7 @@ def build_html(entries: list[dict], phase_info: dict,
             }});
         }});
     }} catch(e) {{}}
-})();
+}})( );
 </script>
 <script>
 <script>
@@ -3534,6 +3494,18 @@ function renderLiveStats() {{
     // Build all card HTML first, then assign in one operation so the grid
     // never shows an empty state (prevents layout jump on refresh).
     var cardHtml = '';
+    var statDetailText = {{
+        'success_rate': 'Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.',
+        'entries': 'Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.',
+        'avg_friction': 'Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.',
+        'high_friction': 'Count of entries with friction score ≥ 4 in the selected period. These are flagged for review in the message notification center.'
+    }};
+    var statIdMap = {{
+        'Success Rate': 'success_rate',
+        'Entries': 'entries',
+        'Avg Friction': 'avg_friction',
+        'High Friction (≥4)': 'high_friction'
+    }};
     cards.forEach(function(c) {{
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">' + c.fc + '</div>' : '';
         var inner = '';
@@ -3550,7 +3522,12 @@ function renderLiveStats() {{
         inner += (c.label === 'Success Rate' || c.label === 'Entries'
             ? '<h2 class="stat-label">' + c.label + '</h2>'
             : '<div class="stat-label">' + c.label + '</div>') + fcHtml;
-        cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '">' + inner + '</div>';
+        var sid = statIdMap[c.label] || '';
+        cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '" data-stat-id="' + sid + '" onclick="toggleStatDetail(this)">'
+            + inner + '</div>'
+            + '<div class="stat-detail" id="stat-detail-' + sid + '" style="display:none;">'
+            + '<div class="stat-detail-body">' + (statDetailText[sid] || '') + '</div>'
+            + '</div>';
     }});
     grid.innerHTML = cardHtml;
     updateLiveNav();
@@ -3848,6 +3825,23 @@ function toggleForecastSub(id) {{ togglePanel(id, id.replace('forecast-sub-', 'f
 // Goal panel toggle
 function toggleGoalPanel(id) {{ togglePanel(id.replace('goal-', 'goal-body-'), id.replace('goal-', 'goal-arrow-')); }}
 
+// Stat card detail toggle — expand/collapse detail panel below a clicked stat card
+function toggleStatDetail(card) {{
+    var sid = card.getAttribute('data-stat-id');
+    if (!sid) return;
+    var detail = document.getElementById('stat-detail-' + sid);
+    if (!detail) return;
+    var isOpen = detail.style.display === 'block';
+    // Close all other stat details first
+    document.querySelectorAll('.stat-detail').forEach(function(d) {{ d.style.display = 'none'; }});
+    var expanded = document.querySelectorAll('.stat-card.expanded');
+    expanded.forEach(function(c) {{ c.classList.remove('expanded'); }});
+    if (!isOpen) {{
+        detail.style.display = 'block';
+        card.classList.add('expanded');
+    }}
+}}
+
 // Auto-refresh the remote index.html so it picks up newly regenerated data
 // from the watcher. Only reloads while the tab is visible so we don't
 // interrupt a background tab. Full page reload (like the manual refresh) so
@@ -3871,9 +3865,23 @@ function startAutoRefresh() {{
 function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
+    showRefreshToast('Refreshing dashboard...');
     setTimeout(() => {{
         location.reload();
     }}, 300);
+}}
+
+function showRefreshToast(msg) {{
+    var toast = document.getElementById('refresh-toast');
+    var text = document.getElementById('refresh-toast-text');
+    if (!toast || !text) return;
+    text.textContent = msg;
+    toast.classList.remove('hide');
+    toast.classList.add('show');
+    setTimeout(function() {{
+        toast.classList.remove('show');
+        toast.classList.add('hide');
+    }}, 3000);
 }}
 
 // Chart panel toggle — click header to expand/collapse chart content
