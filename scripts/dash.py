@@ -667,43 +667,13 @@ def wrap_forecast_series(html_text: str) -> str:
             tree[agent_name][node_name] = []
         tree[agent_name][node_name].append(chunk)
 
-    parts: list[str] = []
-    for agent_name, nodes in sorted(tree.items()):
-        agent_icon = AGENT_CONFIG.get(agent_name, {}).get("icon", "📋")
-        agent_id = _safe_id(agent_name)
-        total_series = sum(len(chunks) for chunks in nodes.values())
-
-        parts.append(
-            f'<div class="log-tree-agent" id="fc-agent-{agent_id}">'
-            f'<div class="log-tree-agent-header" onclick="toggleFcAgent(\'fc-agent-{agent_id}\')">'
-            f'<span class="log-tree-arrow" id="fc-agent-arrow-{agent_id}">▼</span>'
-            f'<span class="log-tree-agent-icon">{agent_icon}</span>'
-            f'<span class="log-tree-agent-name">{_html_escape(agent_name)}</span>'
-            f'<span class="log-tree-agent-count">{total_series}</span>'
-            f'</div>'
-            f'<div class="log-tree-agent-content" id="fc-agent-content-{agent_id}" style="display:none;">'
-        )
-
-        for node_name, chunks_list in sorted(nodes.items()):
-            node_icon = NODE_EMOJI.get(node_name, "")
-            node_id = _safe_id(f"{agent_name}-{node_name}")
-            parts.append(
-                f'<div class="log-tree-node" id="fc-node-{node_id}">'
-                f'<div class="log-tree-node-header" onclick="toggleFcNode(\'fc-node-{node_id}\')">'
-                f'<span class="log-tree-arrow" id="fc-node-arrow-{node_id}">▶</span>'
-                f'<span class="log-tree-node-icon">{node_icon}</span>'
-                f'<span class="log-tree-node-name">{_html_escape(node_name)}</span>'
-                f'<span class="log-tree-node-count">{len(chunks_list)}</span>'
-                f'</div>'
-                f'<div class="log-tree-node-content" id="fc-node-content-{node_id}" style="display:none;">'
-            )
-            for chunk in chunks_list:
-                parts.append(chunk)
-            parts.append('</div></div>')
-
-        parts.append('</div></div>')
-
-    return "".join(parts)
+    return _render_directory_tree_html(
+        tree,
+        agent_prefix='fc-agent',
+        node_prefix='fc-node',
+        agent_toggle_fn='toggleFcAgent',
+        node_toggle_fn='toggleFcNode',
+    )
 
 
 def p_color(prob: float) -> str:
@@ -813,53 +783,90 @@ def compute_log_tree(entries: list[dict]) -> dict:
     return tree
 
 
-def _log_tree_html(tree: dict) -> str:
-    """Render the agent > node → entries tree as collapsible panels."""
-    parts = []
-    for agent_name, agent_info in sorted(tree.items()):
-        agent_icon = agent_info["icon"]
+def _render_directory_tree_html(tree: dict[str, dict[str, list[str]]],
+                                 agent_prefix: str,
+                                 node_prefix: str,
+                                 agent_toggle_fn: str,
+                                 node_toggle_fn: str) -> str:
+    """Render an agent > node directory tree as collapsible panels.
+
+    tree: dict of agent_name -> dict of node_name -> list of HTML content chunks
+    agent_prefix: prefix for agent element IDs (e.g. 'log-agent', 'fc-agent')
+    node_prefix: prefix for node element IDs (e.g. 'log-node', 'fc-node')
+    agent_toggle_fn: JS function name for agent toggle
+    node_toggle_fn: JS function name for node toggle
+
+    All panels use directory-tree arrow convention:
+      Closed: ▶ (right = collapsed)
+      Open:   ▲ (up   = expanded)
+    """
+    parts: list[str] = []
+    for agent_name, nodes in sorted(tree.items()):
+        agent_icon = AGENT_CONFIG.get(agent_name, {}).get("icon", "📋")
         agent_id = _safe_id(agent_name)
-        nodes = agent_info["nodes"]
-        total_entries = sum(len(n["entries"]) for n in nodes.values())
+        total_series = sum(len(chunks) for chunks in nodes.values())
 
         parts.append(
-            f'<div class="log-tree-agent" id="log-agent-{agent_id}">'
-            f'<div class="log-tree-agent-header" onclick="toggleLogAgent(\'log-agent-{agent_id}\')">'
-            f'<span class="log-tree-arrow" id="log-agent-arrow-{agent_id}">▼</span>'
+            f'<div class="log-tree-agent" id="{agent_prefix}-{agent_id}">'
+            f'<div class="log-tree-agent-header" onclick="{agent_toggle_fn}(\'{agent_prefix}-{agent_id}\')">'
+            f'<span class="log-tree-arrow" id="{agent_prefix}-arrow-{agent_id}">▶</span>'
             f'<span class="log-tree-agent-icon">{agent_icon}</span>'
             f'<span class="log-tree-agent-name">{_html_escape(agent_name)}</span>'
-            f'<span class="log-tree-agent-count">{total_entries}</span>'
+            f'<span class="log-tree-agent-count">{total_series}</span>'
             f'</div>'
-            f'<div class="log-tree-agent-content" id="log-agent-content-{agent_id}" style="display:none;">'
+            f'<div class="log-tree-agent-content" id="{agent_prefix}-content-{agent_id}" style="display:none;">'
         )
 
-        for node_name, node_info in sorted(nodes.items()):
-            node_icon = node_info["icon"]
-            node_entries = node_info["entries"]
+        for node_name, chunks_list in sorted(nodes.items()):
+            node_icon = NODE_EMOJI.get(node_name, "")
             node_id = _safe_id(f"{agent_name}-{node_name}")
             parts.append(
-                f'<div class="log-tree-node" id="log-node-{node_id}">'
-                f'<div class="log-tree-node-header" onclick="toggleLogNode(\'log-node-{node_id}\')">'
-                f'<span class="log-tree-arrow" id="log-node-arrow-{node_id}">▶</span>'
+                f'<div class="log-tree-node" id="{node_prefix}-{node_id}">'
+                f'<div class="log-tree-node-header" onclick="{node_toggle_fn}(\'{node_prefix}-{node_id}\')">'
+                f'<span class="log-tree-arrow" id="{node_prefix}-arrow-{node_id}">▶</span>'
                 f'<span class="log-tree-node-icon">{node_icon}</span>'
                 f'<span class="log-tree-node-name">{_html_escape(node_name)}</span>'
-                f'<span class="log-tree-node-count">{len(node_entries)}</span>'
+                f'<span class="log-tree-node-count">{len(chunks_list)}</span>'
                 f'</div>'
-                f'<div class="log-tree-node-content" id="log-node-content-{node_id}" style="display:none;">'
+                f'<div class="log-tree-node-content" id="{node_prefix}-content-{node_id}" style="display:none;">'
+            )
+            for chunk in chunks_list:
+                parts.append(chunk)
+            parts.append('</div></div>')
+
+        parts.append('</div></div>')
+
+    return ''.join(parts)
+
+
+def _log_tree_html(tree: dict) -> str:
+    """Render the agent > node → entries tree as collapsible panels."""
+    dir_tree: dict[str, dict[str, list[str]]] = {}
+    for agent_name, agent_info in sorted(tree.items()):
+        agent_icon = agent_info["icon"]
+        nodes = agent_info["nodes"]
+        dir_tree[agent_name] = {}
+        for node_name, node_info in sorted(nodes.items()):
+            node_entries = node_info["entries"]
+            entry_rows = ''.join(_log_entry_row(e) for e in node_entries)
+            chunk = (
                 f'<table class="log-entry-table">'
                 f'<thead><tr>'
                 f'<th>Datetime</th><th>Status</th><th>Friction</th><th>Event</th>'
                 f'</tr></thead>'
                 f'<tbody>'
-                f"{''.join(_log_entry_row(e) for e in node_entries)}"
+                f'{entry_rows}'
                 f'</tbody></table>'
-                f'</div>'
-                f'</div>'
             )
+            dir_tree[agent_name][node_name] = [chunk]
 
-        parts.append('</div></div>')
-
-    return ''.join(parts)
+    return _render_directory_tree_html(
+        dir_tree,
+        agent_prefix='log-agent',
+        node_prefix='log-node',
+        agent_toggle_fn='toggleLogAgent',
+        node_toggle_fn='toggleLogNode',
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1435,7 +1442,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
                 </div>
-                <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
+                <span class="goal-arrow" id="goal-arrow-{gi}">▶</span>
             </div>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
@@ -3062,26 +3069,32 @@ def build_html(entries: list[dict], phase_info: dict,
 <script>
 (function(){{
     try {{
-        var rules = [];
         var checkIds = ['forecast-content', 'log-changes-content', 'phase-content',
                         'log-agent-content-', 'log-node-content-',
                         'fc-agent-content-', 'fc-node-content-'];
         checkIds.forEach(function(id) {{
+            var elements = [];
             if (id.endsWith('-')) {{
-                // Prefix match for nested panels
-                document.querySelectorAll('[id^="' + id + '"]').forEach(function(content) {{
-                    if (sessionStorage.getItem('panel_open_' + content.id) === '1') {{
-                        rules.push('#' + content.id + '{{ display: block !important; }}');
-                    }}
-                }});
-            }} else if (sessionStorage.getItem('panel_open_' + id) === '1') {{
-                rules.push('#' + id + '{{ display: block !important; }}');
+                elements = Array.from(document.querySelectorAll('[id^="' + id + '"]'));
+            }} else {{
+                var el = document.getElementById(id);
+                if (el) elements = [el];
             }}
-        }});
-        if (rules.length) {{
-            var style = document.createElement('style');
-            style.textContent = rules.join(' ');
-            document.head.appendChild(style);
+            elements.forEach(function(content) {{
+                if (sessionStorage.getItem('panel_open_' + content.id) === '1') {{
+                    content.style.display = 'block';
+                    var suffix = content.id.substring(id.length);
+                    var arrow = document.getElementById(
+                        (id === 'goal-body-' ? 'goal-arrow-' :
+                         id === 'forecast-sub-' ? 'forecast-sub-arrow-' :
+                         id === 'chart-content-' ? 'chart-arrow-' :
+                         id.replace('-content', '-arrow')) + suffix);
+                    if (arrow) {{
+                        arrow.classList.add('open');
+                        arrow.textContent = '▲';
+                    }}
+                }}
+            }});
         }}
     }} catch(e) {{}}
 }})();
@@ -3359,7 +3372,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="forecast-toggle" onclick="toggleForecast()">
             <span role="img" aria-label="Forecast" class="forecast-icon">🔮</span>
             <span class="forecast-label">Forecast</span>
-            <span class="forecast-arrow" id="forecast-arrow">▼</span>
+            <span class="forecast-arrow" id="forecast-arrow">▶</span>
         </div>
         <div class="forecast-content panel-content" id="forecast-content">
             {wrap_forecast_series(forecast_html)}
@@ -3378,7 +3391,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="chart-toggle" onclick="toggleLogChanges()">
             <span class="chart-icon">📋</span>
             <span class="chart-label">Log: {len(entries)} entries</span>
-            <span class="chart-arrow" id="log-changes-arrow">▼</span>
+            <span class="chart-arrow" id="log-changes-arrow">▶</span>
         </div>
         <div class="chart-content panel-content" id="log-changes-content">
             {''.join(_log_tree_html(compute_log_tree(entries)))}
@@ -3392,7 +3405,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="chart-icon">ℹ️</span>
             <span class="chart-label">Phase</span>
             <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">Regen</button>
-            <span class="chart-arrow" id="phase-arrow">▼</span>
+            <span class="chart-arrow" id="phase-arrow">▶</span>
             <div class="stat-label-with-tooltip" style="display:inline-flex;align-items:center;margin-left:8px;">
                 <svg class="help-icon" viewBox="0 0 24 24" width="18" height="18">
                     <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
@@ -3907,6 +3920,7 @@ function loadPanelState(contentId) {{
 }}
 
 // Shared panel toggle — collapses/expands content and toggles its arrow
+// Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
 function togglePanel(contentId, arrowId) {{
     const content = document.getElementById(contentId);
     const arrow = document.getElementById(arrowId);
@@ -3914,7 +3928,7 @@ function togglePanel(contentId, arrowId) {{
     const isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
+    arrow.textContent = isHidden ? '▶' : '▲';
     savePanelState(contentId, isHidden);
 }}
 
@@ -3937,10 +3951,12 @@ function togglePhasePanel() {{
 }}
 
 // Log tree toggles — agent and node level collapsible panels
+// Log tree toggles — agent and node level collapsible panels (directory tree style)
+// Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
 function toggleLogAgent(id) {{
     togglePanel(id.replace('log-agent-', 'log-agent-content-'), id.replace('log-agent-', 'log-agent-arrow-'));
     const arrow = document.getElementById(id.replace('log-agent-', 'log-agent-arrow-'));
-    if (arrow) arrow.textContent = document.getElementById(id.replace('log-agent-', 'log-agent-content-')).style.display === 'none' ? '▼' : '▲';
+    if (arrow) arrow.textContent = document.getElementById(id.replace('log-agent-', 'log-agent-content-')).style.display === 'none' ? '▶' : '▲';
 }}
 function toggleLogNode(id) {{
     togglePanel(id.replace('log-node-', 'log-node-content-'), id.replace('log-node-', 'log-node-arrow-'));
@@ -3953,7 +3969,7 @@ function toggleFcAgent(id) {{
     const suffix = id.replace('fc-agent-', '');
     togglePanel('fc-agent-content-' + suffix, 'fc-agent-arrow-' + suffix);
     const arrow = document.getElementById('fc-agent-arrow-' + suffix);
-    if (arrow) arrow.textContent = document.getElementById('fc-agent-content-' + suffix).style.display === 'none' ? '▼' : '▲';
+    if (arrow) arrow.textContent = document.getElementById('fc-agent-content-' + suffix).style.display === 'none' ? '▶' : '▲';
 }}
 function toggleFcNode(id) {{
     const suffix = id.replace('fc-node-', '');
@@ -4030,14 +4046,10 @@ function showRefreshToast(msg) {{
 
 // Chart panel toggle — click header to expand/collapse chart content
 function toggleChart(id) {{
-    const content = document.getElementById(id.replace('chart-', 'chart-content-'));
-    const arrow = document.getElementById(id.replace('chart-', 'chart-arrow-'));
-    const isHidden = content.style.display === 'none' || content.style.display === '';
-    content.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
+    togglePanel(id.replace('chart-', 'chart-content-'), id.replace('chart-', 'chart-arrow-'));
     // Resize chart when shown so Chart.js renders correctly
-    if (!isHidden) {{
+    const content = document.getElementById(id.replace('chart-', 'chart-content-'));
+    if (content.style.display !== 'none' && content.style.display !== '') {{
         setTimeout(() => {{
             if (window.monthlyChart) window.monthlyChart.resize();
         }}, 100);
