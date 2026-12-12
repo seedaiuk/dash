@@ -1772,6 +1772,7 @@ def build_html(entries: list[dict], phase_info: dict,
         line-height: 1;
         text-align: center;
         flex-shrink: 0;
+        transform-origin: center center;
     }}
     .refresh-toast.show {{
         transform: translateX(-50%) translateY(0);
@@ -1780,10 +1781,6 @@ def build_html(entries: list[dict], phase_info: dict,
     .refresh-toast.hide {{
         transform: translateX(-50%) translateY(-120%);
         opacity: 0;
-    }}
-    .refresh-toast-emoji {{
-        animation: spin 2.67s linear infinite;
-        display: inline-block;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}

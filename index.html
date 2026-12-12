@@ -259,6 +259,7 @@
         line-height: 1;
         text-align: center;
         flex-shrink: 0;
+        transform-origin: center center;
     }
     .refresh-toast.show {
         transform: translateX(-50%) translateY(0);
@@ -267,10 +268,6 @@
     .refresh-toast.hide {
         transform: translateX(-50%) translateY(-120%);
         opacity: 0;
-    }
-    .refresh-toast-emoji {
-        animation: spin 2.67s linear infinite;
-        display: inline-block;
     }
     @media (max-width: 640px){
         .top-nav { padding: 8px 12px; }
@@ -1596,7 +1593,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>05:24</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>05:25</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
