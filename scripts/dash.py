@@ -308,7 +308,6 @@ GOALS_FILE = PROJECT_ROOT.parent / "SeedAI" / "darren" / "docs" / "goals.md"
 LOGO_FILE = PROJECT_ROOT / "media" / "logo.png"
 APPLE_TOUCH_ICON_FILE = PROJECT_ROOT / "media" / "apple-touch-icon.png"
 FAVICON_FILE = PROJECT_ROOT / "media" / "favicon.ico"
-SNAPSHOT_FILE = PROJECT_ROOT / ".dash_snapshot.json"
 # Predictive model constants from predictive.md
 GLOBAL_BASELINE_FAILURE = 0.16
 PSEUDOCOUNT_WEIGHT = 5
@@ -736,7 +735,6 @@ def build_html(entries: list[dict], phase_info: dict,
                goal_results: list[dict],
                now: datetime,
                forecast_html: str = "",
-               changes: list[dict] | None = None,
                build_timestamp: datetime | None = None) -> str:
     now_london = datetime.now(ZoneInfo("Europe/London"))
 
@@ -2673,7 +2671,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Log changes — entries added/removed/modified since last run -->
+    <!-- Log entries — for verifying SVG numbers against the logs -->
     <div class="chart-panel">
         <div class="chart-toggle" onclick="toggleLogChanges()">
             <span class="chart-icon">📋</span>
@@ -3306,25 +3304,12 @@ def main() -> None:
     else:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
 
-    # Diff against previous run's snapshot so the dashboard can show what
-    # log entries changed and why (for verifying SVG numbers against logs).
-    previous = _load_snapshot()
-    changes = _compute_changes(entries, previous)
-    print(f"Log changes vs last run: {len(changes)} "
-          f"({sum(1 for c in changes if c['change']=='added')} added, "
-          f"{sum(1 for c in changes if c['change']=='modified')} modified, "
-          f"{sum(1 for c in changes if c['change']=='removed')} removed)")
-
     html = build_html(entries, phase_info, goals, goal_results, now,
                       forecast_html=forecast_html,
-                      changes=changes,
                       build_timestamp=build_timestamp)
 
     # Write dashboard + assets to vault root so GitHub Pages can serve them free.
     publish_github_pages(html)
-
-    # Persist this run's snapshot for the next diff.
-    _save_snapshot(entries)
 
 
 if __name__ == "__main__":
