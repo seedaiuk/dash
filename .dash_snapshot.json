@@ -13929,6 +13929,16 @@
     "status": "Partial",
     "friction": "1"
   },
+  "logs\\2026-12-12_101500_magnisim-tablets.md": {
+    "datetime": "2026-12-12",
+    "agent_name": "Horizon",
+    "agent_node": "Logic Filter",
+    "event": "magnisim tablets",
+    "event_value": "60",
+    "event_metric": "min",
+    "status": "Partial",
+    "friction": "1"
+  },
   "logs\\2026-12-11_110000_jacqui-present.md": {
     "datetime": "2026-12-12",
     "agent_name": "Social",
