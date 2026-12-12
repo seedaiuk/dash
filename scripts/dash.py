@@ -3237,7 +3237,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="chart-toggle" onclick="togglePhasePanel()">
             <span class="chart-icon">ℹ️</span>
             <span class="chart-label">Phase</span>
-            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase data (once daily, ~1hr before midnight)">🔄</button>
+            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)">🔁</button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
         </div>
         <div class="chart-content" id="phase-content" style="display:none;">
@@ -3279,7 +3279,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </table>
             <p class="forecast-meta" style="font-size:0.75rem;margin-top:8px;color:var(--muted);">
                 Transitions detected from Agent 7/Epochs and Agent 0/Phase Transition log entries.
-                Click 🔄 to regenerate (once daily, ~1 hour before midnight).
+                Click 🔁 to regenerate phase transition data (once daily, ~11pm).
             </p>
         </div>
     </div>
