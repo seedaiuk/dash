@@ -918,6 +918,10 @@ def compute_phase_transitions(entries: list[dict]) -> list[dict]:
     prev_phase = None
     for entry in phase_entries:
         if prev_phase is not None and entry["phase_name"] != prev_phase:
+            # Skip transitions involving Phase 2: Load Test
+            if "Phase 2" in prev_phase or "Phase 2" in entry["phase_name"]:
+                prev_phase = entry["phase_name"]
+                continue
             transitions.append({
                 "date": entry["date"],
                 "datetime": entry["datetime"],
@@ -4084,7 +4088,7 @@ def main() -> None:
     phase_info = {
         "name": USER_STATED_PHASE,
         "confidence": "High",
-        "confidence_reason": "Phase 2 load testing transitioned successfully and Temporal telemetry shows low-friction passing status. Four of seven goals track at 100% probability.",
+        "confidence_reason": "Phase 2 load testing transitioned successfully and Temporal telemetry shows low-friction passing status. 4 of 7 goals track at 100% probability.",
         "total_recent": len(recent),
     }
 
