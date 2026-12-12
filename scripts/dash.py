@@ -1981,14 +1981,6 @@ def build_html(entries: list[dict], phase_info: dict,
         flex: 1;
         text-align: center;
     }}
-    .robot-emoji {{
-        display: inline-block;
-        animation: spinRobot 0.4s linear 15s infinite;
-    }}
-    @keyframes spinRobot {{
-        from {{ transform: rotate(0deg); }}
-        to {{ transform: rotate(360deg); }}
-    }}
     .sort-btn {{
         background: var(--bg);
         border: 1px solid var(--border);
@@ -3377,7 +3369,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="agents-label">
-            <span class="agents-title"><span class="robot-emoji">🤖</span> Agents</span>
+            <span class="agents-title">🤖 Agents</span>
             <button class="sort-btn" id="sort-agents-low" title="Sort agents by lowest probability first">🔽</button>
             <button class="sort-btn" id="sort-agents-high" title="Sort agents by highest probability first">🔼</button>
         </div>
