@@ -1743,7 +1743,7 @@ def build_html(entries: list[dict], phase_info: dict,
         transform: translateX(-50%) translateY(-120%);
         z-index: 2000;
         padding: 20px 36px;
-        min-width: 240px;
+        width: 340px;
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 20px;
@@ -1759,6 +1759,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pointer-events: none;
         transition: transform 0.25s ease, opacity 0.25s ease;
         white-space: nowrap;
+        overflow: hidden;
     }}
     .refresh-toast-emoji {{
         animation: spin 2.67s linear infinite;
@@ -1767,6 +1768,7 @@ def build_html(entries: list[dict], phase_info: dict,
         height: 1.7rem;
         line-height: 1;
         text-align: center;
+        flex-shrink: 0;
     }}
     .refresh-toast.show {{
         transform: translateX(-50%) translateY(0);
