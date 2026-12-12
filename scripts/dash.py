@@ -2730,15 +2730,15 @@ def build_html(entries: list[dict], phase_info: dict,
         border-bottom: 1px solid var(--border);
         font-weight: 800;
         font-size: 0.85rem;
-        color: var(--accent);
+        color: var(--muted);
     }}
     .log-tree-agent-header:hover {{
-        background: var(--accent);
-        color: #fff;
+        background: var(--border);
+        color: var(--text);
     }}
     .log-tree-agent-icon {{
         font-size: 1.25rem;
-        color: var(--accent);
+        color: var(--muted);
     }}
     .log-tree-agent-name {{
         flex: 1;
@@ -2746,8 +2746,8 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .log-tree-agent-count {{
         font-size: 0.7rem;
-        background: var(--accent);
-        color: #fff;
+        background: var(--border);
+        color: var(--muted);
         padding: 2px 8px;
         border-radius: 10px;
     }}
@@ -2768,15 +2768,15 @@ def build_html(entries: list[dict], phase_info: dict,
         cursor: pointer;
         background: transparent;
         font-size: 0.8rem;
-        color: var(--text);
+        color: var(--muted);
     }}
     .log-tree-node-header:hover {{
-        background: var(--accent);
-        color: #fff;
+        background: var(--border);
+        color: var(--text);
     }}
     .log-tree-node-icon {{
         font-size: 1.1rem;
-        color: var(--accent);
+        color: var(--muted);
     }}
     .log-tree-node-name {{
         flex: 1;
@@ -2784,8 +2784,8 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .log-tree-node-count {{
         font-size: 0.68rem;
-        background: var(--accent);
-        color: #fff;
+        background: var(--border);
+        color: var(--muted);
         padding: 1px 6px;
         border-radius: 8px;
     }}
