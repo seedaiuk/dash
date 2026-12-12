@@ -261,13 +261,13 @@
     }
     .refresh-toast-emoji {
         animation: spin 2.67s linear infinite;
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         width: 1.3rem;
         height: 1.3rem;
-        line-height: 1;
-        text-align: center;
         flex-shrink: 0;
-        transform-origin: center center;
+        transform-origin: 50% 50%;
     }
     /* Show: fast fade in (uses .hide's transition = 0.25s) */
     .refresh-toast.show {
@@ -1594,7 +1594,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>21:05</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>21:06</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">

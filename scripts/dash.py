@@ -1787,13 +1787,13 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .refresh-toast-emoji {{
         animation: spin 2.67s linear infinite;
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         width: 1.3rem;
         height: 1.3rem;
-        line-height: 1;
-        text-align: center;
         flex-shrink: 0;
-        transform-origin: center center;
+        transform-origin: 50% 50%;
     }}
     /* Show: fast fade in (uses .hide's transition = 0.25s) */
     .refresh-toast.show {{
