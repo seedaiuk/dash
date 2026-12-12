@@ -2703,7 +2703,35 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <div class="phase-badge phase-{phase_key}" style="position:fixed; bottom:0; left:0; right:0; z-index:60; display:flex; justify-content:center; align-items:center; height:48px; background:var(--card); border-top:1px solid var(--border);">{phase_info['name']}</div>
+    <!-- Phase info panel — below Log Entries -->
+    <div class="chart-panel">
+        <div class="chart-toggle" onclick="togglePhasePanel()">
+            <span class="chart-icon">ℹ️</span>
+            <span class="chart-label">Phase: {phase_info['name']}</span>
+            <span class="chart-arrow" id="phase-arrow">▼</span>
+        </div>
+        <div class="chart-content" id="phase-content" style="display:none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Phase</th>
+                        <th>Confidence</th>
+                        <th>Total Recent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>{phase_info['name']}</td>
+                        <td>{phase_info['confidence']}</td>
+                        <td>{phase_info['total_recent']}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p class="forecast-meta" style="font-size:0.8rem;margin-top:8px;">
+                {phase_info.get('confidence_reason', '')}
+            </p>
+        </div>
+    </div>
 
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
@@ -3145,6 +3173,7 @@ function restorePanelStates() {{
     const prefixes = [
         {{content: 'forecast-content', arrow: 'forecast-arrow'}},
         {{content: 'log-changes-content', arrow: 'log-changes-arrow'}},
+        {{content: 'phase-content', arrow: 'phase-arrow'}},
         {{content: 'goal-body-', arrow: 'goal-arrow-'}},
         {{content: 'forecast-sub-', arrow: 'forecast-sub-arrow-'}},
         {{content: 'chart-content-', arrow: 'chart-arrow-'}},
@@ -3177,6 +3206,11 @@ function toggleForecast() {{
 // Log changes toggle
 function toggleLogChanges() {{
     togglePanel('log-changes-content', 'log-changes-arrow');
+}}
+
+// Phase panel toggle
+function togglePhasePanel() {{
+    togglePanel('phase-content', 'phase-arrow');
 }}
 
 // Forecast sub-section toggle
@@ -3341,6 +3375,8 @@ def main() -> None:
         forecast_html = re.sub(r"<style[\s\S]*?<\/style>", "", forecast_html, flags=re.I).strip()
         # Remove the standalone "7-Agent Forecast" heading from the inline forecast panel
         forecast_html = re.sub(r"<h1[^>]*>7-Agent Forecast[^<]*<\/h1>", "", forecast_html, flags=re.I).strip()
+        # Remove the auto-generated disclaimer note
+        forecast_html = re.sub(r"<p[^>]*class=\"[^\"]*note[^\"]*\">Generated automatically[^<]*<\/p>", "", forecast_html, flags=re.I).strip()
         print(f"Forecast content inlined: {len(forecast_html):,} chars")
     else:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
