@@ -2000,9 +2000,9 @@ def build_html(entries: list[dict], phase_info: dict,
         border-color: var(--accent);
     }}
     .sort-btn.active {{
-        background: var(--accent-light);
-        color: var(--accent);
-        border-color: var(--accent);
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border-color: rgba(16, 185, 129, 0.3);
     }}
 
     /* Goal panels grid */
