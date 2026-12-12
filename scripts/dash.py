@@ -966,6 +966,7 @@ def build_html(entries: list[dict], phase_info: dict,
     # ---------------------------------------------------------------------------
     today_date = now_london.date()
     yesterday_date = today_date - timedelta(days=1)
+    tomorrow_date = today_date + timedelta(days=1)
 
     # This week: Monday to now (London time)
     this_week_start = today_date - timedelta(days=now_london.weekday())
@@ -1506,7 +1507,19 @@ def build_html(entries: list[dict], phase_info: dict,
 
 
 
-
+    # Log day filter — pre-render separate trees for yesterday, today, tomorrow
+    # so the user can click between days client-side without a reload.
+    log_day_specs = [
+        ("yesterday", yesterday_date),
+        ("today", today_date),
+        ("tomorrow", tomorrow_date),
+    ]
+    log_day_trees = {}
+    log_day_html = {}
+    for day_key, day_date in log_day_specs:
+        day_entries = entries_on_date(entries, day_date)
+        log_day_trees[day_key] = compute_log_tree(day_entries)
+        log_day_html[day_key] = _log_tree_html(log_day_trees[day_key])
 
     # Pre-render agent distribution donuts as server-side SVG for every live
     # period — no JS drawing, nothing pops in after page load.
@@ -3016,6 +3029,39 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.7rem;
         transition: transform 0.2s;
     }}
+    .log-day-selector {{
+        display: flex;
+        gap: 4px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 6px;
+    }}
+    .log-day-btn {{
+        flex: 1;
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }}
+    .log-day-btn:hover {{
+        border-color: var(--accent);
+        color: var(--text);
+    }}
+    .log-day-btn.active {{
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+    }}
+    .log-day-content {{
+        display: none;
+    }}
+    .log-day-content.active {{
+        display: block;
+    }}
 </style>
 </head>
 <body>
@@ -3049,6 +3095,16 @@ def build_html(entries: list[dict], phase_info: dict,
                 }}
             }});
         }});
+    }} catch(e) {{}}
+
+    // Restore saved log day (yesterday / today / tomorrow)
+    try {{
+        var savedLogDay = sessionStorage.getItem('log_day') || 'today';
+        // Only switch if the log panel is open
+        var logContent = document.getElementById('log-changes-content');
+        if (logContent && logContent.style.display !== 'none') {{
+            switchLogDay(savedLogDay);
+        }}
     }} catch(e) {{}}
 }})();
 </script>
@@ -3343,11 +3399,24 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="chart-panel">
         <div class="chart-toggle" onclick="toggleLogChanges()">
             <span class="chart-icon">📋</span>
-            <span class="chart-label">Log: {len(entries)} entries</span>
+            <span class="chart-label">Log</span>
             <span class="chart-arrow" id="log-changes-arrow">▼</span>
         </div>
         <div class="chart-content panel-content" id="log-changes-content">
-            {''.join(_log_tree_html(compute_log_tree(entries)))}
+            <div class="log-day-selector">
+                <button class="log-day-btn active" id="log-day-btn-yesterday" onclick="switchLogDay('yesterday')">Yesterday</button>
+                <button class="log-day-btn" id="log-day-btn-today" onclick="switchLogDay('today')">Today</button>
+                <button class="log-day-btn" id="log-day-btn-tomorrow" onclick="switchLogDay('tomorrow')">Tomorrow</button>
+            </div>
+            <div class="log-day-content active" id="log-day-content-yesterday">
+                {log_day_html['yesterday']}
+            </div>
+            <div class="log-day-content" id="log-day-content-today" style="display:none;">
+                {log_day_html['today']}
+            </div>
+            <div class="log-day-content" id="log-day-content-tomorrow" style="display:none;">
+                {log_day_html['tomorrow']}
+            </div>
         </div>
     </div>
 
@@ -3917,9 +3986,29 @@ function toggleForecast() {{
     if (isHidden) renderArimaChart();
 }}
 
-// Log changes toggle
+// Log changes toggle — restore saved day when opening
 function toggleLogChanges() {{
     togglePanel('log-changes-content', 'log-changes-arrow');
+    const content = document.getElementById('log-changes-content');
+    if (content && content.style.display !== 'none' && content.style.display !== '') {{
+        var saved = sessionStorage.getItem('log_day') || 'today';
+        switchLogDay(saved);
+    }}
+}}
+
+// Switch log day view — yesterday / today / tomorrow
+function switchLogDay(day) {{
+    document.querySelectorAll('.log-day-content').forEach(function(c) {{
+        c.style.display = 'none';
+        c.classList.remove('active');
+    }});
+    document.querySelectorAll('.log-day-btn').forEach(function(b) {{
+        b.classList.remove('active');
+    }});
+    document.getElementById('log-day-content-' + day).style.display = 'block';
+    document.getElementById('log-day-content-' + day).classList.add('active');
+    document.getElementById('log-day-btn-' + day).classList.add('active');
+    sessionStorage.setItem('log_day', day);
 }}
 
 // Phase panel toggle
