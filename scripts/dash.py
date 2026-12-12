@@ -3250,7 +3250,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <path d="M12 16v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     <path d="M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
-                <div class="tooltip">Phase panel shows current vault phase, confidence, and detected phase transitions from Agent 7/Epochs and Agent 0/Phase Transition log entries.</div>
+                <div class="tooltip">Shows current vault phase, confidence, and phase transitions.</div>
             </div>
         </div>
         <div class="chart-content" id="phase-content" style="display:none;">
