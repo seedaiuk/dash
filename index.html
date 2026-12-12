@@ -1533,7 +1533,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>04:43</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>04:44</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -4687,10 +4687,10 @@ function startAutoRefresh() {
 function refreshDashboard() {
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
-    showRefreshToast('Refreshing dash...');
+    showRefreshToast('Reloading Dash...');
     setTimeout(() => {
         location.reload();
-    }, 300);
+    }, 2000);
 }
 
 function showRefreshToast(msg) {
@@ -4703,7 +4703,7 @@ function showRefreshToast(msg) {
     setTimeout(function() {
         toast.classList.remove('show');
         toast.classList.add('hide');
-    }, 2000);
+    }, 4000);
 }
 
 // Chart panel toggle — click header to expand/collapse chart content
