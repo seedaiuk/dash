@@ -713,110 +713,20 @@ def mini_ring(pct: float, size: int = 44) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Change detection against previous run snapshot
+# Log entry rows for the verification panel below the forecast
 # ---------------------------------------------------------------------------
 
-def _snapshot_fields(e: dict) -> dict:
-    """Pick the fields we compare to detect changes between runs."""
-    return {
-        "datetime": e.get("date", ""),  # string YYYY-MM-DD, not the datetime object
-        "agent_name": e.get("agent_name", ""),
-        "agent_node": e.get("agent_node", ""),
-        "event": e.get("event", ""),
-        "event_value": e.get("event_value", ""),
-        "event_metric": e.get("event_metric", ""),
-        "status": e.get("status", ""),
-        "friction": e.get("friction", ""),
-    }
-
-
-def _load_snapshot() -> dict:
-    """Load the previous run's entry snapshot, if any."""
-    try:
-        if SNAPSHOT_FILE.exists():
-            return json.loads(SNAPSHOT_FILE.read_text(encoding="utf-8"))
-    except Exception:
-        pass
-    return {}
-
-
-def _save_snapshot(entries: list[dict]) -> None:
-    """Persist current entries so the next run can diff against them."""
-    try:
-        snap = {e["file"]: _snapshot_fields(e) for e in entries}
-        SNAPSHOT_FILE.write_text(json.dumps(snap, indent=2), encoding="utf-8")
-    except Exception:
-        pass
-
-
-def _compute_changes(entries: list[dict], previous: dict) -> list[dict]:
-    """Diff current entries against the previous snapshot.
-
-    Returns a list of dicts with keys: file, change ('added'|'removed'|'modified'),
-    fields (current values), and diffs (only for 'modified').
-    """
-    changes: list[dict] = []
-    current_by_file = {e["file"]: _snapshot_fields(e) for e in entries}
-    prev_files = set(previous.keys())
-    curr_files = set(current_by_file.keys())
-
-    for f in curr_files - prev_files:
-        changes.append({
-            "file": f,
-            "change": "added",
-            "fields": current_by_file[f],
-        })
-
-    for f in prev_files - curr_files:
-        changes.append({
-            "file": f,
-            "change": "removed",
-            "fields": previous[f],
-        })
-
-    for f in curr_files & prev_files:
-        curr = current_by_file[f]
-        prev = previous[f]
-        diffs = {}
-        for key in curr:
-            if curr[key] != prev[key]:
-                diffs[key] = {"from": prev[key], "to": curr[key]}
-        if diffs:
-            changes.append({
-                "file": f,
-                "change": "modified",
-                "diffs": diffs,
-                "fields": curr,
-            })
-
-    changes.sort(key=lambda c: c["fields"].get("datetime", ""), reverse=True)
-    return changes
-
-
-def _log_change_row(c: dict) -> str:
-    """Render one table row for a changed entry."""
-    change = c["change"]
-    f = c["fields"]
-    badge = {
-        "added": "added",
-        "removed": "removed",
-        "modified": "modified",
-    }.get(change, change)
-    if change == "modified":
-        field_list = ", ".join(
-            f'{k} {v["from"]}→{v["to"]}' for k, v in c["diffs"].items()
-        )
-    else:
-        field_list = "—"
+def _log_entry_row(e: dict) -> str:
+    """Render one table row for a vault log entry, for SVG-number verification."""
     return (
         f"<tr>"
-        f"<td><code>{c['file']}</code></td>"
-        f"<td><span class='change-{badge}'>{badge}</span></td>"
-        f"<td>{f['datetime']}</td>"
-        f"<td>{f['agent_name']} / {f['agent_node']}</td>"
-        f"<td>{f['status']}</td>"
-        f"<td>{f['friction']}</td>"
-        f"<td>{field_list}</td>"
+        f"<td><code>{e['file']}</code></td>"
+        f"<td>{e['datetime']}</td>"
+        f"<td>{e['agent_name']}</td>"
+        f"<td>{e['agent_node']}</td>"
+        f"<td>{e['status']}</td>"
+        f"<td>{e['friction']}</td>"
+        f"<td>{e['event'][:60]}{'…' if len(e['event']) > 60 else ''}</td>"
         f"</tr>"
     )
 
@@ -2767,7 +2677,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="chart-panel">
         <div class="chart-toggle" onclick="toggleLogChanges()">
             <span class="chart-icon">📋</span>
-            <span class="chart-label">Log Changes — {len(changes or [])}</span>
+            <span class="chart-label">Log Entries — {len(entries)}</span>
             <span class="chart-arrow" id="log-changes-arrow">▼</span>
         </div>
         <div class="chart-content" id="log-changes-content" style="display:none;">
@@ -2775,22 +2685,18 @@ def build_html(entries: list[dict], phase_info: dict,
                 <thead>
                     <tr>
                         <th>File</th>
-                        <th>Change</th>
                         <th>Datetime</th>
-                        <th>Agent / Node</th>
+                        <th>Agent</th>
+                        <th>Node</th>
                         <th>Status</th>
                         <th>Friction</th>
-                        <th>Fields changed</th>
+                        <th>Event</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {''.join(_log_change_row(c) for c in (changes or []))}
+                    {''.join(_log_entry_row(e) for e in entries)}
                 </tbody>
             </table>
-            <p class="forecast-meta" style="font-size:0.8rem;margin-top:8px;">
-                Compared against the previous run's snapshot ({SNAPSHOT_FILE.name}).
-                New runs write a fresh snapshot after the dashboard is built.
-            </p>
         </div>
     </div>
 
