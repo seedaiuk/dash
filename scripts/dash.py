@@ -3244,7 +3244,14 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="chart-label">Phase</span>
             <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">🔄</button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
-            <span class="chart-icon" style="font-size:22px;">ℹ️</span>
+            <div class="stat-label-with-tooltip" style="display:inline-flex;align-items:center;margin-left:8px;">
+                <svg class="help-icon" viewBox="0 0 24 24" width="18" height="18">
+                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <path d="M12 16v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="tooltip">Phase panel shows current vault phase, confidence, and detected phase transitions from Agent 7/Epochs and Agent 0/Phase Transition log entries.</div>
+            </div>
         </div>
         <div class="chart-content" id="phase-content" style="display:none;">
             <table>
