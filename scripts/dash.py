@@ -3849,6 +3849,17 @@ var _sortHighBtn = document.getElementById('sort-agents-high');
 if (_sortLowBtn) _sortLowBtn.addEventListener('click', function() {{ sortGoalPanels('low'); }});
 if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalPanels('high'); }});
 
+// Default sort on initial load: highest probability first, highlight active button
+(function(){{
+    try {{
+        var saved = sessionStorage.getItem('dash_agents_sort');
+        if (saved) {{
+            sortGoalPanels(saved);
+        }} else {{
+            sortGoalPanels('high');
+        }}
+    }} catch(e) {{}})();
+
 function setLivePeriod(period) {{
     livePeriod = period;
     sessionStorage.setItem('dash_period', period);

@@ -1593,7 +1593,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>05:25</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>05:27</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -4560,6 +4560,17 @@ var _sortLowBtn = document.getElementById('sort-agents-low');
 var _sortHighBtn = document.getElementById('sort-agents-high');
 if (_sortLowBtn) _sortLowBtn.addEventListener('click', function() { sortGoalPanels('low'); });
 if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() { sortGoalPanels('high'); });
+
+// Default sort on initial load: highest probability first, highlight active button
+(function(){
+    try {
+        var saved = sessionStorage.getItem('dash_agents_sort');
+        if (saved) {
+            sortGoalPanels(saved);
+        } else {
+            sortGoalPanels('high');
+        }
+    } catch(e) {})();
 
 function setLivePeriod(period) {
     livePeriod = period;
