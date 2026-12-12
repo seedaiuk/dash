@@ -117,9 +117,11 @@ def _arima_warning_line(agent_name: str, agent_node: str, warning) -> str:
     Example: 🧠 Cognitive 🌡️ System Heat EstimationWarning: Non-invertible ...
     """
     agent_icon = AGENT_CONFIG.get(agent_name, {}).get("icon", "📋")
-    node_emoji = NODE_EMOJI.get(agent_node, "")
-    node_label = f" {agent_node}" if agent_node else ""
-    return f"{agent_icon} {agent_name}{node_emoji}{node_label} {warning.category.__name__}: {warning.message}"
+    parts = [f"{agent_icon} {agent_name}"]
+    if agent_node:
+        node_emoji = NODE_EMOJI.get(agent_node, "")
+        parts.append(f"{node_emoji} {agent_node}")
+    return " ".join(parts) + f" {warning.category.__name__}: {warning.message}"
 
 
 def _fit_with_warning_capture(values: list[float], steps: int,
@@ -3920,22 +3922,36 @@ GITHUB_PAGES_INDEX = GITHUB_PAGES_DIR / "index.html"
 FORECAST_SRC = GITHUB_PAGES_DIR / "forecast.html"
 
 def _copy_asset(local_path: Path, dest_dir: Path) -> bool:
-    """Copy a local asset file into dest_dir. Returns True if written."""
+    """Copy a local asset file into dest_dir. Returns True if written.
+
+    Skips the write entirely if the destination already has identical bytes,
+    so unchanged assets are not re-uploaded on every regeneration.
+    """
     if not local_path.exists():
         print(f"WARNING: {local_path} not found, skipping")
         return False
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest = dest_dir / local_path.name
+    if dest.exists() and dest.read_bytes() == local_path.read_bytes():
+        print(f"Unchanged: {dest}")
+        return False
     dest.write_bytes(local_path.read_bytes())
     print(f"Written: {dest}")
     return True
 
 
 def publish_github_pages(html: str) -> None:
-    """Write dashboard + assets to vault root so GitHub Pages can serve them free."""
+    """Write dashboard + assets to vault root so GitHub Pages can serve them free.
+
+    Skips writing index.html if the content is identical to what is already on
+    disk, so unchanged output is not re-uploaded on every regeneration.
+    """
     GITHUB_PAGES_DIR.mkdir(parents=True, exist_ok=True)
-    GITHUB_PAGES_INDEX.write_text(html, encoding="utf-8")
-    print(f"Written: {GITHUB_PAGES_INDEX}")
+    if GITHUB_PAGES_INDEX.exists() and GITHUB_PAGES_INDEX.read_text(encoding="utf-8") == html:
+        print(f"Unchanged: {GITHUB_PAGES_INDEX}")
+    else:
+        GITHUB_PAGES_INDEX.write_text(html, encoding="utf-8")
+        print(f"Written: {GITHUB_PAGES_INDEX}")
     media_dir = GITHUB_PAGES_DIR / "media"
     _copy_asset(LOGO_FILE, media_dir)
     _copy_asset(FAVICON_FILE, media_dir)
