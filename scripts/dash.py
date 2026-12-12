@@ -2085,10 +2085,10 @@ def build_html(entries: list[dict], phase_info: dict,
         max-width: 100%;
     }}
     .chart-content table {{
-        width: 100%;
         min-width: 600px;
         border-collapse: collapse;
         font-size: 0.8rem;
+        table-layout: auto;
     }}
     .chart-content th {{
         background: var(--bg);
@@ -2105,8 +2105,7 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 8px 12px;
         border-bottom: 1px solid var(--border);
         font-size: 0.8rem;
-        overflow-wrap: break-word;
-        word-break: break-all;
+        white-space: nowrap;
     }}
     .chart-content tr:hover {{
         background: var(--bg);
