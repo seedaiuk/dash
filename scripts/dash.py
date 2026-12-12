@@ -1391,6 +1391,32 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-refresh:hover .refresh-emoji {{
         animation: spin 8s linear infinite;
     }}
+    .pwa-install-btn {{
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        background: #1a1a1a;
+        color: #fff;
+        border: 1px solid #3a3a3a;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        backdrop-filter: blur(4px);
+    }}
+    .pwa-install-btn:hover {{
+        background: #252525;
+        border-color: #4a9eff;
+    }}
+    .pwa-install-btn.show {{
+        display: inline-flex;
+    }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
         .nav-title-main {{ font-size: 1rem; }}
@@ -2393,6 +2419,12 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </nav>
 
+    <!-- PWA install button (first load only) -->
+    <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install app">
+        <span style="font-size:1.1rem;">⬇️</span>
+        <span>Install App</span>
+    </button>
+
     <!-- Theme toggle (dark/light) -->
     <script>
         (function(){{
@@ -3033,6 +3065,30 @@ function toggleChart(id) {{
 		}}
 	</script>
 </body>
+    <script>
+        (function(){{
+            var btn = document.getElementById('pwa-install-btn');
+            var deferredPrompt = null;
+            if (!btn) return;
+            function isShown() {{ return localStorage.getItem('pwa-install-shown') === '1'; }}
+            function isStandalone() {{ return window.matchMedia && window.matchMedia('(display-mode: standalone)').matches; }}
+            window.addEventListener('beforeinstallprompt', function(e) {{
+                e.preventDefault();
+                deferredPrompt = e;
+                if (!isShown() && !isStandalone()) btn.classList.add('show');
+            }});
+            btn.addEventListener('click', function() {{
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function(choice) {{
+                    deferredPrompt = null;
+                    localStorage.setItem('pwa-install-shown', '1');
+                    btn.classList.remove('show');
+                }});
+            }});
+            if (!isShown() && !isStandalone() && deferredPrompt) btn.classList.add('show');
+        }})();
+    </script>
 </html>
 """
     return html
