@@ -3055,9 +3055,17 @@ def build_html(entries: list[dict], phase_info: dict,
 (function(){{
     try {{
         var rules = [];
-        var checkIds = ['forecast-content', 'log-changes-content', 'phase-content'];
+        var checkIds = ['forecast-content', 'log-changes-content', 'phase-content',
+                        'log-agent-content-', 'log-node-content-'];
         checkIds.forEach(function(id) {{
-            if (sessionStorage.getItem('panel_open_' + id) === '1') {{
+            if (id.endsWith('-')) {{
+                // Prefix match for nested panels
+                document.querySelectorAll('[id^="' + id + '"]').forEach(function(content) {{
+                    if (sessionStorage.getItem('panel_open_' + content.id) === '1') {{
+                        rules.push('#' + content.id + '{{ display: block !important; }}');
+                    }}
+                }});
+            }} else if (sessionStorage.getItem('panel_open_' + id) === '1') {{
                 rules.push('#' + id + '{{ display: block !important; }}');
             }}
         }});
@@ -3355,19 +3363,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Restore forecast panel state before paint -->
-    <script>
-    (function(){{
-        var c = document.getElementById('forecast-content');
-        var a = document.getElementById('forecast-arrow');
-        if (c && a && sessionStorage.getItem('panel_open_forecast-content') === '1') {{
-            c.style.display = 'block';
-            a.classList.add('open');
-            a.textContent = '▲';
-        }}
-    }})();
-    </script>
-
+    
     <!-- Log entries — for verifying SVG numbers against the logs -->
     <div class="chart-panel">
         <div class="chart-toggle" onclick="toggleLogChanges()">
@@ -3380,30 +3376,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Restore log panel state before paint -->
-    <script>
-    (function(){{
-        var c = document.getElementById('log-changes-content');
-        var a = document.getElementById('log-changes-arrow');
-        if (c && a && sessionStorage.getItem('panel_open_log-changes-content') === '1') {{
-            c.style.display = 'block';
-            a.classList.add('open');
-            a.textContent = '▲';
-        }}
-        // Restore nested agent/node contents
-        ['log-agent-content-', 'log-node-content-'].forEach(function(prefix) {{
-            document.querySelectorAll('[id^="' + prefix + '"]').forEach(function(content) {{
-                if (sessionStorage.getItem('panel_open_' + content.id) === '1') {{
-                    content.style.display = 'block';
-                    var suffix = content.id.substring(prefix.length);
-                    var arrow = document.getElementById(prefix.replace('-content', '-arrow') + suffix);
-                    if (arrow) {{ arrow.classList.add('open'); arrow.textContent = '▲'; }}
-                }}
-            }});
-        }});
-    }})();
-    </script>
-
+    
     <!-- Phase info panel — below Log Entries -->
     <div class="chart-panel">
         <div class="chart-toggle" onclick="togglePhasePanel()">
@@ -3464,19 +3437,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
     </div>
 
-    <!-- Restore phase panel state before paint -->
-    <script>
-    (function(){{
-        var c = document.getElementById('phase-content');
-        var a = document.getElementById('phase-arrow');
-        if (c && a && sessionStorage.getItem('panel_open_phase-content') === '1') {{
-            c.style.display = 'block';
-            a.classList.add('open');
-            a.textContent = '▲';
-        }}
-    }})();
-    </script>
-
+    
     <div class="footer">
         <span style="margin-top:8px; display:block;">© <a href="https://seedai.uk" target="_blank" rel="noopener noreferrer" style="color:#0ea5e9; text-decoration:none;">seedAIuk Ltd</a> 2026. All rights reserved.</span>
     </div>
