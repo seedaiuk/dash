@@ -1660,7 +1660,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
 
     /* Goal panels grid */
-    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; }}
+    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
     .goal-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
