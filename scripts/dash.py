@@ -3397,9 +3397,31 @@ def build_html(entries: list[dict], phase_info: dict,
             <button class="sort-btn" id="sort-agents-low" title="Sort agents by lowest probability first">🔽</button>
             <button class="sort-btn" id="sort-agents-high" title="Sort agents by highest probability first">🔼</button>
         </div>
-        <div class="goals-grid">
+        <div class="goals-grid" style="visibility: hidden;">
             {goal_panels}
         </div>
+        <script>
+        // Apply saved sort immediately to prevent flash/jump on reload
+        (function(){{
+            try {{
+                var saved = sessionStorage.getItem('dash_agents_sort') || 'high';
+                var grid = document.querySelector('.goals-grid');
+                if (!grid) return;
+                var panels = Array.from(grid.querySelectorAll('.goal-panel'));
+                panels.sort(function(a, b) {{
+                    var pa = parseFloat(a.querySelector('.ring-text')?.textContent || '0');
+                    var pb = parseFloat(b.querySelector('.ring-text')?.textContent || '0');
+                    if (saved === 'low') return pa - pb;
+                    return pb - pa;
+                }});
+                panels.forEach(function(p) {{ grid.appendChild(p); }});
+                document.querySelectorAll('.sort-btn').forEach(function(btn) {{ btn.classList.remove('active'); }});
+                var activeBtn = document.getElementById(saved === 'low' ? 'sort-agents-low' : 'sort-agents-high');
+                if (activeBtn) activeBtn.classList.add('active');
+                grid.style.visibility = 'visible';
+            }} catch(e) {{}}
+        }}());
+        </script>
     </div>
 
     <!-- Forecast panel — clickable icon card that expands forecast content dynamically below -->
@@ -3864,6 +3886,7 @@ function sortGoalPanels(direction) {{
         return pb - pa;
     }});
     panels.forEach(function(p) {{ goalsGrid.appendChild(p); }});
+    goalsGrid.style.visibility = 'visible';
     // Save sort direction and update active sort button
     try {{ sessionStorage.setItem('dash_agents_sort', direction); }} catch(e) {{}}
     document.querySelectorAll('.sort-btn').forEach(function(btn) {{ btn.classList.remove('active'); }});
