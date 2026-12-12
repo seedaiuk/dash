@@ -2988,58 +2988,60 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="nav-right">
-            <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">💬</button>
-            <div class="msg-panel" id="msg-panel">
-                <div class="msg-panel-header">
-                    <span class="msg-panel-title">Messages</span>
-                    <span class="msg-panel-count" id="msg-panel-count">0</span>
+            <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">
+                💬
+                <div class="msg-panel" id="msg-panel">
+                    <div class="msg-panel-header">
+                        <span class="msg-panel-title">Messages</span>
+                        <span class="msg-panel-count" id="msg-panel-count">0</span>
+                    </div>
+                    <div class="msg-list" id="msg-list">
+                        <div class="msg-item status-waiting">
+                            <span class="msg-item-dot"></span>
+                            <div class="msg-item-meta">
+                                <span class="msg-item-from">System</span>
+                                <span class="msg-item-text">Ingestion watcher due for cycle</span>
+                            </div>
+                            <span class="msg-item-time">12m ago</span>
+                        </div>
+                        <div class="msg-item status-unread">
+                            <span class="msg-item-dot"></span>
+                            <div class="msg-item-meta">
+                                <span class="msg-item-from">Dashboard</span>
+                                <span class="msg-item-text">ARIMA forecast completed — 22 series</span>
+                            </div>
+                            <span class="msg-item-time">45m ago</span>
+                        </div>
+                        <div class="msg-item status-read">
+                            <span class="msg-item-dot"></span>
+                            <div class="msg-item-meta">
+                                <span class="msg-item-from">Vision API</span>
+                                <span class="msg-item-text">IMG_1246 description received</span>
+                            </div>
+                            <span class="msg-item-time">2h ago</span>
+                        </div>
+                        <div class="msg-item status-waiting">
+                            <span class="msg-item-dot"></span>
+                            <div class="msg-item-meta">
+                                <span class="msg-item-from">Calendar</span>
+                                <span class="msg-item-text">3 pending events need classification</span>
+                            </div>
+                            <span class="msg-item-time">4h ago</span>
+                        </div>
+                        <div class="msg-item status-read">
+                            <span class="msg-item-dot"></span>
+                            <div class="msg-item-meta">
+                                <span class="msg-item-from">YouTube</span>
+                                <span class="msg-item-text">New liked video synced</span>
+                            </div>
+                            <span class="msg-item-time">6h ago</span>
+                        </div>
+                    </div>
+                    <div class="msg-empty" id="msg-empty" style="display:none;">
+                        All caught up — no waiting messages
+                    </div>
                 </div>
-                <div class="msg-list" id="msg-list">
-                    <div class="msg-item status-waiting">
-                        <span class="msg-item-dot"></span>
-                        <div class="msg-item-meta">
-                            <span class="msg-item-from">System</span>
-                            <span class="msg-item-text">Ingestion watcher due for cycle</span>
-                        </div>
-                        <span class="msg-item-time">12m ago</span>
-                    </div>
-                    <div class="msg-item status-unread">
-                        <span class="msg-item-dot"></span>
-                        <div class="msg-item-meta">
-                            <span class="msg-item-from">Dashboard</span>
-                            <span class="msg-item-text">ARIMA forecast completed — 22 series</span>
-                        </div>
-                        <span class="msg-item-time">45m ago</span>
-                    </div>
-                    <div class="msg-item status-read">
-                        <span class="msg-item-dot"></span>
-                        <div class="msg-item-meta">
-                            <span class="msg-item-from">Vision API</span>
-                            <span class="msg-item-text">IMG_1246 description received</span>
-                        </div>
-                        <span class="msg-item-time">2h ago</span>
-                    </div>
-                    <div class="msg-item status-waiting">
-                        <span class="msg-item-dot"></span>
-                        <div class="msg-item-meta">
-                            <span class="msg-item-from">Calendar</span>
-                            <span class="msg-item-text">3 pending events need classification</span>
-                        </div>
-                        <span class="msg-item-time">4h ago</span>
-                    </div>
-                    <div class="msg-item status-read">
-                        <span class="msg-item-dot"></span>
-                        <div class="msg-item-meta">
-                            <span class="msg-item-from">YouTube</span>
-                            <span class="msg-item-text">New liked video synced</span>
-                        </div>
-                        <span class="msg-item-time">6h ago</span>
-                    </div>
-                </div>
-                <div class="msg-empty" id="msg-empty" style="display:none;">
-                    All caught up — no waiting messages
-                </div>
-            </div>
+            </button>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
             <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
