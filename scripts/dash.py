@@ -3492,10 +3492,6 @@ def build_html(entries: list[dict], phase_info: dict,
                     {''.join(_phase_transition_row(t) for t in (transitions or []))}
                 </tbody>
             </table>
-            <p class="forecast-meta" style="font-size:0.75rem;margin-top:8px;color:var(--muted);">
-                Transitions detected from Agent 7/Epochs and Agent 0/Phase Transition log entries.
-                Click Regen to regenerate phase transition data (once daily, ~11pm).
-            </p>
         </div>
     </div>
 
