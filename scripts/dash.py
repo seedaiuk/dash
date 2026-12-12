@@ -2686,6 +2686,8 @@ def build_html(entries: list[dict], phase_info: dict,
             grid-template-columns: repeat(2, 1fr);
         }}
         .stat-card {{ padding: 16px; }}
+        /* Halve vertical padding on Success Rate / Entries panels on mobile */
+        .stat-card--primary {{ padding: 5px 16px; }}
         .stat-value {{ font-size: 1.2rem; }}
         .charts-grid {{ grid-template-columns: 1fr; }}
         .range-nav-btn {{ display: flex; }}
