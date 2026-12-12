@@ -1983,8 +1983,39 @@ def build_html(entries: list[dict], phase_info: dict,
         text-transform: uppercase;
         letter-spacing: 0.12em;
         margin-bottom: 8px;
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }}
+    .agents-label .agents-title {{
+        flex: 1;
         text-align: center;
+    }}
+    .sort-btn {{
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }}
+    .sort-btn:hover {{
+        background: var(--hover-bg);
+        color: var(--text);
+        border-color: var(--accent);
+    }}
+    .sort-btn.active {{
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
     }}
 
     /* Goal panels grid */
@@ -3264,7 +3295,11 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
-        <div class="agents-label">🤖 Agents</div>
+        <div class="agents-label">
+            <span class="agents-title">🤖 Agents</span>
+            <button class="sort-btn" id="sort-agents-low" title="Sort agents by lowest probability first">🔽</button>
+            <button class="sort-btn" id="sort-agents-high" title="Sort agents by highest probability first">🔼</button>
+        </div>
         <div class="goals-grid">
             {goal_panels}
         </div>
@@ -3775,6 +3810,33 @@ function animateRefreshIn() {{
     }});
 }}
 
+// Sort goal panels by probability — lowest first or highest first
+function sortGoalPanels(direction) {{
+    var grid = document.getElementById('live-stats-grid') || document.querySelector('.goals-grid');
+    // Actually sort the goals-grid container
+    var goalsGrid = document.querySelector('.goals-grid');
+    if (!goalsGrid) return;
+    var panels = Array.from(goalsGrid.querySelectorAll('.goal-panel'));
+    panels.sort(function(a, b) {{
+        var pa = parseFloat(a.querySelector('.ring-text')?.textContent || '0');
+        var pb = parseFloat(b.querySelector('.ring-text')?.textContent || '0');
+        if (direction === 'low') return pa - pb;
+        return pb - pa;
+    }});
+    panels.forEach(function(p) {{ goalsGrid.appendChild(p); }});
+    // Save sort direction and update active sort button
+    try {{ sessionStorage.setItem('dash_agents_sort', direction); }} catch(e) {{}}
+    document.querySelectorAll('.sort-btn').forEach(function(btn) {{ btn.classList.remove('active'); }});
+    var activeBtn = document.getElementById(direction === 'low' ? 'sort-agents-low' : 'sort-agents-high');
+    if (activeBtn) activeBtn.classList.add('active');
+}}
+
+// Wire up sort buttons
+var _sortLowBtn = document.getElementById('sort-agents-low');
+var _sortHighBtn = document.getElementById('sort-agents-high');
+if (_sortLowBtn) _sortLowBtn.addEventListener('click', function() {{ sortGoalPanels('low'); }});
+if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalPanels('high'); }});
+
 function setLivePeriod(period) {{
     livePeriod = period;
     sessionStorage.setItem('dash_period', period);
@@ -3786,6 +3848,9 @@ function setLivePeriod(period) {{
     renderAgentForecast(period);
     renderGoalForecasts(period);
     animateRefreshIn();
+    // Re-apply saved sort if any
+    var savedSort = sessionStorage.getItem('dash_agents_sort');
+    if (savedSort) sortGoalPanels(savedSort);
 }}
 
 function updateLiveNav() {{
