@@ -23,6 +23,7 @@ import json
 import math
 import re
 import sys
+import warnings
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -39,6 +40,11 @@ except Exception:  # pragma: no cover
     ARIMA = None
     np = None
     HAS_ARIMA = False
+
+# Suppress statsmodels ARIMA convergence/estimation warnings — they are noisy
+# and harmless; the forecast still works when the model fits.
+warnings.filterwarnings("ignore", module="statsmodels")
+warnings.filterwarnings("ignore", message=".*start_params.*")
 
 
 def _daily_series(entries: list[dict], metric: str = "count") -> list[tuple[str, float]]:
