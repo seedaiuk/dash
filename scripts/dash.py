@@ -41,10 +41,6 @@ except Exception:  # pragma: no cover
     np = None
     HAS_ARIMA = False
 
-# Suppress statsmodels ARIMA convergence/estimation warnings — they are noisy
-# and harmless; the forecast still works when the model fits.
-warnings.filterwarnings("ignore", module="statsmodels")
-warnings.filterwarnings("ignore", message=".*start_params.*")
 
 
 def _daily_series(entries: list[dict], metric: str = "count") -> list[tuple[str, float]]:
@@ -115,6 +111,33 @@ def _fit_arima_forecast(values: list[float], steps: int = 7) -> dict | None:
         return None
 
 
+def _arima_warning_line(agent_name: str, agent_node: str, warning) -> str:
+    """Reformat a statsmodels ARIMA warning with agent/node emojis.
+
+    Example: 🧠 Cognitive 🌡️ System Heat EstimationWarning: Non-invertible ...
+    """
+    agent_icon = AGENT_CONFIG.get(agent_name, {}).get("icon", "📋")
+    node_emoji = NODE_EMOJI.get(agent_node, "")
+    node_label = f" {agent_node}" if agent_node else ""
+    return f"{agent_icon} {agent_name}{node_emoji}{node_label} {warning.category.__name__}: {warning.message}"
+
+
+def _fit_with_warning_capture(values: list[float], steps: int,
+                               agent_name: str = "", agent_node: str = "") -> dict | None:
+    """Fit an ARIMA model, capturing and reformatting any statsmodels warnings.
+
+    Warnings are reprinted with agent/node emoji context instead of the raw
+    traceback-style output that clutters the console.
+    """
+    import warnings as _warnings
+    with _warnings.catch_warnings(record=True) as w:
+        _warnings.simplefilter("always")
+        result = _fit_arima_forecast(values, steps=steps)
+        for warning in w:
+            print(_arima_warning_line(agent_name, agent_node, warning))
+        return result
+
+
 def compute_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
     """Compute ARIMA forecasts for the main daily metrics.
 
@@ -133,7 +156,10 @@ def compute_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
         if len(values) < 10:
             continue
 
-        fc = _fit_arima_forecast(values, steps=steps)
+        import warnings as _warnings
+        with _warnings.catch_warnings():
+            _warnings.simplefilter("ignore")
+            fc = _fit_arima_forecast(values, steps=steps)
         if fc is None:
             continue
 
@@ -197,7 +223,7 @@ def compute_agent_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
         values = [v for _, v in series]
         if len(values) < 10:
             continue
-        fc = _fit_arima_forecast(values, steps=steps)
+        fc = _fit_with_warning_capture(values, steps, agent_name=agent, agent_node="")
         if fc is None:
             continue
         forecasts[agent] = {
@@ -234,7 +260,8 @@ def compute_goal_arima_forecasts(goals: list[dict], entries: list[dict],
         values = [v for _, v in series]
         if len(values) < 10:
             continue
-        fc = _fit_arima_forecast(values, steps=steps)
+        node_label = nodes[0] if nodes else ""
+        fc = _fit_with_warning_capture(values, steps, agent_name=agent_name, agent_node=node_label)
         if fc is None:
             continue
         forecasts[goal["name"]] = {
@@ -1540,7 +1567,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Stats grid — min-height prevents layout jump when renderLiveStats() clears
        and rebuilds cards on refresh */
-    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 10px; min-height: 210px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 15px; min-height: 210px; }}
 
     /* SVG theme-aware colors — presentation attributes are overridden by CSS */
     .ring-bg {{ stroke: var(--svg-ring-bg); }}
@@ -2707,7 +2734,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="chart-panel">
         <div class="chart-toggle" onclick="togglePhasePanel()">
             <span class="chart-icon">ℹ️</span>
-            <span class="chart-label">Phase: {phase_info['name']}</span>
+            <span class="chart-label">Phase</span>
             <span class="chart-arrow" id="phase-arrow">▼</span>
         </div>
         <div class="chart-content" id="phase-content" style="display:none;">
