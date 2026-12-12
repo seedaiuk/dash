@@ -1535,6 +1535,33 @@ def build_html(entries: list[dict], phase_info: dict,
     .pwa-install-btn.show {{
         display: inline-flex;
     }}
+    .pwa-ios-banner {{
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        left: 24px;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        background: #1a1a1a;
+        color: #fff;
+        border: 1px solid #3a3a3a;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        backdrop-filter: blur(4px);
+        line-height: 1.3;
+    }}
+    .pwa-ios-banner.show {{
+        display: flex;
+    }}
+    .pwa-ios-banner .ios-icon {{
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
         .nav-title-main {{ font-size: 1rem; }}
@@ -2585,6 +2612,11 @@ def build_html(entries: list[dict], phase_info: dict,
         <span style="font-size:1.1rem;">⬇️</span>
         <span>Install App</span>
     </button>
+    <!-- iOS install instructions (shown on iPhone/iPad instead of button) -->
+    <div class="pwa-ios-banner" id="pwa-ios-banner" role="alert">
+        <span class="ios-icon">📱</span>
+        <span>Install: Safari → Share → Add to Home Screen</span>
+    </div>
 
     <!-- Theme toggle (dark/light) -->
     <script>
@@ -3265,25 +3297,35 @@ function toggleChart(id) {{
     <script>
         (function(){{
             var btn = document.getElementById('pwa-install-btn');
+            var iosBanner = document.getElementById('pwa-ios-banner');
             var deferredPrompt = null;
-            if (!btn) return;
+            var isIOS = /iPad|iPhone|iPod/.test(navigator.platform) ||
+                (navigator.userAgent.includes("Mac") && "ontouchend" in document);
+            if (!btn && !iosBanner) return;
             function isShown() {{ return localStorage.getItem('pwa-install-shown') === '1'; }}
             function isStandalone() {{ return window.matchMedia && window.matchMedia('(display-mode: standalone)').matches; }}
-            window.addEventListener('beforeinstallprompt', function(e) {{
-                e.preventDefault();
-                deferredPrompt = e;
-                if (!isShown() && !isStandalone()) btn.classList.add('show');
-            }});
-            btn.addEventListener('click', function() {{
-                if (!deferredPrompt) return;
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then(function(choice) {{
-                    deferredPrompt = null;
-                    localStorage.setItem('pwa-install-shown', '1');
-                    btn.classList.remove('show');
+            function showIOS() {{ if (!isShown() && !isStandalone() && iosBanner) iosBanner.classList.add('show'); }}
+            if (isIOS) {{
+                showIOS();
+                localStorage.setItem('pwa-install-shown', '1');
+            }} else {{
+                window.addEventListener('beforeinstallprompt', function(e) {{
+                    e.preventDefault();
+                    deferredPrompt = e;
+                    if (!isShown() && !isStandalone()) btn.classList.add('show');
                 }});
-            }});
-            if (!isShown() && !isStandalone() && deferredPrompt) btn.classList.add('show');
+                btn.addEventListener('click', function() {{
+                    if (!deferredPrompt) return;
+                    deferredPrompt.prompt();
+                    deferredPrompt.userChoice.then(function(choice) {{
+                        deferredPrompt = null;
+                        localStorage.setItem('pwa-install-shown', '1');
+                        btn.classList.remove('show');
+                    }});
+                }});
+                if (!isShown() && !isStandalone() && deferredPrompt) btn.classList.add('show');
+            }}
+            if (iosBanner && isShown()) iosBanner.classList.remove('show');
         }})();
     </script>
 </html>
