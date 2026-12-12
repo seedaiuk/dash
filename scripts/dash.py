@@ -3931,7 +3931,8 @@ function loadPanelState(contentId) {{
 }}
 
 // Shared panel toggle — collapses/expands content and toggles its arrow
-// Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
+// Dropdown panels: Closed: ▼ (down = collapsed), Open: ▲ (up = expanded)
+// Directory tree panels override the arrow in their own toggle functions.
 function togglePanel(contentId, arrowId) {{
     const content = document.getElementById(contentId);
     const arrow = document.getElementById(arrowId);
@@ -3939,7 +3940,7 @@ function togglePanel(contentId, arrowId) {{
     const isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▶' : '▲';
+    arrow.textContent = isHidden ? '▼' : '▲';
     savePanelState(contentId, isHidden);
 }}
 
@@ -3963,6 +3964,8 @@ function togglePhasePanel() {{
 
 // Log tree toggles — agent and node level collapsible panels
 // Log tree toggles — agent and node level collapsible panels (directory tree style)
+// Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
+// Directory tree toggles — agent and node level collapsible panels (directory tree style)
 // Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
 function toggleLogAgent(id) {{
     togglePanel(id.replace('log-agent-', 'log-agent-content-'), id.replace('log-agent-', 'log-agent-arrow-'));
