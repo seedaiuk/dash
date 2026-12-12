@@ -3808,34 +3808,6 @@ function togglePanel(contentId, arrowId) {{
     savePanelState(contentId, isHidden);
 }}
 
-// Restore all panel open/closed state from sessionStorage on load
-function restorePanelStates() {{
-    const prefixes = [
-        {{content: 'forecast-content', arrow: 'forecast-arrow'}},
-        {{content: 'log-changes-content', arrow: 'log-changes-arrow'}},
-        {{content: 'phase-content', arrow: 'phase-arrow'}},
-        {{content: 'log-agent-content-', arrow: 'log-agent-arrow-'}},
-        {{content: 'log-node-content-', arrow: 'log-node-arrow-'}},
-        {{content: 'goal-body-', arrow: 'goal-arrow-'}},
-        {{content: 'forecast-sub-', arrow: 'forecast-sub-arrow-'}},
-        {{content: 'chart-content-', arrow: 'chart-arrow-'}},
-    ];
-    prefixes.forEach(p => {{
-        document.querySelectorAll('[id^="' + p.content + '"]').forEach(content => {{
-            const suffix = content.id.substring(p.content.length);
-            const arrow = document.getElementById(p.arrow + suffix);
-            if (loadPanelState(content.id)) {{
-                content.style.display = 'block';
-                if (arrow) {{
-                    arrow.classList.add('open');
-                    arrow.textContent = '▲';
-                }}
-            }}
-        }});
-    }});
-}}
-
-
 // Forecast panel toggle — render ARIMA chart when panel is opened
 function toggleForecast() {{
     const content = document.getElementById('forecast-content');
