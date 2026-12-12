@@ -3256,6 +3256,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- Phase info panel — below Log Entries -->
     <div class="chart-panel">
         <div class="chart-toggle" onclick="togglePhasePanel()">
+            <span class="chart-icon" style="font-size:22px;">ℹ️</span>
             <span class="chart-label">Phase</span>
             <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">⚙️</button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
