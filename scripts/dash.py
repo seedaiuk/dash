@@ -2609,8 +2609,9 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Messages hover panel — panel below the 💬 emoji */
     .msg-panel {{
         position: absolute;
-        top: 52px;
-        left: 0;
+        top: 100%;
+        right: 0;
+        margin-top: 6px;
         width: 280px;
         background: var(--card);
         border: 1px solid var(--border);
