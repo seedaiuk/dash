@@ -3339,6 +3339,8 @@ def main() -> None:
         _m = re.search(r"<body[^>]*>([\s\S]*)<\/body>", _raw, re.I)
         forecast_html = _m.group(1) if _m else _raw
         forecast_html = re.sub(r"<style[\s\S]*?<\/style>", "", forecast_html, flags=re.I).strip()
+        # Remove the standalone "7-Agent Forecast" heading from the inline forecast panel
+        forecast_html = re.sub(r"<h1[^>]*>7-Agent Forecast[^<]*<\/h1>", "", forecast_html, flags=re.I).strip()
         print(f"Forecast content inlined: {len(forecast_html):,} chars")
     else:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
