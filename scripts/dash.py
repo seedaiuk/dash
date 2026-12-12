@@ -1572,6 +1572,10 @@ def build_html(entries: list[dict], phase_info: dict,
         from {{ transform: rotate(0deg); }}
         to {{ transform: rotate(-360deg); }}
     }}
+    @keyframes pulse {{
+        0%, 100% {{ opacity: 0.4; transform: scale(1); }}
+        50% {{ opacity: 1; transform: scale(1.3); }}
+    }}
 
     html {{ scroll-behavior: smooth; }}
     body {{
@@ -1653,6 +1657,16 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-refresh:hover .refresh-emoji {{
         animation: spin 8s linear infinite;
     }}
+    .auto-refresh-dot {{
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #10b981;
+        border-radius: 50%;
+        margin-left: 4px;
+        animation: pulse 2s infinite;
+        opacity: 0.9;
+    }}
     .pwa-install-btn {{
         position: fixed;
         bottom: 24px;
@@ -1710,6 +1724,14 @@ def build_html(entries: list[dict], phase_info: dict,
     .regen-btn.cooldown {{
         color: #f59e0b;
         border-color: #f59e0b;
+    }}
+    .regen-text {{
+        display: inline;
+    }}
+    @media (max-width: 767px) {{
+        .regen-text {{
+            display: none;
+        }}
     }}
     .pwa-ios-banner {{
         position: fixed;
@@ -3129,7 +3151,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </button>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
             <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
-            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
+            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span><span class="auto-refresh-dot" id="auto-refresh-dot" title="Auto-refresh active (30s)"></span></div>
         </div>
     </nav>
 
@@ -3404,7 +3426,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="chart-toggle" onclick="togglePhasePanel()">
             <span class="chart-icon">ℹ️</span>
             <span class="chart-label">Phase</span>
-            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">Regen</button>
+            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">⚙️<span class="regen-text">Regen</span></button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
             <div class="stat-label-with-tooltip" style="display:inline-flex;align-items:center;margin-left:8px;">
                 <svg class="help-icon" viewBox="0 0 24 24" width="18" height="18">
@@ -3500,10 +3522,17 @@ const todaysAlerts = {alerts_json};
 
 const LIVE_PERIODS = {live_period_keys_json};
 const LIVE_PERIOD_LABELS = {live_period_labels_json};
+// ============================================================================
+// AUTO-REFRESH — DO NOT REMOVE OR DISABLE
+// Keeps the remote index.html in sync with regenerated dashboard data.
+// Full page reload (like manual refresh) so inline scripts re-initialise cleanly.
+// ============================================================================
 // Auto-refresh interval for the remote index.html. Full page reload (like the
 // manual refresh) so inline scripts and the sticky navbar re-initialise cleanly
 // without the DOM-swap that used to break panels below the date bar.
 const AUTO_REFRESH_MS = 30 * 1000; // 30 seconds
+// Timer handle held at module scope so it can be cleared/restarted safely.
+let autoRefreshTimer = null;
 // Restore the selected date range across refreshes
 let livePeriod = sessionStorage.getItem('dash_period');
 if (!LIVE_PERIODS.includes(livePeriod)) livePeriod = LIVE_PERIODS[0];
@@ -3919,8 +3948,39 @@ renderLiveStats();
 renderAgentForecast(livePeriod);
 renderGoalForecasts(livePeriod);
 
+// ============================================================================
+// AUTO-REFRESH START — DO NOT REMOVE OR DISABLE
+// Kicks off the 30-second auto-reload loop so the dashboard picks up
+// regenerated data from the watcher.
+// ============================================================================
 // Start auto-refresh so the remote index.html picks up regenerated data.
 startAutoRefresh();
+
+// ============================================================================
+// FEATURE HEALTH CHECK — DO NOT REMOVE
+// Exposes feature status so you can verify nothing has been accidentally
+// removed. Open the browser console and type: window.dashFeatures
+// ============================================================================
+window.dashFeatures = {{
+    autoRefresh: typeof startAutoRefresh === 'function' && autoRefreshTimer !== null,
+    togglePanel: typeof togglePanel === 'function',
+    refreshDashboard: typeof refreshDashboard === 'function',
+    savePanelState: typeof savePanelState === 'function',
+    toggleGoalPanel: typeof toggleGoalPanel === 'function',
+    toggleForecast: typeof toggleForecast === 'function',
+    togglePhasePanel: typeof togglePhasePanel === 'function',
+    toggleLogChanges: typeof toggleLogChanges === 'function',
+    toggleStatDetail: typeof toggleStatDetail === 'function',
+    showRefreshToast: typeof showRefreshToast === 'function',
+    sortGoalPanels: typeof sortGoalPanels === 'function',
+}};
+console.log('[dash] Feature health check:', window.dashFeatures);
+var missing = Object.entries(window.dashFeatures).filter(function(f) {{ return !f[1]; }}).map(function(f) {{ return f[0]; }});
+if (missing.length) {{
+    console.error('[dash] MISSING FEATURES (possibly removed by mistake):', missing);
+}} else {{
+    console.log('[dash] All features present and accounted for.');
+}}
 
 // Panel state persistence — remember open/closed across dynamic reloads
 function savePanelState(contentId, isOpen) {{
@@ -4021,14 +4081,22 @@ function toggleStatDetail(card) {{
 // inline scripts and the sticky navbar re-initialise cleanly — no DOM-swap,
 // which is what used to break panels below the date bar.
 function startAutoRefresh() {{
-    let timer = null;
+    if (autoRefreshTimer) {{
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+    }}
     function tick() {{
-        if (document.visibilityState === 'visible') {{
-            refreshDashboard();
+        try {{
+            if (document.visibilityState === 'visible') {{
+                console.log('[auto-refresh] tick — reloading dashboard');
+                refreshDashboard();
+            }}
+        }} catch(e) {{
+            console.error('[auto-refresh] tick error:', e);
         }}
     }}
-    if (timer) clearInterval(timer);
-    timer = setInterval(tick, AUTO_REFRESH_MS);
+    autoRefreshTimer = setInterval(tick, AUTO_REFRESH_MS);
+    console.log('[auto-refresh] started — interval ' + AUTO_REFRESH_MS + 'ms');
 }}
 
 // Refresh the dashboard — reloads the page so the (possibly regenerated by the
