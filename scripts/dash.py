@@ -758,6 +758,91 @@ def _log_entry_row(e: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Log entry tree — group entries by Agent > Node with emojis
+# ---------------------------------------------------------------------------
+
+def compute_log_tree(entries: list[dict]) -> dict:
+    """Group log entries into a nested agent → node → entries tree.
+
+    Returns a dict keyed by agent name with:
+        {
+            "icon": emoji,
+            "nodes": {
+                "Node Name": {
+                    "icon": emoji,
+                    "entries": [entry_dict, ...]
+                }
+            }
+        }
+    """
+    tree: dict = {}
+    for e in entries:
+        agent_name = e.get("agent_name", "Unknown")
+        agent_node = e.get("agent_node", "Unclassified")
+
+        agent_info = AGENT_CONFIG.get(agent_name, {})
+        agent_icon = agent_info.get("icon", "📋")
+        node_icon = NODE_EMOJI.get(agent_node, "📄")
+
+        if agent_name not in tree:
+            tree[agent_name] = {"icon": agent_icon, "nodes": {}}
+
+        if agent_node not in tree[agent_name]["nodes"]:
+            tree[agent_name]["nodes"][agent_node] = {"icon": node_icon, "entries": []}
+
+        tree[agent_name]["nodes"][agent_node]["entries"].append(e)
+
+    return tree
+
+
+def _log_tree_html(tree: dict) -> str:
+    """Render the agent > node → entries tree as collapsible panels."""
+    parts = []
+    for agent_name, agent_info in sorted(tree.items()):
+        agent_icon = agent_info["icon"]
+        nodes = agent_info["nodes"]
+        total_entries = sum(len(n["entries"]) for n in nodes.values())
+
+        parts.append(
+            f'<div class="log-tree-agent" id="log-agent-{agent_name}">'
+            f'<div class="log-tree-agent-header" onclick="toggleLogAgent(\'log-agent-{agent_name}\')">'
+            f'<span class="log-tree-arrow" id="log-agent-arrow-{agent_name}">▼</span>'
+            f'<span class="log-tree-agent-icon">{agent_icon}</span>'
+            f'<span class="log-tree-agent-name">{agent_name}</span>'
+            f'<span class="log-tree-agent-count">{total_entries}</span>'
+            f'</div>'
+            f'<div class="log-tree-agent-content" id="log-agent-content-{agent_name}" style="display:none;">'
+        )
+
+        for node_name, node_info in sorted(nodes.items()):
+            node_icon = node_info["icon"]
+            node_entries = node_info["entries"]
+            parts.append(
+                f'<div class="log-tree-node" id="log-node-{agent_name}-{node_name}">'
+                f'<div class="log-tree-node-header" onclick="toggleLogNode(\'log-node-{agent_name}-{node_name}\')">'
+                f'<span class="log-tree-arrow" id="log-node-arrow-{agent_name}-{node_name}">▶</span>'
+                f'<span class="log-tree-node-icon">{node_icon}</span>'
+                f'<span class="log-tree-node-name">{node_name}</span>'
+                f'<span class="log-tree-node-count">{len(node_entries)}</span>'
+                f'</div>'
+                f'<div class="log-tree-node-content" id="log-node-content-{agent_name}-{node_name}" style="display:none;">'
+                f'<table class="log-entry-table">'
+                f'<thead><tr>'
+                f'<th>Datetime</th><th>Status</th><th>Friction</th><th>Event</th>'
+                f'</tr></thead>'
+                f'<tbody>'
+                f"{''.join(_log_entry_row(e) for e in node_entries)}"
+                f'</tbody></table>'
+                f'</div>'
+                f'</div>'
+            )
+
+        parts.append('</div></div>')
+
+    return ''.join(parts)
+
+
+# ---------------------------------------------------------------------------
 # Phase transition detection from vault log entries
 # ---------------------------------------------------------------------------
 
@@ -1421,23 +1506,23 @@ def build_html(entries: list[dict], phase_info: dict,
         --svg-ring-bg: #3a3a3a;
     }}
 
-    /* Light theme — graded shades mirroring the dark theme so cards pop off the background */
+    /* Light theme — off-white background, warm and easy on the eyes */
     [data-theme="light"] {{
-        --bg: #cfd8e3;
-        --card: #dbe3ef;
-        --text: #0f172a;
-        --muted: #475569;
+        --bg: #f4f4f2;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
         --accent: #0f766e;
-        --border: #cbd5e1;
-        --shadow: 0 4px 20px rgba(0,0,0,0.10);
-        --shadow-hover: 0 12px 40px rgba(0,0,0,0.16);
-        --svg-text: #0f172a;
-        --svg-ring-bg: #cbd5e1;
+        --border: #d1d5db;
+        --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
+        --svg-text: #1f2937;
+        --svg-ring-bg: #d1d5db;
     }}
 
     /* Darken only the inside of stat panels and the agent-name panel at the top (light theme) */
     [data-theme="light"] .stat-card {{
-        background: #c0cfdd;
+        background: #e5e7eb;
     }}
     @keyframes spin {{
         from {{ transform: rotate(0deg); }}
@@ -2519,6 +2604,222 @@ def build_html(entries: list[dict], phase_info: dict,
         line-height: 1;
         box-shadow: 0 0 0 2px #fff;
     }}
+    /* Messages hover panel — panel below the 💬 emoji */
+    .msg-panel {{
+        position: absolute;
+        top: 52px;
+        left: 0;
+        width: 280px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: var(--shadow-hover);
+        z-index: 60;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+    }}
+    .msg-btn:hover .msg-panel {{
+        display: flex;
+    }}
+    .msg-panel-header {{
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }}
+    .msg-panel-title {{
+        font-weight: 800;
+        color: var(--text);
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }}
+    .msg-panel-count {{
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 10px;
+        background: var(--border);
+        color: var(--muted);
+    }}
+    .msg-list {{
+        max-height: 240px;
+        overflow-y: auto;
+    }}
+    .msg-item {{
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: default;
+        transition: background 0.15s;
+    }}
+    .msg-item:hover {{
+        background: var(--bg);
+    }}
+    .msg-item:last-child {{
+        border-bottom: none;
+    }}
+    .msg-item.emoji {{
+        font-size: 1.4rem;
+    }}
+    .msg-item-meta {{
+        flex: 1;
+        min-width: 0;
+    }}
+    .msg-item-from {{
+        font-weight: 800;
+        color: var(--text);
+        font-size: 0.8rem;
+    }}
+    .msg-item-text {{
+        color: var(--muted);
+        font-size: 0.75rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }}
+    .msg-item-time {{
+        font-size: 0.7rem;
+        color: var(--muted);
+        margin-left: auto;
+    }}
+    .msg-item.status-waiting .msg-item-dot {{
+        color: #f59e0b;
+    }}
+    .msg-item.status-unread .msg-item-dot {{
+        color: #4a9eff;
+    }}
+    .msg-item.status-read .msg-item-dot {{
+        color: #10b981;
+    }}
+    .msg-item-dot {{
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }}
+    .msg-empty {{
+        padding: 24px 16px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+    }}
+    /* Log tree — agent > node directory structure */
+    .log-tree-agent {{
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 10px;
+        background: var(--card);
+        overflow: hidden;
+    }}
+    .log-tree-agent-header {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: var(--text);
+    }}
+    .log-tree-agent-header:hover {{
+        background: var(--muted);
+    }}
+    .log-tree-agent-icon {{
+        font-size: 1.25rem;
+    }}
+    .log-tree-agent-name {{
+        flex: 1;
+    }}
+    .log-tree-agent-count {{
+        font-size: 0.7rem;
+        background: var(--border);
+        color: var(--muted);
+        padding: 2px 8px;
+        border-radius: 10px;
+    }}
+    .log-tree-agent-content {{
+        padding: 0;
+    }}
+    .log-tree-node {{
+        border-bottom: 1px solid var(--border);
+    }}
+    .log-tree-node:last-child {{
+        border-bottom: none;
+    }}
+    .log-tree-node-header {{
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        cursor: pointer;
+        background: transparent;
+        font-size: 0.8rem;
+        color: var(--muted);
+    }}
+    .log-tree-node-header:hover {{
+        background: var(--bg);
+    }}
+    .log-tree-node-icon {{
+        font-size: 1.1rem;
+    }}
+    .log-tree-node-name {{
+        flex: 1;
+    }}
+    .log-tree-node-count {{
+        font-size: 0.68rem;
+        background: var(--border);
+        color: var(--muted);
+        padding: 1px 6px;
+        border-radius: 8px;
+    }}
+    .log-tree-node-content {{
+        padding-left: 8px;
+    }}
+    .log-entry-table {{
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.75rem;
+    }}
+    .log-entry-table th {{
+        background: var(--bg);
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 6px 10px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.68rem;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }}
+    .log-entry-table td {{
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }}
+    .log-entry-table tr:last-child td {{
+        border-bottom: none;
+    }}
+    .log-entry-table code {{
+        font-size: 0.68rem;
+        background: var(--border);
+        padding: 1px 4px;
+        border-radius: 3px;
+        color: var(--accent);
+    }}
+    .log-tree-arrow {{
+        font-size: 0.7rem;
+        transition: transform 0.2s;
+    }}
     /* Alert panel — slides in from bottom-right */
     .alert-panel {{
         position: fixed;
@@ -2638,6 +2939,7 @@ def build_html(entries: list[dict], phase_info: dict,
             try {{
                 var prefixes = [
                     'forecast-content', 'log-changes-content', 'phase-content',
+                    'log-agent-content-', 'log-node-content-',
                     'goal-body-', 'forecast-sub-', 'chart-content-',
                 ];
                 prefixes.forEach(function(prefix) {{
@@ -2678,6 +2980,57 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="nav-right">
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">💬</button>
+            <div class="msg-panel" id="msg-panel">
+                <div class="msg-panel-header">
+                    <span class="msg-panel-title">Messages</span>
+                    <span class="msg-panel-count" id="msg-panel-count">0</span>
+                </div>
+                <div class="msg-list" id="msg-list">
+                    <div class="msg-item status-waiting">
+                        <span class="msg-item-dot"></span>
+                        <div class="msg-item-meta">
+                            <span class="msg-item-from">System</span>
+                            <span class="msg-item-text">Ingestion watcher due for cycle</span>
+                        </div>
+                        <span class="msg-item-time">12m ago</span>
+                    </div>
+                    <div class="msg-item status-unread">
+                        <span class="msg-item-dot"></span>
+                        <div class="msg-item-meta">
+                            <span class="msg-item-from">Dashboard</span>
+                            <span class="msg-item-text">ARIMA forecast completed — 22 series</span>
+                        </div>
+                        <span class="msg-item-time">45m ago</span>
+                    </div>
+                    <div class="msg-item status-read">
+                        <span class="msg-item-dot"></span>
+                        <div class="msg-item-meta">
+                            <span class="msg-item-from">Vision API</span>
+                            <span class="msg-item-text">IMG_1246 description received</span>
+                        </div>
+                        <span class="msg-item-time">2h ago</span>
+                    </div>
+                    <div class="msg-item status-waiting">
+                        <span class="msg-item-dot"></span>
+                        <div class="msg-item-meta">
+                            <span class="msg-item-from">Calendar</span>
+                            <span class="msg-item-text">3 pending events need classification</span>
+                        </div>
+                        <span class="msg-item-time">4h ago</span>
+                    </div>
+                    <div class="msg-item status-read">
+                        <span class="msg-item-dot"></span>
+                        <div class="msg-item-meta">
+                            <span class="msg-item-from">YouTube</span>
+                            <span class="msg-item-text">New liked video synced</span>
+                        </div>
+                        <span class="msg-item-time">6h ago</span>
+                    </div>
+                </div>
+                <div class="msg-empty" id="msg-empty" style="display:none;">
+                    All caught up — no waiting messages
+                </div>
+            </div>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
             <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
@@ -2783,6 +3136,31 @@ def build_html(entries: list[dict], phase_info: dict,
                 }}
             }}
 
+            // Message badge count for hover panel
+            function updateMsgCount(){{
+                var alerts = todaysAlerts || [];
+                var waiting = alerts.filter(function(a){{ return a.severity === 'critical'; }}).length;
+                var unread = alerts.filter(function(a){{ return a.severity === 'low'; }}).length;
+                var total = waiting + unread;
+                var badge = document.getElementById('msg-badge');
+                var panelCount = document.getElementById('msg-panel-count');
+                var empty = document.getElementById('msg-empty');
+                var list = document.getElementById('msg-list');
+                if (total > 0) {{
+                    badge.style.display = 'flex';
+                    badge.textContent = total;
+                    panelCount.textContent = total;
+                    empty.style.display = 'none';
+                    list.style.display = '';
+                }} else {{
+                    badge.style.display = 'none';
+                    panelCount.textContent = '0';
+                    empty.style.display = 'block';
+                    list.style.display = 'none';
+                }}
+            }}
+            updateMsgCount();
+
             function escapeHtml(text){{
                 if (!text) return '';
                 var div = document.createElement('div');
@@ -2848,22 +3226,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="chart-arrow" id="log-changes-arrow">▼</span>
         </div>
         <div class="chart-content" id="log-changes-content" style="display:none;">
-            <table>
-                <thead>
-                    <tr>
-                        <th>File</th>
-                        <th>Datetime</th>
-                        <th>Agent</th>
-                        <th>Node</th>
-                        <th>Status</th>
-                        <th>Friction</th>
-                        <th>Event</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {''.join(_log_entry_row(e) for e in entries)}
-                </tbody>
-            </table>
+            {''.join(_log_tree_html(compute_log_tree(entries)))}
         </div>
     </div>
 
@@ -3360,6 +3723,8 @@ function restorePanelStates() {{
         {{content: 'forecast-content', arrow: 'forecast-arrow'}},
         {{content: 'log-changes-content', arrow: 'log-changes-arrow'}},
         {{content: 'phase-content', arrow: 'phase-arrow'}},
+        {{content: 'log-agent-content-', arrow: 'log-agent-arrow-'}},
+        {{content: 'log-node-content-', arrow: 'log-node-arrow-'}},
         {{content: 'goal-body-', arrow: 'goal-arrow-'}},
         {{content: 'forecast-sub-', arrow: 'forecast-sub-arrow-'}},
         {{content: 'chart-content-', arrow: 'chart-arrow-'}},
@@ -3397,6 +3762,26 @@ function toggleLogChanges() {{
 // Phase panel toggle
 function togglePhasePanel() {{
     togglePanel('phase-content', 'phase-arrow');
+}}
+
+// Log tree toggles — agent and node level collapsible panels
+function toggleLogAgent(id) {{
+    const content = document.getElementById(id.replace('log-agent-', 'log-agent-content-'));
+    const arrow = document.getElementById(id.replace('log-agent-', 'log-agent-arrow-'));
+    if (!content || !arrow) return;
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▼';
+}}
+function toggleLogNode(id) {{
+    const content = document.getElementById(id.replace('log-node-', 'log-node-content-'));
+    const arrow = document.getElementById(id.replace('log-node-', 'log-node-arrow-'));
+    if (!content || !arrow) return;
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▼' : '▶';
 }}
 
 // Forecast sub-section toggle
