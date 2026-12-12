@@ -1558,7 +1558,8 @@
     try {
         var rules = [];
         var checkIds = ['forecast-content', 'log-changes-content', 'phase-content',
-                        'log-agent-content-', 'log-node-content-'];
+                        'log-agent-content-', 'log-node-content-',
+                        'fc-agent-content-', 'fc-node-content-'];
         checkIds.forEach(function(id) {
             if (id.endsWith('-')) {
                 // Prefix match for nested panels
@@ -1589,7 +1590,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>05:15</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>05:19</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -2387,15 +2388,12 @@
             <span class="forecast-arrow" id="forecast-arrow">▼</span>
         </div>
         <div class="forecast-content panel-content" id="forecast-content">
-            
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-0')">
-                    <span class="forecast-sub-label">Biological / Exercise</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-0">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-0" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(2, 0, 0) · AIC: 794.91 · Walk-forward RMSE: 1.6</p>
-                <div class="chart-wrap">
+            <div class="log-tree-agent" id="fc-agent-Biological"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Biological')"><span class="log-tree-arrow" id="fc-agent-arrow-Biological">▼</span><span class="log-tree-agent-icon">❤️</span><span class="log-tree-agent-name">Biological</span><span class="log-tree-agent-count">6</span></div><div class="log-tree-agent-content" id="fc-agent-content-Biological" style="display:none;"><div class="log-tree-node" id="fc-node-Biological-Exercise"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Biological-Exercise')"><span class="log-tree-arrow" id="fc-node-arrow-Biological-Exercise">▶</span><span class="log-tree-node-icon">🏃</span><span class="log-tree-node-name">Exercise</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Biological-Exercise" style="display:none;"><section class="forecast-series">
+    <h3>Biological / Exercise</h3>
+    <p class="forecast-meta">
+        ARIMA(2, 0, 0) · AIC: 794.91 · Walk-forward RMSE: 1.6
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -2466,15 +2464,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-1')">
-                    <span class="forecast-sub-label">Biological / Food</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-1">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-1" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 0, 2) · AIC: 476.83 · Walk-forward RMSE: 1.63</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Biological-Food"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Biological-Food')"><span class="log-tree-arrow" id="fc-node-arrow-Biological-Food">▶</span><span class="log-tree-node-icon">🍎</span><span class="log-tree-node-name">Food</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Biological-Food" style="display:none;"><section class="forecast-series">
+    <h3>Biological / Food</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 0, 2) · AIC: 476.83 · Walk-forward RMSE: 1.63
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -2545,15 +2541,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-2')">
-                    <span class="forecast-sub-label">Biological / Hydration</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-2">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-2" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 1, 0) · AIC: 576.28 · Walk-forward RMSE: 1.0</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Biological-Hydration"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Biological-Hydration')"><span class="log-tree-arrow" id="fc-node-arrow-Biological-Hydration">▶</span><span class="log-tree-node-icon">💧</span><span class="log-tree-node-name">Hydration</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Biological-Hydration" style="display:none;"><section class="forecast-series">
+    <h3>Biological / Hydration</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 1, 0) · AIC: 576.28 · Walk-forward RMSE: 1.0
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -2624,15 +2618,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-3')">
-                    <span class="forecast-sub-label">Biological / Hygiene</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-3">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-3" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(2, 1, 2) · AIC: 807.49 · Walk-forward RMSE: 1.91</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Biological-Hygiene"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Biological-Hygiene')"><span class="log-tree-arrow" id="fc-node-arrow-Biological-Hygiene">▶</span><span class="log-tree-node-icon">🚿</span><span class="log-tree-node-name">Hygiene</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Biological-Hygiene" style="display:none;"><section class="forecast-series">
+    <h3>Biological / Hygiene</h3>
+    <p class="forecast-meta">
+        ARIMA(2, 1, 2) · AIC: 807.49 · Walk-forward RMSE: 1.91
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -2703,15 +2695,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-4')">
-                    <span class="forecast-sub-label">Biological / Night Reset</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-4">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-4" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(1, 0, 0) · AIC: 15.32 · Walk-forward RMSE: 0.31</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Biological-Night-Reset"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Biological-Night-Reset')"><span class="log-tree-arrow" id="fc-node-arrow-Biological-Night-Reset">▶</span><span class="log-tree-node-icon">🌙</span><span class="log-tree-node-name">Night Reset</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Biological-Night-Reset" style="display:none;"><section class="forecast-series">
+    <h3>Biological / Night Reset</h3>
+    <p class="forecast-meta">
+        ARIMA(1, 0, 0) · AIC: 15.32 · Walk-forward RMSE: 0.31
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -2782,15 +2772,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-5')">
-                    <span class="forecast-sub-label">Biological / Telemetry</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-5">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-5" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(1, 1, 2) · AIC: 1219.89 · Walk-forward RMSE: 0.63</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Biological-Telemetry"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Biological-Telemetry')"><span class="log-tree-arrow" id="fc-node-arrow-Biological-Telemetry">▶</span><span class="log-tree-node-icon">📊</span><span class="log-tree-node-name">Telemetry</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Biological-Telemetry" style="display:none;"><section class="forecast-series">
+    <h3>Biological / Telemetry</h3>
+    <p class="forecast-meta">
+        ARIMA(1, 1, 2) · AIC: 1219.89 · Walk-forward RMSE: 0.63
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -2861,15 +2849,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-6')">
-                    <span class="forecast-sub-label">Cognitive / 7Agent</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-6">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-6" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(2, 1, 2) · AIC: 907.18 · Walk-forward RMSE: 5.21</p>
-                <div class="chart-wrap">
+</section>
+</div></div></div></div><div class="log-tree-agent" id="fc-agent-Cognitive"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Cognitive')"><span class="log-tree-arrow" id="fc-agent-arrow-Cognitive">▼</span><span class="log-tree-agent-icon">🧠</span><span class="log-tree-agent-name">Cognitive</span><span class="log-tree-agent-count">4</span></div><div class="log-tree-agent-content" id="fc-agent-content-Cognitive" style="display:none;"><div class="log-tree-node" id="fc-node-Cognitive-7Agent"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Cognitive-7Agent')"><span class="log-tree-arrow" id="fc-node-arrow-Cognitive-7Agent">▶</span><span class="log-tree-node-icon">🤖</span><span class="log-tree-node-name">7Agent</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Cognitive-7Agent" style="display:none;"><section class="forecast-series">
+    <h3>Cognitive / 7Agent</h3>
+    <p class="forecast-meta">
+        ARIMA(2, 1, 2) · AIC: 907.18 · Walk-forward RMSE: 5.21
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -2940,15 +2926,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-7')">
-                    <span class="forecast-sub-label">Cognitive / Entertainment</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-7">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-7" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(2, 1, 2) · AIC: 701.87 · Walk-forward RMSE: 1.68</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Cognitive-Entertainment"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Cognitive-Entertainment')"><span class="log-tree-arrow" id="fc-node-arrow-Cognitive-Entertainment">▶</span><span class="log-tree-node-icon">🎬</span><span class="log-tree-node-name">Entertainment</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Cognitive-Entertainment" style="display:none;"><section class="forecast-series">
+    <h3>Cognitive / Entertainment</h3>
+    <p class="forecast-meta">
+        ARIMA(2, 1, 2) · AIC: 701.87 · Walk-forward RMSE: 1.68
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3019,15 +3003,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-8')">
-                    <span class="forecast-sub-label">Cognitive / Relaxation</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-8">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-8" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 1, 1) · AIC: 230.15 · Walk-forward RMSE: 1.34</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Cognitive-Relaxation"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Cognitive-Relaxation')"><span class="log-tree-arrow" id="fc-node-arrow-Cognitive-Relaxation">▶</span><span class="log-tree-node-icon">🧘</span><span class="log-tree-node-name">Relaxation</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Cognitive-Relaxation" style="display:none;"><section class="forecast-series">
+    <h3>Cognitive / Relaxation</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 1, 1) · AIC: 230.15 · Walk-forward RMSE: 1.34
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3098,15 +3080,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-9')">
-                    <span class="forecast-sub-label">Cognitive / System Heat</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-9">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-9" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 0, 2) · AIC: -2.18 · Walk-forward RMSE: 0.63</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Cognitive-System-Heat"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Cognitive-System-Heat')"><span class="log-tree-arrow" id="fc-node-arrow-Cognitive-System-Heat">▶</span><span class="log-tree-node-icon">🌡️</span><span class="log-tree-node-name">System Heat</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Cognitive-System-Heat" style="display:none;"><section class="forecast-series">
+    <h3>Cognitive / System Heat</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 0, 2) · AIC: -2.18 · Walk-forward RMSE: 0.63
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3177,15 +3157,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-10')">
-                    <span class="forecast-sub-label">Environmental / Baseline</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-10">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-10" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 1, 1) · AIC: 1046.34 · Walk-forward RMSE: 3.5</p>
-                <div class="chart-wrap">
+</section>
+</div></div></div></div><div class="log-tree-agent" id="fc-agent-Environmental"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Environmental')"><span class="log-tree-arrow" id="fc-agent-arrow-Environmental">▼</span><span class="log-tree-agent-icon">🏠</span><span class="log-tree-agent-name">Environmental</span><span class="log-tree-agent-count">2</span></div><div class="log-tree-agent-content" id="fc-agent-content-Environmental" style="display:none;"><div class="log-tree-node" id="fc-node-Environmental-Baseline"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Environmental-Baseline')"><span class="log-tree-arrow" id="fc-node-arrow-Environmental-Baseline">▶</span><span class="log-tree-node-icon">🏡</span><span class="log-tree-node-name">Baseline</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Environmental-Baseline" style="display:none;"><section class="forecast-series">
+    <h3>Environmental / Baseline</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 1, 1) · AIC: 1046.34 · Walk-forward RMSE: 3.5
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3256,15 +3234,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-11')">
-                    <span class="forecast-sub-label">Environmental / Baseline Maintenance</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-11">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-11" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(1, 0, 1) · AIC: 189.42 · Walk-forward RMSE: 0.31</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Environmental-Baseline-Maintenance"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Environmental-Baseline-Maintenance')"><span class="log-tree-arrow" id="fc-node-arrow-Environmental-Baseline-Maintenance">▶</span><span class="log-tree-node-icon">🧹</span><span class="log-tree-node-name">Baseline Maintenance</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Environmental-Baseline-Maintenance" style="display:none;"><section class="forecast-series">
+    <h3>Environmental / Baseline Maintenance</h3>
+    <p class="forecast-meta">
+        ARIMA(1, 0, 1) · AIC: 189.42 · Walk-forward RMSE: 0.31
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3335,15 +3311,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-12')">
-                    <span class="forecast-sub-label">Financial / Grocery Management</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-12">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-12" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(2, 0, 2) · AIC: 19.98 · Walk-forward RMSE: 0.3</p>
-                <div class="chart-wrap">
+</section>
+</div></div></div></div><div class="log-tree-agent" id="fc-agent-Financial"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Financial')"><span class="log-tree-arrow" id="fc-agent-arrow-Financial">▼</span><span class="log-tree-agent-icon">💰</span><span class="log-tree-agent-name">Financial</span><span class="log-tree-agent-count">3</span></div><div class="log-tree-agent-content" id="fc-agent-content-Financial" style="display:none;"><div class="log-tree-node" id="fc-node-Financial-Grocery-Management"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Financial-Grocery-Management')"><span class="log-tree-arrow" id="fc-node-arrow-Financial-Grocery-Management">▶</span><span class="log-tree-node-icon">🥬</span><span class="log-tree-node-name">Grocery Management</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Financial-Grocery-Management" style="display:none;"><section class="forecast-series">
+    <h3>Financial / Grocery Management</h3>
+    <p class="forecast-meta">
+        ARIMA(2, 0, 2) · AIC: 19.98 · Walk-forward RMSE: 0.3
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3414,15 +3388,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-13')">
-                    <span class="forecast-sub-label">Financial / Procurement</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-13">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-13" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 1, 2) · AIC: 1328.94 · Walk-forward RMSE: 1.37</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Financial-Procurement"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Financial-Procurement')"><span class="log-tree-arrow" id="fc-node-arrow-Financial-Procurement">▶</span><span class="log-tree-node-icon">🛒</span><span class="log-tree-node-name">Procurement</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Financial-Procurement" style="display:none;"><section class="forecast-series">
+    <h3>Financial / Procurement</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 1, 2) · AIC: 1328.94 · Walk-forward RMSE: 1.37
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3493,15 +3465,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-14')">
-                    <span class="forecast-sub-label">Financial / TradingAI</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-14">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-14" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 0, 2) · AIC: 37.69 · Walk-forward RMSE: 0.63</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Financial-TradingAI"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Financial-TradingAI')"><span class="log-tree-arrow" id="fc-node-arrow-Financial-TradingAI">▶</span><span class="log-tree-node-icon">📈</span><span class="log-tree-node-name">TradingAI</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Financial-TradingAI" style="display:none;"><section class="forecast-series">
+    <h3>Financial / TradingAI</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 0, 2) · AIC: 37.69 · Walk-forward RMSE: 0.63
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3572,15 +3542,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-15')">
-                    <span class="forecast-sub-label">Horizon / Goals</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-15">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-15" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 1, 0) · AIC: 298.16 · Walk-forward RMSE: 2.21</p>
-                <div class="chart-wrap">
+</section>
+</div></div></div></div><div class="log-tree-agent" id="fc-agent-Horizon"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Horizon')"><span class="log-tree-arrow" id="fc-agent-arrow-Horizon">▼</span><span class="log-tree-agent-icon">🎯</span><span class="log-tree-agent-name">Horizon</span><span class="log-tree-agent-count">2</span></div><div class="log-tree-agent-content" id="fc-agent-content-Horizon" style="display:none;"><div class="log-tree-node" id="fc-node-Horizon-Goals"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Horizon-Goals')"><span class="log-tree-arrow" id="fc-node-arrow-Horizon-Goals">▶</span><span class="log-tree-node-icon">🏁</span><span class="log-tree-node-name">Goals</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Horizon-Goals" style="display:none;"><section class="forecast-series">
+    <h3>Horizon / Goals</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 1, 0) · AIC: 298.16 · Walk-forward RMSE: 2.21
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3651,15 +3619,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-16')">
-                    <span class="forecast-sub-label">Horizon / Logic Filter</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-16">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-16" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 1, 2) · AIC: 1134.79 · Walk-forward RMSE: 2.93</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Horizon-Logic-Filter"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Horizon-Logic-Filter')"><span class="log-tree-arrow" id="fc-node-arrow-Horizon-Logic-Filter">▶</span><span class="log-tree-node-icon">🔍</span><span class="log-tree-node-name">Logic Filter</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Horizon-Logic-Filter" style="display:none;"><section class="forecast-series">
+    <h3>Horizon / Logic Filter</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 1, 2) · AIC: 1134.79 · Walk-forward RMSE: 2.93
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3730,15 +3696,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-17')">
-                    <span class="forecast-sub-label">Pending / Queue</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-17">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-17" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(2, 0, 1) · AIC: 164.19 · Walk-forward RMSE: 0.72</p>
-                <div class="chart-wrap">
+</section>
+</div></div></div></div><div class="log-tree-agent" id="fc-agent-Pending"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Pending')"><span class="log-tree-arrow" id="fc-agent-arrow-Pending">▼</span><span class="log-tree-agent-icon">📋</span><span class="log-tree-agent-name">Pending</span><span class="log-tree-agent-count">2</span></div><div class="log-tree-agent-content" id="fc-agent-content-Pending" style="display:none;"><div class="log-tree-node" id="fc-node-Pending-Queue"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Pending-Queue')"><span class="log-tree-arrow" id="fc-node-arrow-Pending-Queue">▶</span><span class="log-tree-node-icon">📥</span><span class="log-tree-node-name">Queue</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Pending-Queue" style="display:none;"><section class="forecast-series">
+    <h3>Pending / Queue</h3>
+    <p class="forecast-meta">
+        ARIMA(2, 0, 1) · AIC: 164.19 · Walk-forward RMSE: 0.72
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3809,15 +3773,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-18')">
-                    <span class="forecast-sub-label">Pending / Task Sequencing</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-18">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-18" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 0, 0) · AIC: -96.63 · Walk-forward RMSE: 0.63</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Pending-Task-Sequencing"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Pending-Task-Sequencing')"><span class="log-tree-arrow" id="fc-node-arrow-Pending-Task-Sequencing">▶</span><span class="log-tree-node-icon">📝</span><span class="log-tree-node-name">Task Sequencing</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Pending-Task-Sequencing" style="display:none;"><section class="forecast-series">
+    <h3>Pending / Task Sequencing</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 0, 0) · AIC: -96.63 · Walk-forward RMSE: 0.63
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3888,15 +3850,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-19')">
-                    <span class="forecast-sub-label">Social / Institutional</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-19">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-19" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(1, 0, 1) · AIC: 636.84 · Walk-forward RMSE: 1.24</p>
-                <div class="chart-wrap">
+</section>
+</div></div></div></div><div class="log-tree-agent" id="fc-agent-Social"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Social')"><span class="log-tree-arrow" id="fc-agent-arrow-Social">▼</span><span class="log-tree-agent-icon">🤝</span><span class="log-tree-agent-name">Social</span><span class="log-tree-agent-count">2</span></div><div class="log-tree-agent-content" id="fc-agent-content-Social" style="display:none;"><div class="log-tree-node" id="fc-node-Social-Institutional"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Social-Institutional')"><span class="log-tree-arrow" id="fc-node-arrow-Social-Institutional">▶</span><span class="log-tree-node-icon">⚖️</span><span class="log-tree-node-name">Institutional</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Social-Institutional" style="display:none;"><section class="forecast-series">
+    <h3>Social / Institutional</h3>
+    <p class="forecast-meta">
+        ARIMA(1, 0, 1) · AIC: 636.84 · Walk-forward RMSE: 1.24
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -3967,15 +3927,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-20')">
-                    <span class="forecast-sub-label">Social / Interpersonal</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-20">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-20" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(1, 0, 2) · AIC: 236.27 · Walk-forward RMSE: 1.01</p>
-                <div class="chart-wrap">
+</section>
+</div></div><div class="log-tree-node" id="fc-node-Social-Interpersonal"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Social-Interpersonal')"><span class="log-tree-arrow" id="fc-node-arrow-Social-Interpersonal">▶</span><span class="log-tree-node-icon">💬</span><span class="log-tree-node-name">Interpersonal</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Social-Interpersonal" style="display:none;"><section class="forecast-series">
+    <h3>Social / Interpersonal</h3>
+    <p class="forecast-meta">
+        ARIMA(1, 0, 2) · AIC: 236.27 · Walk-forward RMSE: 1.01
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -4046,15 +4004,13 @@
             });
         })();
     </script>
-            </div></div>
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-21')">
-                    <span class="forecast-sub-label">Temporal / Epochs</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-21">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-21" style="display:none;">
-                <p class="forecast-meta-centered">ARIMA(0, 0, 0) · AIC: -28.74 · Walk-forward RMSE: 0.31</p>
-                <div class="chart-wrap">
+</section>
+</div></div></div></div><div class="log-tree-agent" id="fc-agent-Temporal"><div class="log-tree-agent-header" onclick="toggleFcAgent('fc-agent-Temporal')"><span class="log-tree-arrow" id="fc-agent-arrow-Temporal">▼</span><span class="log-tree-agent-icon">⏳</span><span class="log-tree-agent-name">Temporal</span><span class="log-tree-agent-count">1</span></div><div class="log-tree-agent-content" id="fc-agent-content-Temporal" style="display:none;"><div class="log-tree-node" id="fc-node-Temporal-Epochs"><div class="log-tree-node-header" onclick="toggleFcNode('fc-node-Temporal-Epochs')"><span class="log-tree-arrow" id="fc-node-arrow-Temporal-Epochs">▶</span><span class="log-tree-node-icon">🗓️</span><span class="log-tree-node-name">Epochs</span><span class="log-tree-node-count">1</span></div><div class="log-tree-node-content" id="fc-node-content-Temporal-Epochs" style="display:none;"><section class="forecast-series">
+    <h3>Temporal / Epochs</h3>
+    <p class="forecast-meta">
+        ARIMA(0, 0, 0) · AIC: -28.74 · Walk-forward RMSE: 0.31
+    </p>
+    <div class="chart-wrap">
         <canvas class="forecast-chart" width="700" height="300"></canvas>
     </div>
     <script>
@@ -4125,7 +4081,7 @@
             });
         })();
     </script>
-            </div></div>
+</section></div></div></div></div>
             <!-- Dynamic ARIMA forecast chart computed from vault data -->
             <div class="forecast-series" style="margin-top:24px;">
                 <h3>ARIMA Forecast — Entries per Day</h3>
@@ -4709,6 +4665,20 @@ function toggleLogNode(id) {
     togglePanel(id.replace('log-node-', 'log-node-content-'), id.replace('log-node-', 'log-node-arrow-'));
     const arrow = document.getElementById(id.replace('log-node-', 'log-node-arrow-'));
     if (arrow) arrow.textContent = document.getElementById(id.replace('log-node-', 'log-node-content-')).style.display === 'none' ? '▶' : '▲';
+}
+
+// Forecast tree toggles — agent and node level collapsible panels (directory tree style)
+function toggleFcAgent(id) {
+    const suffix = id.replace('fc-agent-', '');
+    togglePanel('fc-agent-content-' + suffix, 'fc-agent-arrow-' + suffix);
+    const arrow = document.getElementById('fc-agent-arrow-' + suffix);
+    if (arrow) arrow.textContent = document.getElementById('fc-agent-content-' + suffix).style.display === 'none' ? '▼' : '▲';
+}
+function toggleFcNode(id) {
+    const suffix = id.replace('fc-node-', '');
+    togglePanel('fc-node-content-' + suffix, 'fc-node-arrow-' + suffix);
+    const arrow = document.getElementById('fc-node-arrow-' + suffix);
+    if (arrow) arrow.textContent = document.getElementById('fc-node-content-' + suffix).style.display === 'none' ? '▶' : '▲';
 }
 
 // Forecast sub-section toggle

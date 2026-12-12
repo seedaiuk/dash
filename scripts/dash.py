@@ -632,82 +632,78 @@ def uk_month(ym: str) -> str:
         return ym
 
 def wrap_forecast_series(html_text: str) -> str:
-    """Wrap each <section class="forecast-series"> in a collapsible
-    panel (heading + meta as toggle bar, chart as collapsible content
-    below), matching the sub-section style."""
+    """Wrap forecast series sections in a directory-tree panel matching
+    the log panel style (Agent > Node collapsible panels with emojis)."""
     # Split on forecast-series opening tags, keeping the delimiter at the
-    # start of each chunk so every series gets its own toggle.
+    # start of each chunk so every series gets its own block.
     chunks = re.split(
         r'(?=<section[^>]*class="[^\"]*forecast-series[^\"]*">)', html_text
     )
 
-    result: list[str] = []
-    section_opened = False
-    section_idx = 0
+    # Build tree: agent_name -> node_name -> list of section chunks
+    tree: dict[str, dict[str, list[str]]] = {}
 
     for chunk in chunks:
         if not chunk.strip():
             continue
-
-        # Close previous subsection's two divs before opening a new one
-        if section_opened:
-            result.append("</div></div>")
-
-        if re.match(
+        if not re.match(
             r'<section[^>]*class="[^\"]*forecast-series[^\"]*">', chunk
         ):
-            # Extract h3 heading
-            m_h = re.search(r"<h3[^>]*>(.*?)</h3>", chunk, re.DOTALL)
-            heading_text = (
-                re.sub(r"<[^>]+>", "", m_h.group(1)).strip() if m_h else "Forecast"
-            )
-            # Extract forecast-meta
-            m_m = re.search(
-                r'<p[^>]*class="[^\"]*forecast-meta[^\"]*">(.*?)</p>', chunk,
-                re.DOTALL,
-            )
-            meta_text = (
-                re.sub(r"<[^>]+>", "", m_m.group(1)).strip() if m_m else ""
-            )
-            # Everything after the meta paragraph is collapsible content (chart-wrap)
-            if m_m:
-                rest = chunk[m_m.end():]
-            elif m_h:
-                rest = chunk[m_h.end():]
-            else:
-                rest = chunk
-            # Strip a trailing closing </section> if present
-            rest = re.sub(r"</section>\s*$", "", rest, flags=re.I).strip()
+            continue
 
-            label = heading_text
-
-            meta_html = ""
-            if meta_text:
-                meta_html = f'<p class="forecast-meta-centered">{meta_text}</p>'
-
-            result.append(
-                f"""
-            <div class="forecast-subsection">
-                <div class="forecast-sub-toggle" onclick="toggleForecastSub('forecast-sub-{section_idx}')">
-                    <span class="forecast-sub-label">{label}</span>
-                    <span class="forecast-sub-arrow" id="forecast-sub-arrow-{section_idx}">▼</span>
-                </div>
-                <div class="forecast-sub-content" id="forecast-sub-{section_idx}" style="display:none;">
-                {meta_html}
-                {rest}
-            """
-            )
-            section_opened = True
-            section_idx += 1
+        # Extract agent/node from h3 heading (format: "AgentName / NodeName")
+        m_h = re.search(r"<h3[^>]*>(.*?)</h3>", chunk, re.DOTALL)
+        if not m_h:
+            continue
+        heading_text = re.sub(r"<[^>]+>", "", m_h.group(1)).strip()
+        if " / " in heading_text:
+            agent_name, node_name = heading_text.split(" / ", 1)
         else:
-            # Leading content before any forecast-series (e.g. the note paragraph)
-            result.append(chunk)
+            agent_name, node_name = heading_text, ""
 
-    # Close the last subsection's two divs
-    if section_opened:
-        result.append("</div></div>")
+        if agent_name not in tree:
+            tree[agent_name] = {}
+        if node_name not in tree[agent_name]:
+            tree[agent_name][node_name] = []
+        tree[agent_name][node_name].append(chunk)
 
-    return "".join(result)
+    parts: list[str] = []
+    for agent_name, nodes in sorted(tree.items()):
+        agent_icon = AGENT_CONFIG.get(agent_name, {}).get("icon", "📋")
+        agent_id = _safe_id(agent_name)
+        total_series = sum(len(chunks) for chunks in nodes.values())
+
+        parts.append(
+            f'<div class="log-tree-agent" id="fc-agent-{agent_id}">'
+            f'<div class="log-tree-agent-header" onclick="toggleFcAgent(\'fc-agent-{agent_id}\')">'
+            f'<span class="log-tree-arrow" id="fc-agent-arrow-{agent_id}">▼</span>'
+            f'<span class="log-tree-agent-icon">{agent_icon}</span>'
+            f'<span class="log-tree-agent-name">{_html_escape(agent_name)}</span>'
+            f'<span class="log-tree-agent-count">{total_series}</span>'
+            f'</div>'
+            f'<div class="log-tree-agent-content" id="fc-agent-content-{agent_id}" style="display:none;">'
+        )
+
+        for node_name, chunks_list in sorted(nodes.items()):
+            node_icon = NODE_EMOJI.get(node_name, "")
+            node_id = _safe_id(f"{agent_name}-{node_name}")
+            parts.append(
+                f'<div class="log-tree-node" id="fc-node-{node_id}">'
+                f'<div class="log-tree-node-header" onclick="toggleFcNode(\'fc-node-{node_id}\')">'
+                f'<span class="log-tree-arrow" id="fc-node-arrow-{node_id}">▶</span>'
+                f'<span class="log-tree-node-icon">{node_icon}</span>'
+                f'<span class="log-tree-node-name">{_html_escape(node_name)}</span>'
+                f'<span class="log-tree-node-count">{len(chunks_list)}</span>'
+                f'</div>'
+                f'<div class="log-tree-node-content" id="fc-node-content-{node_id}" style="display:none;">'
+            )
+            for chunk in chunks_list:
+                parts.append(chunk)
+            parts.append('</div></div>')
+
+        parts.append('</div></div>')
+
+    return "".join(parts)
 
 
 def p_color(prob: float) -> str:
@@ -3068,7 +3064,8 @@ def build_html(entries: list[dict], phase_info: dict,
     try {{
         var rules = [];
         var checkIds = ['forecast-content', 'log-changes-content', 'phase-content',
-                        'log-agent-content-', 'log-node-content-'];
+                        'log-agent-content-', 'log-node-content-',
+                        'fc-agent-content-', 'fc-node-content-'];
         checkIds.forEach(function(id) {{
             if (id.endsWith('-')) {{
                 // Prefix match for nested panels
@@ -3949,6 +3946,20 @@ function toggleLogNode(id) {{
     togglePanel(id.replace('log-node-', 'log-node-content-'), id.replace('log-node-', 'log-node-arrow-'));
     const arrow = document.getElementById(id.replace('log-node-', 'log-node-arrow-'));
     if (arrow) arrow.textContent = document.getElementById(id.replace('log-node-', 'log-node-content-')).style.display === 'none' ? '▶' : '▲';
+}}
+
+// Forecast tree toggles — agent and node level collapsible panels (directory tree style)
+function toggleFcAgent(id) {{
+    const suffix = id.replace('fc-agent-', '');
+    togglePanel('fc-agent-content-' + suffix, 'fc-agent-arrow-' + suffix);
+    const arrow = document.getElementById('fc-agent-arrow-' + suffix);
+    if (arrow) arrow.textContent = document.getElementById('fc-agent-content-' + suffix).style.display === 'none' ? '▼' : '▲';
+}}
+function toggleFcNode(id) {{
+    const suffix = id.replace('fc-node-', '');
+    togglePanel('fc-node-content-' + suffix, 'fc-node-arrow-' + suffix);
+    const arrow = document.getElementById('fc-node-arrow-' + suffix);
+    if (arrow) arrow.textContent = document.getElementById('fc-node-content-' + suffix).style.display === 'none' ? '▶' : '▲';
 }}
 
 // Forecast sub-section toggle
