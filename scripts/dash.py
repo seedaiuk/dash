@@ -4187,37 +4187,17 @@ function toggleChart(id) {{
         }})();
     </script>
     <script>
-        // Phase regenerate button — once daily, ~1 hour before midnight
+        // Phase regenerate button — click anytime to regenerate phase data
         (function(){{
             var btn = document.getElementById('phase-regen-btn');
             if (!btn) return;
-            function todayKey() {{ return new Date().toISOString().slice(0, 10); }}
-            function isHourBeforeMidnight() {{ return new Date().getHours() >= 23; }}
-            function alreadyRanToday() {{
-                return localStorage.getItem('phase_regen_last_run') === todayKey();
-            }}
-            function updateBtn() {{
-                if (alreadyRanToday()) {{
-                    btn.disabled = true;
-                    btn.classList.add('cooldown');
-                    btn.title = 'Phase data already regenerated today';
-                }} else if (!isHourBeforeMidnight()) {{
-                    btn.disabled = true;
-                    btn.classList.add('cooldown');
-                    btn.title = 'Regeneration available from 23:00 local time';
-                }} else {{
-                    btn.disabled = false;
-                    btn.classList.remove('cooldown');
-                    btn.title = 'Regenerate phase data (runs once daily)';
-                }}
-            }}
+            btn.disabled = false;
+            btn.classList.remove('cooldown');
+            btn.title = 'Regenerate phase data';
             btn.addEventListener('click', function() {{
-                localStorage.setItem('phase_regen_last_run', todayKey());
-                updateBtn();
                 sessionStorage.setItem('dash_regen_phase', '1');
                 location.reload();
             }});
-            updateBtn();
         }})();
     </script>
 </html>
