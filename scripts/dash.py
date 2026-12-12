@@ -1151,25 +1151,24 @@ def build_html(entries: list[dict], phase_info: dict,
 
     def build_ring_svg(pct: float) -> str:
         """Mirror of JS ring SVG in renderLiveStats."""
-        size = 104
-        r = 40
-        stroke_w = 13
-        cx = 52
-        cy = 52
+        size = 64
+        r = 25
+        stroke_w = 9
+        cx = cy = size / 2
         circumference = 2 * 3.141592653589793 * r
         offset = circumference * (1 - pct / 100)
         pc = p_color(pct / 100)
         return (
             f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-            f'style="display:block;margin:0 auto 14px auto;">'
+            f'style="display:block;margin:0 auto 8px auto;">'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
             f'fill="none" class="ring-bg"/>'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{pc}" '
             f'stroke-width="{stroke_w}" fill="none"'
             f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
             f'stroke-linecap="round"/>'
-            f'<text x="{cx}" y="{cy + 7}" text-anchor="middle" '
-            f'font-family="Inter,sans-serif" font-size="26" font-weight="800" '
+            f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" '
+            f'font-family="Inter,sans-serif" font-size="18" font-weight="800" '
             f'class="ring-text">{pct:.0f}%</text>'
             f'</svg>'
         )
@@ -1180,9 +1179,9 @@ def build_html(entries: list[dict], phase_info: dict,
         No JS drawing required — fully rendered server-side so nothing
         pops in after page load and nothing causes layout jump on refresh.
         """
-        size = 104
-        r = 40
-        stroke_w = 13
+        size = 64
+        r = 25
+        stroke_w = 9
         cx = cy = size / 2
 
         total = sum(values) if values else 0
@@ -1787,23 +1786,23 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-direction: column;
         justify-content: center;
     }}
-    /* All stat panels same size as Success Rate — large, centered */
+    /* All stat panels same size as Success Rate — compact for small panel height */
     .stat-card--primary {{
-        padding: 36px 24px;
+        padding: 10px 16px;
         text-align: center;
         min-height: 88px;
         overflow: visible;
     }}
     .stat-card--primary .stat-value {{
-        font-size: 2rem;
+        font-size: 1.5rem;
     }}
     .stat-agent-donut {{
         overflow: visible;
-        width: 140px;
-        margin: 0 auto 14px auto !important;
+        width: 64px;
+        margin: 0 auto 8px auto !important;
     }}
-    .stat-label {{ color: var(--muted); font-size: 0.8rem; font-weight: 600; }}
-    .stat-forecast {{ font-size: 0.72rem; color: var(--muted); margin-top: 4px; }}
+    .stat-label {{ color: var(--muted); font-size: 0.7rem; font-weight: 600; }}
+    .stat-forecast {{ font-size: 0.65rem; color: var(--muted); margin-top: 2px; }}
     .stat-label-with-tooltip {{
         display: inline-flex;
         align-items: center;
@@ -3480,14 +3479,14 @@ function renderLiveStats() {{
     // Success rate RAG circle ring for the primary (first) card
     var pct = d.successRate;
     var pc = pColor(pct / 100);
-    var size = 104, r = 40, strokeW = 13, cx = 52, cy = 52;
+    var size = 64, r = 25, strokeW = 9, cx = 32, cy = 32;
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
-    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 14px auto;">'
+    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 8px auto;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="26" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
