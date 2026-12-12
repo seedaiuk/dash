@@ -1572,11 +1572,6 @@ def build_html(entries: list[dict], phase_info: dict,
         from {{ transform: rotate(0deg); }}
         to {{ transform: rotate(-360deg); }}
     }}
-    @keyframes pulse {{
-        0%, 100% {{ opacity: 0.4; transform: scale(1); }}
-        50% {{ opacity: 1; transform: scale(1.3); }}
-    }}
-
     html {{ scroll-behavior: smooth; }}
     body {{
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -1656,16 +1651,6 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .nav-refresh:hover .refresh-emoji {{
         animation: spin 8s linear infinite;
-    }}
-    .auto-refresh-dot {{
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        background: #10b981;
-        border-radius: 50%;
-        margin-left: 4px;
-        animation: pulse 2s infinite;
-        opacity: 0.9;
     }}
     .pwa-install-btn {{
         position: fixed;
@@ -3097,7 +3082,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </button>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
             <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
-            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span><span class="auto-refresh-dot" id="auto-refresh-dot" title="Auto-refresh active (30s)"></span></div>
+            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
         </div>
     </nav>
 
