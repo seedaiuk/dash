@@ -2011,6 +2011,10 @@ def build_html(entries: list[dict], phase_info: dict,
         color: #10b981;
         border-color: rgba(16, 185, 129, 0.3);
     }}
+    /* Dark theme: AGENTS header up/down arrows 50% darker than muted */
+    [data-theme="dark"] .sort-btn {{
+        color: #4d4d4d;
+    }}
 
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
