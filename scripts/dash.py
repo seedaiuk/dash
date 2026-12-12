@@ -3006,36 +3006,6 @@ def build_html(entries: list[dict], phase_info: dict,
     .alert-panel.open .alert-empty {{ display: block; }}
     .alert-panel.open:not(.has-alerts) .alert-list {{ display: none; }}
 </style>
-    <!-- Early panel state restore — prevents CSS jump on dynamic reload -->
-    <script>
-        (function(){{
-            try {{
-                var prefixes = [
-                    'forecast-content', 'log-changes-content', 'phase-content',
-                    'log-agent-content-', 'log-node-content-',
-                    'goal-body-', 'forecast-sub-', 'chart-content-',
-                ];
-                prefixes.forEach(function(prefix) {{
-                    document.querySelectorAll('[id^="' + prefix + '"]').forEach(function(content) {{
-                        var saved = sessionStorage.getItem('panel_open_' + content.id);
-                        if (saved === '1') {{
-                            content.style.display = 'block';
-                            var suffix = content.id.substring(prefix.length);
-                            var arrow = document.getElementById(
-                                (prefix === 'goal-body-' ? 'goal-arrow-' :
-                                 prefix === 'forecast-sub-' ? 'forecast-sub-arrow-' :
-                                 prefix === 'chart-content-' ? 'chart-arrow-' :
-                                 prefix.replace('-content', '-arrow')) + suffix);
-                            if (arrow) {{
-                                arrow.classList.add('open');
-                                arrow.textContent = '▲';
-                            }}
-                        }}
-                    }});
-                }});
-            }} catch(e) {{}}
-        }})();
-    </script>
 </head>
 <body>
 <div class="container">
@@ -3366,6 +3336,35 @@ def build_html(entries: list[dict], phase_info: dict,
     </div>
 </div>
 
+<script>
+(function(){{
+    try {{
+        var prefixes = [
+            'forecast-content', 'log-changes-content', 'phase-content',
+            'log-agent-content-', 'log-node-content-',
+            'goal-body-', 'forecast-sub-', 'chart-content-',
+        ];
+        prefixes.forEach(function(prefix) {{
+            document.querySelectorAll('[id^="' + prefix + '"]').forEach(function(content) {{
+                var saved = sessionStorage.getItem('panel_open_' + content.id);
+                if (saved === '1') {{
+                    content.style.display = 'block';
+                    var suffix = content.id.substring(prefix.length);
+                    var arrow = document.getElementById(
+                        (prefix === 'goal-body-' ? 'goal-arrow-' :
+                         prefix === 'forecast-sub-' ? 'forecast-sub-arrow-' :
+                         prefix === 'chart-content-' ? 'chart-arrow-' :
+                         prefix.replace('-content', '-arrow')) + suffix);
+                    if (arrow) {{
+                        arrow.classList.add('open');
+                        arrow.textContent = '▲';
+                    }}
+                }}
+            }});
+        }});
+    }} catch(e) {{}}
+})();
+</script>
 <script>
 <script>
 // Tap-to-toggle tooltips on mobile (hover handles desktop)
@@ -3811,7 +3810,6 @@ function restorePanelStates() {{
         }});
     }});
 }}
-restorePanelStates();
 
 
 // Forecast panel toggle — render ARIMA chart when panel is opened
