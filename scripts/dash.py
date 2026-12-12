@@ -719,7 +719,7 @@ def mini_ring(pct: float, size: int = 44) -> str:
 def _snapshot_fields(e: dict) -> dict:
     """Pick the fields we compare to detect changes between runs."""
     return {
-        "datetime": e.get("datetime", ""),
+        "datetime": e.get("date", ""),  # string YYYY-MM-DD, not the datetime object
         "agent_name": e.get("agent_name", ""),
         "agent_node": e.get("agent_node", ""),
         "event": e.get("event", ""),
