@@ -1907,7 +1907,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .goal-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
-        padding: 24px 24px 28px 24px;
+        padding: 18px 18px 21px 18px;
         background: var(--card);
         box-shadow: var(--shadow);
         position: relative;
