@@ -1779,8 +1779,9 @@ def build_html(entries: list[dict], phase_info: dict,
         opacity: 1;
     }}
     .refresh-toast.hide {{
-        transform: translateX(-50%) translateY(-120%);
+        transform: translateX(-50%) translateY(0);
         opacity: 0;
+        transition: opacity 2s ease;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
