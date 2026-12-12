@@ -2709,13 +2709,13 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Message icon — sits in the top nav bar, right before the theme toggle */
     .msg-btn {{
         position: relative;
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
+        width: 33px;
+        height: 33px;
+        border-radius: 8px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
         border: none;
-        font-size: 22px;
+        font-size: 16.5px;
         line-height: 1;
         cursor: pointer;
         opacity: 1;
