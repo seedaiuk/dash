@@ -1561,7 +1561,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-value.accent {{ color: var(--accent); }}
 
     /* Sections */
-    .section {{ margin: 0 0 64px 0; }}
+    .section {{ margin: 0 0 24px 0; }}
     .section-title {{
         display: flex;
         align-items: center;
