@@ -2910,6 +2910,9 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--hover-bg);
         color: var(--text);
     }}
+    .panel-content {{
+        display: none;
+    }}
     .log-tree-agent-content {{
         padding: 0;
         border-left: 1px solid var(--border);
@@ -3335,7 +3338,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="tooltip">Shows current vault phase, confidence, and phase transitions.</div>
             </div>
         </div>
-        <div class="chart-content" id="phase-content" style="display:none;">
+        <div class="chart-content panel-content" id="phase-content">
             <table>
                 <thead>
                     <tr>
