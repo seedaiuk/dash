@@ -1577,7 +1577,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>05:05</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>05:09</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -1607,7 +1607,7 @@
         <span id="refresh-toast-text">Reloading</span>
     </div>
 
-    <!-- Show "Reloading done" toast if this page load follows a reload -->
+    <!-- Show "Reloaded" toast if this page load follows a reload -->
     <script>
     (function(){
         try {
@@ -1619,7 +1619,7 @@
                 if (toast && text && emoji) {
                     emoji.textContent = '✅';
                     emoji.style.animation = 'none';
-                    text.textContent = 'Reloading done';
+                    text.textContent = 'Reloaded';
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){

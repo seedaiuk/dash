@@ -3117,7 +3117,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <span id="refresh-toast-text">Reloading</span>
     </div>
 
-    <!-- Show "Reloading done" toast if this page load follows a reload -->
+    <!-- Show "Reloaded" toast if this page load follows a reload -->
     <script>
     (function(){{
         try {{
@@ -3129,7 +3129,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 if (toast && text && emoji) {{
                     emoji.textContent = '✅';
                     emoji.style.animation = 'none';
-                    text.textContent = 'Reloading done';
+                    text.textContent = 'Reloaded';
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){{
