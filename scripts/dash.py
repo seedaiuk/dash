@@ -2649,6 +2649,13 @@ def build_html(entries: list[dict], phase_info: dict,
         .side-stats .stat-item.half {{
             width: 46px;
         }}
+        /* Align AGENTS header left on mobile */
+        .agents-label {{
+            justify-content: flex-start;
+        }}
+        .agents-label .agents-title {{
+            text-align: left;
+        }}
         .goals-grid {{
             grid-template-columns: 1fr;
         }}
