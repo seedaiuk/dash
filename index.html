@@ -1230,7 +1230,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>02:36</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>02:38</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -4113,6 +4113,14 @@ renderGoalForecasts(livePeriod);
 // Start auto-refresh so the remote index.html picks up regenerated data.
 startAutoRefresh();
 
+// Panel state persistence — remember open/closed across dynamic reloads
+function savePanelState(contentId, isOpen) {
+    try { sessionStorage.setItem('panel_open_' + contentId, isOpen ? '1' : '0'); } catch(e) {}
+}
+function loadPanelState(contentId) {
+    try { return sessionStorage.getItem('panel_open_' + contentId) === '1'; } catch(e) { return false; }
+}
+
 // Shared panel toggle — collapses/expands content and toggles its arrow
 function togglePanel(contentId, arrowId) {
     const content = document.getElementById(contentId);
@@ -4122,7 +4130,33 @@ function togglePanel(contentId, arrowId) {
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
     arrow.textContent = isHidden ? '▲' : '▼';
+    savePanelState(contentId, isHidden);
 }
+
+// Restore all panel open/closed state from sessionStorage on load
+function restorePanelStates() {
+    const prefixes = [
+        {content: 'forecast-content', arrow: 'forecast-arrow'},
+        {content: 'log-changes-content', arrow: 'log-changes-arrow'},
+        {content: 'goal-body-', arrow: 'goal-arrow-'},
+        {content: 'forecast-sub-', arrow: 'forecast-sub-arrow-'},
+        {content: 'chart-content-', arrow: 'chart-arrow-'},
+    ];
+    prefixes.forEach(p => {
+        document.querySelectorAll('[id^="' + p.content + '"]').forEach(content => {
+            const suffix = content.id.substring(p.content.length);
+            const arrow = document.getElementById(p.arrow + suffix);
+            if (loadPanelState(content.id)) {
+                content.style.display = 'block';
+                if (arrow) {
+                    arrow.classList.add('open');
+                    arrow.textContent = '▲';
+                }
+            }
+        });
+    });
+}
+restorePanelStates();
 
 
 // Forecast panel toggle — render ARIMA chart when panel is opened
