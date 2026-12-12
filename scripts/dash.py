@@ -1442,7 +1442,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
                     {agent_icon} {agent_display_name}
                 </div>
-                <span class="goal-arrow" id="goal-arrow-{gi}">▶</span>
+                <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
             </div>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
@@ -3095,7 +3095,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     }}
                 }}
             }});
-        }}
+        }});
     }} catch(e) {{}}
 }})();
 </script>
@@ -3372,7 +3372,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="forecast-toggle" onclick="toggleForecast()">
             <span role="img" aria-label="Forecast" class="forecast-icon">🔮</span>
             <span class="forecast-label">Forecast</span>
-            <span class="forecast-arrow" id="forecast-arrow">▶</span>
+            <span class="forecast-arrow" id="forecast-arrow">▼</span>
         </div>
         <div class="forecast-content panel-content" id="forecast-content">
             {wrap_forecast_series(forecast_html)}
@@ -3391,7 +3391,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="chart-toggle" onclick="toggleLogChanges()">
             <span class="chart-icon">📋</span>
             <span class="chart-label">Log: {len(entries)} entries</span>
-            <span class="chart-arrow" id="log-changes-arrow">▶</span>
+            <span class="chart-arrow" id="log-changes-arrow">▼</span>
         </div>
         <div class="chart-content panel-content" id="log-changes-content">
             {''.join(_log_tree_html(compute_log_tree(entries)))}
@@ -3405,7 +3405,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="chart-icon">ℹ️</span>
             <span class="chart-label">Phase</span>
             <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">Regen</button>
-            <span class="chart-arrow" id="phase-arrow">▶</span>
+            <span class="chart-arrow" id="phase-arrow">▼</span>
             <div class="stat-label-with-tooltip" style="display:inline-flex;align-items:center;margin-left:8px;">
                 <svg class="help-icon" viewBox="0 0 24 24" width="18" height="18">
                     <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
@@ -3861,7 +3861,7 @@ if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalP
         }} else {{
             sortGoalPanels('high');
         }}
-    }} catch(e) {{}})();
+    }} catch(e) {{}} }} )();
 
 function setLivePeriod(period) {{
     livePeriod = period;
@@ -3940,7 +3940,7 @@ function togglePanel(contentId, arrowId) {{
     const isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▼' : '▲';
+    arrow.textContent = isHidden ? '▲' : '▼';
     savePanelState(contentId, isHidden);
 }}
 
