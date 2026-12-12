@@ -1991,7 +1991,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .goal-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
-        padding: 18px 18px 21px 18px;
+        padding: 13px 13px 16px 13px;
         background: var(--card);
         box-shadow: var(--shadow);
         position: relative;
@@ -2627,7 +2627,7 @@ def build_html(entries: list[dict], phase_info: dict,
             grid-template-columns: 1fr;
         }}
         .goal-panel {{
-            padding: 16px;
+            padding: 12px;
         }}
         .panel-body {{
             flex-direction: column;
