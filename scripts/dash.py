@@ -1609,7 +1609,7 @@ def build_html(entries: list[dict], phase_info: dict,
         z-index: 70;
         background: var(--card);
         border-bottom: 1px solid var(--border);
-        padding: 6px 20px;
+        padding: 4.5px 15px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1813,7 +1813,7 @@ def build_html(entries: list[dict], phase_info: dict,
         opacity: 0;
     }}
     @media (max-width: 640px){{
-        .top-nav {{ padding: 8px 12px; }}
+        .top-nav {{ padding: 6px 9px; }}
         .nav-title-main {{ font-size: 1rem; }}
         .logo-img {{ width: 36px; height: 36px; border-radius: 10px; }}
         .build-tz {{ font-size: 0.65rem; }}
@@ -3077,6 +3077,7 @@ def build_html(entries: list[dict], phase_info: dict,
     function restorePanelState(){{
         try {{
             var checkIds = ['forecast-content', 'log-changes-content', 'phase-content',
+                            'goal-body-',
                             'log-agent-content-', 'log-node-content-',
                             'fc-agent-content-', 'fc-node-content-'];
             checkIds.forEach(function(id) {{
