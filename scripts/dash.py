@@ -1551,6 +1551,7 @@ def build_html(entries: list[dict], phase_info: dict,
         --text: #e8e8e8;
         --muted: #999;
         --accent: #4a9eff;
+        --accent-light: #cce8ff;
         --success: #34d399;
         --warning: #fbbf24;
         --danger: #f87171;
@@ -1569,6 +1570,7 @@ def build_html(entries: list[dict], phase_info: dict,
         --text: #1f2937;
         --muted: #6b7280;
         --accent: #0f766e;
+        --accent-light: #ccf0ec;
         --border: #d1d5db;
         --hover-bg: #f0f0f0;
         --shadow: 0 4px 20px rgba(0,0,0,0.08);
@@ -2008,8 +2010,8 @@ def build_html(entries: list[dict], phase_info: dict,
         border-color: var(--accent);
     }}
     .sort-btn.active {{
-        background: var(--accent);
-        color: #fff;
+        background: var(--accent-light);
+        color: var(--accent);
         border-color: var(--accent);
     }}
 
