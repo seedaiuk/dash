@@ -209,26 +209,27 @@ def _future_dates(last_date_str: str, steps: int) -> list[str]:
 
 
 def compute_agent_arima_forecasts(entries: list[dict], steps: int = 7) -> dict:
-    """ARIMA forecast of daily entry count per agent.
+    """ARIMA forecast of daily entry count per agent/node pair.
 
-    Returns a dict keyed by agent name with the same shape as the global
+    Returns a dict keyed by "agent | node" with the same shape as the global
     forecast metric entries (history + 7-day forecast + confidence bands).
+    Warnings include both agent and node emojis.
     """
     forecasts: dict = {}
-    by_agent: dict[str, list[dict]] = defaultdict(list)
+    by_agent_node: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for e in entries:
-        by_agent[e["agent_name"]].append(e)
+        by_agent_node[(e["agent_name"], e.get("agent_node", ""))].append(e)
 
-    for agent, ents in by_agent.items():
+    for (agent, node), ents in by_agent_node.items():
         series = _daily_series(ents, "count")
         dates = [d for d, _ in series]
         values = [v for _, v in series]
         if len(values) < 10:
             continue
-        fc = _fit_with_warning_capture(values, steps, agent_name=agent, agent_node="")
+        fc = _fit_with_warning_capture(values, steps, agent_name=agent, agent_node=node)
         if fc is None:
             continue
-        forecasts[agent] = {
+        forecasts[f"{agent} | {node}"] = {
             "history_dates": dates,
             "history_values": values,
             "forecast_dates": _future_dates(dates[-1], steps),
