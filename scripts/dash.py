@@ -2895,15 +2895,30 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px;
+        padding: 8px 14px 8px 34px;
         cursor: pointer;
         background: transparent;
         font-size: 0.8rem;
         color: var(--muted);
+        position: relative;
     }}
     .log-tree-node-header:hover {{
         background: var(--hover-bg);
         color: var(--text);
+    }}
+    .log-tree-node-header::before {{
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        width: 1px;
+        height: 100%;
+        background: var(--border);
+        z-index: 0;
+    }}
+    .log-tree-node-header > * {{
+        position: relative;
+        z-index: 1;
     }}
     .log-tree-node-icon {{
         font-size: 1.1rem;
