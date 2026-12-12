@@ -453,6 +453,14 @@
         flex: 1;
         text-align: center;
     }
+    .robot-emoji {
+        display: inline-block;
+        animation: spinRobot 0.4s linear 15s infinite;
+    }
+    @keyframes spinRobot {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
     .sort-btn {
         background: var(--bg);
         border: 1px solid var(--border);
@@ -1592,7 +1600,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>13:11</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>13:17</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -1841,7 +1849,7 @@
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="agents-label">
-            <span class="agents-title">🤖 Agents</span>
+            <span class="agents-title"><span class="robot-emoji">🤖</span> Agents</span>
             <button class="sort-btn" id="sort-agents-low" title="Sort agents by lowest probability first">🔽</button>
             <button class="sort-btn" id="sort-agents-high" title="Sort agents by highest probability first">🔼</button>
         </div>
