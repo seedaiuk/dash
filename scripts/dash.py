@@ -1940,59 +1940,6 @@ def build_html(entries: list[dict], phase_info: dict,
         margin: 0;
     }}
     .stat-forecast {{ font-size: 0.65rem; color: var(--muted); margin-top: 2px; }}
-    .stat-label-with-tooltip {{
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        position: relative;
-    }}
-    .help-icon {{
-        fill: none;
-        stroke: var(--muted);
-        stroke-width: 1.5;
-        flex-shrink: 0;
-        cursor: pointer;
-    }}
-    .help-icon:hover {{
-        stroke: var(--accent);
-    }}
-    .tooltip {{
-        visibility: hidden;
-        opacity: 0;
-        position: absolute;
-        top: 120%;
-        left: 50%;
-        transform: translateX(-50%);
-        background: var(--card);
-        color: var(--text);
-        padding: 8px 12px;
-        border-radius: 8px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        white-space: normal;
-        line-height: 1.4;
-        max-width: min(260px, calc(100vw - 24px));
-        text-align: left;
-        z-index: 50;
-        pointer-events: none;
-        transition: opacity 0.2s, visibility 0.2s;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.6);
-    }}
-    /* Hover tooltips only on pointer devices; mobile uses tap-to-toggle via JS */
-    @media (hover: hover) {{
-        .stat-label-with-tooltip:hover .tooltip {{
-            visibility: visible;
-            opacity: 1;
-        }}
-        .agent-chip:hover .tooltip {{
-            visibility: visible;
-            opacity: 1;
-        }}
-    }}
-    .open .tooltip {{
-        visibility: visible;
-        opacity: 1;
-    }}
     .stat-value.danger {{ color: var(--danger); }}
     .stat-value.success {{ color: var(--success); }}
     .stat-value.warn {{ color: var(--warning); }}
@@ -2725,7 +2672,6 @@ def build_html(entries: list[dict], phase_info: dict,
         .stat-card {{ padding: 16px; }}
         .stat-value {{ font-size: 1.2rem; }}
         .charts-grid {{ grid-template-columns: 1fr; }}
-        .help-icon {{ width: 22px; height: 22px; stroke-width: 2; }}
         .range-nav-btn {{ display: flex; }}
         .chart-wrap canvas {{ max-height: 260px; }}
         .range-selector {{
@@ -3428,14 +3374,6 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="chart-label">Phase</span>
             <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">⚙️<span class="regen-text">Regen</span></button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
-            <div class="stat-label-with-tooltip" style="display:inline-flex;align-items:center;margin-left:8px;">
-                <svg class="help-icon" viewBox="0 0 24 24" width="18" height="18">
-                    <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
-                    <path d="M12 16v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <div class="tooltip">Shows current vault phase, confidence, and phase transitions.</div>
-            </div>
         </div>
         <div class="chart-content panel-content" id="phase-content">
             <table>
@@ -3489,24 +3427,6 @@ def build_html(entries: list[dict], phase_info: dict,
 </div>
 
 <script>
-// Tap-to-toggle tooltips on mobile (hover handles desktop)
-document.querySelectorAll('.help-icon').forEach(icon => {{
-    icon.addEventListener('click', (e) => {{
-        e.preventDefault();
-        e.stopPropagation();
-        const wrapper = icon.closest('.stat-label-with-tooltip, .agent-chip');
-        if (!wrapper) return;
-        const wasOpen = wrapper.classList.contains('open');
-        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
-        if (!wasOpen) wrapper.classList.add('open');
-    }});
-}});
-// Close tooltips when tapping elsewhere
-document.addEventListener('click', (e) => {{
-    if (!e.target.closest('.help-icon')) {{
-        document.querySelectorAll('.stat-label-with-tooltip.open, .agent-chip.open').forEach(w => w.classList.remove('open'));
-    }}
-}});
 </script>
 
 <script>
