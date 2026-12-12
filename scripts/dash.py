@@ -1522,6 +1522,7 @@ def build_html(entries: list[dict], phase_info: dict,
         --warning: #fbbf24;
         --danger: #f87171;
         --border: #3a3a3a;
+        --hover-bg: #2d2d2d;
         --shadow: 0 4px 20px rgba(0,0,0,0.45);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.55);
         --svg-text: #e8e8e8;
@@ -1536,6 +1537,7 @@ def build_html(entries: list[dict], phase_info: dict,
         --muted: #6b7280;
         --accent: #0f766e;
         --border: #d1d5db;
+        --hover-bg: #f0f0f0;
         --shadow: 0 4px 20px rgba(0,0,0,0.08);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
         --svg-text: #1f2937;
@@ -2626,16 +2628,16 @@ def build_html(entries: list[dict], phase_info: dict,
         line-height: 1;
         box-shadow: 0 0 0 2px #fff;
     }}
-    /* Messages hover panel — panel below the 💬 emoji */
+    /* Messages hover panel — modern Gmail-style notification center */
     .msg-panel {{
         position: absolute;
         top: 100%;
         right: 0;
-        margin-top: 6px;
-        width: 280px;
+        margin-top: 8px;
+        width: 320px;
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: 14px;
         box-shadow: var(--shadow-hover);
         z-index: 60;
         display: none;
@@ -2646,7 +2648,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
     }}
     .msg-panel-header {{
-        padding: 12px 16px;
+        padding: 14px 16px;
         border-bottom: 1px solid var(--border);
         background: var(--bg);
         display: flex;
@@ -2658,103 +2660,113 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--text);
         font-size: 0.85rem;
         text-transform: uppercase;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
     }}
     .msg-panel-count {{
-        font-size: 0.7rem;
+        font-size: 0.68rem;
         padding: 2px 8px;
         border-radius: 10px;
-        background: var(--border);
-        color: var(--muted);
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
     }}
     .msg-list {{
-        max-height: 240px;
+        max-height: 260px;
         overflow-y: auto;
     }}
     .msg-item {{
-        padding: 10px 16px;
+        padding: 12px 16px;
         border-bottom: 1px solid var(--border);
         display: flex;
         align-items: center;
-        gap: 10px;
-        cursor: default;
+        gap: 12px;
+        cursor: pointer;
         transition: background 0.15s;
     }}
     .msg-item:hover {{
-        background: var(--bg);
+        background: var(--hover-bg);
     }}
     .msg-item:last-child {{
         border-bottom: none;
     }}
-    .msg-item.emoji {{
-        font-size: 1.4rem;
+    .msg-item.type-warning {{ border-left: 3px solid #fbbf24; }}
+    .msg-item.type-info {{ border-left: 3px solid #4a9eff; }}
+    .msg-item.type-success {{ border-left: 3px solid #34d399; }}
+    .msg-item.type-danger {{ border-left: 3px solid #f87171; }}
+    .msg-item.unread {{
+        background: rgba(74, 158, 255, 0.04);
     }}
+    .msg-item.unread .msg-from {{
+        font-weight: 800;
+        color: var(--text);
+    }}
+    .msg-item.unread .msg-text {{
+        color: var(--text);
+        font-weight: 600;
+    }}
+    .msg-item.read .msg-from {{
+        font-weight: 500;
+        color: var(--muted);
+    }}
+    .msg-item.read .msg-text {{
+        color: var(--muted);
+        font-weight: 400;
+    }}
+    .msg-item.read .msg-time {{
+        color: var(--muted);
+    }}
+    .msg-item-icon {{
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 1.1rem;
+    }}
+    .msg-item.type-warning .msg-item-icon {{ background: rgba(251, 191, 36, 0.15); color: #fbbf24; }}
+    .msg-item.type-info .msg-item-icon {{ background: rgba(74, 158, 255, 0.15); color: #4a9eff; }}
+    .msg-item.type-success .msg-item-icon {{ background: rgba(52, 211, 153, 0.15); color: #34d399; }}
+    .msg-item.type-danger .msg-item-icon {{ background: rgba(248, 113, 113, 0.15); color: #f87171; }}
     .msg-item-meta {{
         flex: 1;
         min-width: 0;
     }}
-    .msg-item-from {{
-        font-weight: 800;
-        color: var(--text);
-        font-size: 0.8rem;
+    .msg-from {{
+        display: block;
+        font-size: 0.85rem;
+        line-height: 1.2;
     }}
-    .msg-item-text {{
-        color: var(--muted);
-        font-size: 0.75rem;
+    .msg-text {{
+        display: block;
+        font-size: 0.78rem;
+        line-height: 1.3;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        margin-top: 2px;
     }}
-    .msg-item-time {{
-        font-size: 0.7rem;
+    .msg-time {{
+        font-size: 0.68rem;
         color: var(--muted);
         margin-left: auto;
-    }}
-    .msg-item.status-waiting .msg-item-dot {{
-        color: #f59e0b;
-    }}
-    .msg-item.status-unread {{
-        background: rgba(74, 158, 255, 0.06);
-    }}
-    .msg-item.status-unread .msg-item-dot {{
-        color: #4a9eff;
-        box-shadow: 0 0 0 2px var(--card);
-    }}
-    .msg-item.status-unread .msg-item-from {{
-        font-weight: 900;
-        color: var(--text);
-    }}
-    .msg-item.status-unread .msg-item-text {{
-        color: var(--text);
-        font-weight: 600;
-    }}
-    .msg-item.status-unread .msg-item-time {{
-        color: var(--muted);
-        font-weight: 600;
-    }}
-    .msg-item.status-read .msg-item-dot {{
-        color: #10b981;
-    }}
-    .msg-item.status-read .msg-item-from {{
-        font-weight: 600;
-        color: var(--muted);
-    }}
-    .msg-item.status-read .msg-item-text {{
-        color: var(--muted);
-        font-weight: 400;
+        white-space: nowrap;
     }}
     .msg-item-dot {{
-        width: 8px;
-        height: 8px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         display: inline-block;
-        margin-right: 6px;
+        margin-left: 6px;
+        flex-shrink: 0;
     }}
     .msg-empty {{
-        padding: 24px 16px;
+        padding: 20px 16px;
         text-align: center;
         color: var(--muted);
         font-size: 0.85rem;
+        background: var(--bg);
     }}
     /* Log tree — agent > node directory structure */
     .log-tree-agent {{
@@ -2777,7 +2789,7 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--muted);
     }}
     .log-tree-agent-header:hover {{
-        background: var(--border);
+        background: var(--hover-bg);
         color: var(--text);
     }}
     .log-tree-agent-icon {{
@@ -2815,7 +2827,7 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--muted);
     }}
     .log-tree-node-header:hover {{
-        background: var(--border);
+        background: var(--hover-bg);
         color: var(--text);
     }}
     .log-tree-node-icon {{
@@ -3044,53 +3056,13 @@ def build_html(entries: list[dict], phase_info: dict,
                 💬
                 <div class="msg-panel" id="msg-panel">
                     <div class="msg-panel-header">
-                        <span class="msg-panel-title">Messages</span>
+                        <span class="msg-panel-title">System</span>
                         <span class="msg-panel-count" id="msg-panel-count">0</span>
                     </div>
                     <div class="msg-list" id="msg-list">
-                        <div class="msg-item status-waiting">
-                            <span class="msg-item-dot"></span>
-                            <div class="msg-item-meta">
-                                <span class="msg-item-from">System</span>
-                                <span class="msg-item-text">Ingestion watcher due for cycle</span>
-                            </div>
-                            <span class="msg-item-time">12m ago</span>
-                        </div>
-                        <div class="msg-item status-unread">
-                            <span class="msg-item-dot"></span>
-                            <div class="msg-item-meta">
-                                <span class="msg-item-from">Dashboard</span>
-                                <span class="msg-item-text">ARIMA forecast completed — 22 series</span>
-                            </div>
-                            <span class="msg-item-time">45m ago</span>
-                        </div>
-                        <div class="msg-item status-read">
-                            <span class="msg-item-dot"></span>
-                            <div class="msg-item-meta">
-                                <span class="msg-item-from">Vision API</span>
-                                <span class="msg-item-text">IMG_1246 description received</span>
-                            </div>
-                            <span class="msg-item-time">2h ago</span>
-                        </div>
-                        <div class="msg-item status-waiting">
-                            <span class="msg-item-dot"></span>
-                            <div class="msg-item-meta">
-                                <span class="msg-item-from">Calendar</span>
-                                <span class="msg-item-text">3 pending events need classification</span>
-                            </div>
-                            <span class="msg-item-time">4h ago</span>
-                        </div>
-                        <div class="msg-item status-read">
-                            <span class="msg-item-dot"></span>
-                            <div class="msg-item-meta">
-                                <span class="msg-item-from">YouTube</span>
-                                <span class="msg-item-text">New liked video synced</span>
-                            </div>
-                            <span class="msg-item-time">6h ago</span>
-                        </div>
                     </div>
                     <div class="msg-empty" id="msg-empty" style="display:none;">
-                        All caught up — no waiting messages
+                        All caught up — no new system notices
                     </div>
                 </div>
             </button>
@@ -3156,73 +3128,15 @@ def build_html(entries: list[dict], phase_info: dict,
         }})();
     </script>
 
-    <!-- Message icon + alert panel logic -->
+    <!-- Message icon + system notification panel logic -->
     <script>
         (function(){{
             var btn = document.getElementById('msg-btn');
-            var panel = document.getElementById('alert-panel');
+            var panel = document.getElementById('msg-panel');
             var badge = document.getElementById('msg-badge');
-            var list = document.getElementById('alert-list');
-            var empty = document.getElementById('alert-empty');
-            var countEl = document.getElementById('alert-count');
+            var list = document.getElementById('msg-list');
+            var empty = document.getElementById('msg-empty');
             if (!btn || !panel) return;
-
-            function renderAlerts(){{
-                var alerts = todaysAlerts || [];
-                countEl.textContent = alerts.length;
-                if (alerts.length > 0) {{
-                    badge.style.display = 'flex';
-                    badge.textContent = alerts.length;
-                    panel.classList.add('has-alerts');
-                    list.style.display = '';
-                    empty.style.display = 'none';
-                    list.innerHTML = alerts.map(function(a){{
-                        var sevCls = a.severity;
-                        return '<div class="alert-item ' + sevCls + '">' +
-                            '<div class="alert-item-head">' +
-                            '<span class="alert-agent">' + escapeHtml(a.agent) + '</span>' +
-                            '<span class="alert-severity ' + sevCls + '">' + sevCls + '</span>' +
-                            '</div>' +
-                            '<div class="alert-meta">' +
-                            '<span>' + a.node + '</span>' +
-                            '<span>' + a.datetime + '</span>' +
-                            '<span>friction ' + a.friction + '</span>' +
-                            '</div>' +
-                            '<p class="alert-event">' + escapeHtml(a.event) + ' — status: ' + a.status + '</p>' +
-                            '</div>';
-                    }}).join('');
-                }} else {{
-                    badge.style.display = 'none';
-                    panel.classList.remove('has-alerts');
-                    list.style.display = 'none';
-                    empty.style.display = 'block';
-                }}
-            }}
-
-            // Message badge count for hover panel
-            function updateMsgCount(){{
-                var alerts = todaysAlerts || [];
-                var waiting = alerts.filter(function(a){{ return a.severity === 'critical'; }}).length;
-                var unread = alerts.filter(function(a){{ return a.severity === 'low'; }}).length;
-                var total = waiting + unread;
-                var badge = document.getElementById('msg-badge');
-                var panelCount = document.getElementById('msg-panel-count');
-                var empty = document.getElementById('msg-empty');
-                var list = document.getElementById('msg-list');
-                if (total > 0) {{
-                    badge.style.display = 'flex';
-                    badge.textContent = total;
-                    panelCount.textContent = total;
-                    empty.style.display = 'none';
-                    list.style.display = '';
-                }} else {{
-                    badge.style.display = 'none';
-                    panelCount.textContent = '0';
-                    empty.style.display = 'block';
-                    list.style.display = 'none';
-                }}
-            }}
-            updateMsgCount();
 
             function escapeHtml(text){{
                 if (!text) return '';
@@ -3231,12 +3145,103 @@ def build_html(entries: list[dict], phase_info: dict,
                 return div.innerHTML;
             }}
 
+            function iconForType(type){{
+                var icons = {{ warning: '⚠️', info: 'ℹ️', success: '✅', danger: '🚨' }};
+                return icons[type] || 'ℹ️';
+            }}
+
+            function renderSystemNotifications(){{
+                var notices = [];
+
+                // Build notices from goal results
+                var goalResults = goalPeriodData && goalPeriodData[todaysAlerts ? todaysAlerts[0] ? 'today' : 'today' : 'today'];
+                var goals = (goalPeriodData && goalPeriodData['today']) || [];
+                goals.forEach(function(g){{
+                    if (g.forecast_trend === 'declining') {{
+                        notices.push({{
+                            type: 'warning',
+                            from: 'Forecast',
+                            text: g.name + ' trend declining (' + (g.forecast_trend || 'unknown') + '), 7-day est: ' + (g.forecast_7d_total || '?'),
+                            time: 'recent',
+                            unread: true
+                        }});
+                    }}
+                    if (g.probability < 0.40) {{
+                        notices.push({{
+                            type: 'danger',
+                            from: 'Goal Risk',
+                            text: g.name + ' at ' + Math.round(g.probability * 100) + '% probability — below 40% threshold',
+                            time: 'recent',
+                            unread: true
+                        }});
+                    }}
+                }});
+
+                // Build notices from todaysAlerts (high friction, failures)
+                var alerts = todaysAlerts || [];
+                alerts.forEach(function(a){{
+                    if (a.severity === 'critical') {{
+                        notices.push({{
+                            type: 'danger',
+                            from: a.agent + ' / ' + a.node,
+                            text: a.event + ' — friction ' + a.friction + '/5',
+                            time: a.datetime,
+                            unread: true
+                        }});
+                    }} else if (a.severity === 'low') {{
+                        notices.push({{
+                            type: 'warning',
+                            from: a.agent + ' / ' + a.node,
+                            text: a.event + ' — status: ' + a.status,
+                            time: a.datetime,
+                            unread: true
+                        }});
+                    }}
+                }});
+
+                // Sort: unread first, then by type severity
+                notices.sort(function(a, b){{ return (b.unread ? 1 : 0) - (a.unread ? 1 : 0); }});
+
+                var unreadCount = notices.filter(function(n){{ return n.unread; }}).length;
+
+                // Update badge
+                if (unreadCount > 0) {{
+                    badge.style.display = 'flex';
+                    badge.textContent = unreadCount;
+                }} else {{
+                    badge.style.display = 'none';
+                }}
+
+                var panelCount = document.getElementById('msg-panel-count');
+                if (panelCount) panelCount.textContent = notices.length;
+
+                if (notices.length > 0) {{
+                    empty.style.display = 'none';
+                    list.style.display = '';
+                    list.innerHTML = notices.map(function(n){{
+                        var cls = n.unread ? 'unread' : 'read';
+                        return '<div class="msg-item type-' + n.type + ' ' + cls + '">' +
+                            '<div class="msg-item-icon">' + iconForType(n.type) + '</div>' +
+                            '<div class="msg-item-meta">' +
+                            '<span class="msg-from">' + escapeHtml(n.from) + '</span>' +
+                            '<span class="msg-text">' + escapeHtml(n.text) + '</span>' +
+                            '</div>' +
+                            '<span class="msg-time">' + escapeHtml(n.time) + '</span>' +
+                            '<span class="msg-item-dot"></span>' +
+                            '</div>';
+                    }}).join('');
+                }} else {{
+                    empty.style.display = 'block';
+                    list.style.display = 'none';
+                }}
+            }}
+
             window.toggleAlerts = function(){{
                 var isOpen = panel.classList.contains('open');
                 if (isOpen) {{
                     panel.classList.remove('open');
                 }} else {{
-                    renderAlerts();
+                    renderSystemNotifications();
                     panel.classList.add('open');
                 }}
             }};
