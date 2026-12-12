@@ -2680,7 +2680,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="chart-panel">
         <div class="chart-toggle" onclick="toggleLogChanges()">
             <span class="chart-icon">📋</span>
-            <span class="chart-label">Log Entries — {len(entries)}</span>
+            <span class="chart-label">Log: {len(entries)} entries</span>
             <span class="chart-arrow" id="log-changes-arrow">▼</span>
         </div>
         <div class="chart-content" id="log-changes-content" style="display:none;">
