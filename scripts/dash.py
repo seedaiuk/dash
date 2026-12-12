@@ -3872,7 +3872,7 @@ function startAutoRefresh() {{
 function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
-    showRefreshToast('Refreshing dashboard...');
+    showRefreshToast('Refreshing dash...');
     setTimeout(() => {{
         location.reload();
     }}, 300);
@@ -3888,7 +3888,7 @@ function showRefreshToast(msg) {{
     setTimeout(function() {{
         toast.classList.remove('show');
         toast.classList.add('hide');
-    }}, 3000);
+    }}, 2000);
 }}
 
 // Chart panel toggle — click header to expand/collapse chart content
