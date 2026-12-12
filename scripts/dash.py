@@ -1609,7 +1609,7 @@ def build_html(entries: list[dict], phase_info: dict,
         z-index: 70;
         background: var(--card);
         border-bottom: 1px solid var(--border);
-        padding: 8px 24px;
+        padding: 6px 20px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1633,14 +1633,14 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-title-sub {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
     .nav-theme {{
         cursor: pointer;
-        width: 44px;
-        height: 44px;
+        width: 33px;
+        height: 33px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
+        font-size: 16.5px;
         line-height: 1;
-        border-radius: 12px;
+        border-radius: 8px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
         transition: background 0.2s ease, color 0.2s ease;
@@ -1650,14 +1650,14 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .nav-refresh {{
         cursor: pointer;
-        width: 44px;
-        height: 44px;
+        width: 33px;
+        height: 33px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 22px;
+        font-size: 16.5px;
         line-height: 1;
-        border-radius: 12px;
+        border-radius: 8px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
     }}
@@ -1794,6 +1794,13 @@ def build_html(entries: list[dict], phase_info: dict,
         height: 0.98rem;
         flex-shrink: 0;
         transform-origin: 50% 50%;
+    }}
+    .emoji-char {{
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }}
     /* Show: appear instantly, no fade */
     .refresh-toast.show {{
@@ -3144,7 +3151,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- Refresh toast — self-closing notification shown after page reload -->
     <div class="refresh-toast" id="refresh-toast">
-        <span class="refresh-toast-emoji">🔄</span>
+        <span class="refresh-toast-emoji"><span class="emoji-char">🔄</span></span>
         <span id="refresh-toast-text">Reloading</span>
     </div>
 
