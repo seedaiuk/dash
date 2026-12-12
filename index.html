@@ -1534,7 +1534,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>04:46</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>04:48</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -4688,7 +4688,7 @@ function startAutoRefresh() {
 function refreshDashboard() {
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
-    showRefreshToast('Reloading Dash...');
+    showRefreshToast('Reloading Dash');
     setTimeout(() => {
         location.reload();
     }, 2000);

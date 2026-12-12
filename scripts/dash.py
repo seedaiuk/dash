@@ -3927,7 +3927,7 @@ function startAutoRefresh() {{
 function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
-    showRefreshToast('Reloading Dash...');
+    showRefreshToast('Reloading Dash');
     setTimeout(() => {{
         location.reload();
     }}, 2000);
