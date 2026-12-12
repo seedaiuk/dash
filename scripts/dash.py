@@ -3080,7 +3080,7 @@ def build_html(entries: list[dict], phase_info: dict,
             if (toast && text && emoji) {{
                 emoji.textContent = '✅';
                 emoji.style.animation = 'none';
-                text.textContent = 'Reloading Dash done';
+                text.textContent = 'Reloading done';
                 toast.classList.remove('hide');
                 toast.classList.add('show');
                 setTimeout(function(){{
@@ -3131,7 +3131,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- Refresh toast — self-closing notification shown after page reload -->
     <div class="refresh-toast" id="refresh-toast">
         <span class="refresh-toast-emoji">🔄</span>
-        <span id="refresh-toast-text">Reloading Dash</span>
+        <span id="refresh-toast-text">Reloading</span>
     </div>
 
     <!-- PWA install button (first load only) -->
@@ -4023,7 +4023,7 @@ function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
     sessionStorage.setItem('dash_reload_done', '1');
-    showRefreshToast('Reloading Dash');
+    showRefreshToast('Reloading');
     setTimeout(() => {{
         location.reload();
     }}, 2000);
