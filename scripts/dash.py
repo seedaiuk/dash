@@ -3263,7 +3263,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
-        <div class="agents-label">Agents</div>
+        <div class="agents-label">🆕 Agents</div>
         <div class="goals-grid">
             {goal_panels}
         </div>
