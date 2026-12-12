@@ -1763,7 +1763,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Stats grid — min-height prevents layout jump when renderLiveStats() clears
        and rebuilds cards on refresh */
-    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 13px; min-height: 118px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 13px; min-height: 88px; }}
 
     /* SVG theme-aware colors — presentation attributes are overridden by CSS */
     .ring-bg {{ stroke: var(--svg-ring-bg); }}
@@ -1782,7 +1782,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 16px;
         padding: 20px;
         box-shadow: var(--shadow);
-        min-height: 118px;
+        min-height: 88px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -1791,7 +1791,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-card--primary {{
         padding: 36px 24px;
         text-align: center;
-        min-height: 118px;
+        min-height: 88px;
         overflow: visible;
     }}
     .stat-card--primary .stat-value {{
