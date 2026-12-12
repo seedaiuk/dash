@@ -164,6 +164,35 @@
     .pwa-install-btn.show {
         display: inline-flex;
     }
+    .regen-btn {
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 8px;
+        transition: all 0.2s;
+    }
+    .regen-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--bg);
+    }
+    .regen-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        color: #666;
+    }
+    .regen-btn.cooldown {
+        color: #f59e0b;
+        border-color: #f59e0b;
+    }
     .pwa-ios-banner {
         position: fixed;
         bottom: 24px;
@@ -1217,6 +1246,35 @@
     .alert-panel.open .alert-empty { display: block; }
     .alert-panel.open:not(.has-alerts) .alert-list { display: none; }
 </style>
+    <!-- Early panel state restore — prevents CSS jump on dynamic reload -->
+    <script>
+        (function(){
+            try {
+                var prefixes = [
+                    'forecast-content', 'log-changes-content', 'phase-content',
+                    'goal-body-', 'forecast-sub-', 'chart-content-',
+                ];
+                prefixes.forEach(function(prefix) {
+                    document.querySelectorAll('[id^="' + prefix + '"]').forEach(function(content) {
+                        var saved = sessionStorage.getItem('panel_open_' + content.id);
+                        if (saved === '1') {
+                            content.style.display = 'block';
+                            var suffix = content.id.substring(prefix.length);
+                            var arrow = document.getElementById(
+                                (prefix === 'goal-body-' ? 'goal-arrow-' :
+                                 prefix === 'forecast-sub-' ? 'forecast-sub-arrow-' :
+                                 prefix === 'chart-content-' ? 'chart-arrow-' :
+                                 prefix.replace('-content', '-arrow')) + suffix);
+                            if (arrow) {
+                                arrow.classList.add('open');
+                                arrow.textContent = '▲';
+                            }
+                        }
+                    });
+                });
+            } catch(e) {}
+        })();
+    </script>
 </head>
 <body>
 <div class="container">
@@ -1229,7 +1287,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>02:49</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>02:54</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -3698,13 +3756,14 @@
         <div class="chart-toggle" onclick="togglePhasePanel()">
             <span class="chart-icon">ℹ️</span>
             <span class="chart-label">Phase</span>
+            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase data (once daily, ~1hr before midnight)">🔄</button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
         </div>
         <div class="chart-content" id="phase-content" style="display:none;">
             <table>
                 <thead>
                     <tr>
-                        <th>Phase</th>
+                        <th>Current Phase</th>
                         <th>Confidence</th>
                         <th>Total Recent</th>
                     </tr>
@@ -3719,6 +3778,27 @@
             </table>
             <p class="forecast-meta" style="font-size:0.8rem;margin-top:8px;">
                 Phase 2 load testing transitioned successfully and Temporal telemetry shows low-friction passing status. Four of seven goals track at 100% probability.
+            </p>
+
+            <!-- Phase transitions -->
+            <h4 style="margin:16px 0 8px 0;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Phase Transitions</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Event</th>
+                        <th>Agent / Node</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>2026-11-22</td><td>Phase 2</td><td>Decompression</td><td>Decompression Start (Home Tier C)</td><td>Epochs</td></tr>
+                </tbody>
+            </table>
+            <p class="forecast-meta" style="font-size:0.75rem;margin-top:8px;color:var(--muted);">
+                Transitions detected from Agent 7/Epochs and Agent 0/Phase Transition log entries.
+                Click 🔄 to regenerate (once daily, ~1 hour before midnight).
             </p>
         </div>
     </div>
@@ -4293,6 +4373,40 @@ function toggleChart(id) {
                 if (!isShown() && !isStandalone() && deferredPrompt) btn.classList.add('show');
             }
             if (iosBanner && isShown()) iosBanner.classList.remove('show');
+        })();
+    </script>
+    <script>
+        // Phase regenerate button — once daily, ~1 hour before midnight
+        (function(){
+            var btn = document.getElementById('phase-regen-btn');
+            if (!btn) return;
+            function todayKey() { return new Date().toISOString().slice(0, 10); }
+            function isHourBeforeMidnight() { return new Date().getHours() >= 23; }
+            function alreadyRanToday() {
+                return localStorage.getItem('phase_regen_last_run') === todayKey();
+            }
+            function updateBtn() {
+                if (alreadyRanToday()) {
+                    btn.disabled = true;
+                    btn.classList.add('cooldown');
+                    btn.title = 'Phase data already regenerated today';
+                } else if (!isHourBeforeMidnight()) {
+                    btn.disabled = true;
+                    btn.classList.add('cooldown');
+                    btn.title = 'Regeneration available from 23:00 local time';
+                } else {
+                    btn.disabled = false;
+                    btn.classList.remove('cooldown');
+                    btn.title = 'Regenerate phase data (runs once daily)';
+                }
+            }
+            btn.addEventListener('click', function() {
+                localStorage.setItem('phase_regen_last_run', todayKey());
+                updateBtn();
+                sessionStorage.setItem('dash_regen_phase', '1');
+                location.reload();
+            });
+            updateBtn();
         })();
     </script>
 </html>

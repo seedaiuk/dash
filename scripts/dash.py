@@ -757,11 +757,91 @@ def _log_entry_row(e: dict) -> str:
     )
 
 
+# ---------------------------------------------------------------------------
+# Phase transition detection from vault log entries
+# ---------------------------------------------------------------------------
+
+def compute_phase_transitions(entries: list[dict]) -> list[dict]:
+    """Detect phase transitions from vault log entries.
+
+    Scans entries from Agent 7/Epochs, Agent 0/Phase Transition, and any entry
+    with 'Phase' in the event text. Orders by datetime and detects when the
+    phase changes from one entry to the next, following the seedai predictive
+    model's phase-tracking rules (Agent 7/Epochs = macro-timeline progression,
+    Agent 0/Phase Transition = structural shifts between operating eras).
+    """
+    phase_keywords = ['phase', 'decompression', 'liminal', 'epoch', 'transition']
+
+    phase_entries = []
+    for e in entries:
+        event_lower = e.get("event", "").lower()
+        node_lower = e.get("agent_node", "").lower()
+
+        # Include entries from phase-related nodes or with phase keywords
+        if ("epochs" in node_lower or "phase transition" in node_lower
+                or any(kw in event_lower for kw in phase_keywords)):
+            # Extract phase name from event text
+            phase_match = re.search(r"Phase\s+(\d+)", e.get("event", ""), re.I)
+            if phase_match:
+                phase_name = f"Phase {phase_match.group(1)}"
+            elif "decompression" in event_lower:
+                phase_name = "Decompression"
+            elif "liminal" in event_lower:
+                phase_name = "Liminal"
+            elif "epoch" in event_lower:
+                phase_name = "Epoch Transition"
+            else:
+                phase_name = e.get("event", "")[:50]
+
+            phase_entries.append({
+                "datetime": e.get("datetime", ""),
+                "date": e.get("date", ""),
+                "agent_name": e.get("agent_name", ""),
+                "agent_node": e.get("agent_node", ""),
+                "event": e.get("event", ""),
+                "phase_name": phase_name,
+                "file": e.get("file", ""),
+            })
+
+    phase_entries.sort(key=lambda x: x["datetime"])
+
+    # Detect transitions — when phase changes from one entry to the next
+    transitions = []
+    prev_phase = None
+    for entry in phase_entries:
+        if prev_phase is not None and entry["phase_name"] != prev_phase:
+            transitions.append({
+                "date": entry["date"],
+                "datetime": entry["datetime"],
+                "from_phase": prev_phase,
+                "to_phase": entry["phase_name"],
+                "event": entry["event"],
+                "agent_node": entry["agent_node"],
+            })
+        prev_phase = entry["phase_name"]
+
+    return transitions
+
+
+def _phase_transition_row(t: dict) -> str:
+    """Render one table row for a phase transition."""
+    return (
+        f"<tr>"
+        f"<td>{t['date']}</td>"
+        f"<td>{t['from_phase']}</td>"
+        f"<td>{t['to_phase']}</td>"
+        f"<td>{t['event'][:60]}{'…' if len(t['event']) > 60 else ''}</td>"
+        f"<td>{t['agent_node']}</td>"
+        f"</tr>"
+    )
+
+
 def build_html(entries: list[dict], phase_info: dict,
                goals: list[dict],
                goal_results: list[dict],
                now: datetime,
                forecast_html: str = "",
+               transitions: list[dict] | None = None,
                build_timestamp: datetime | None = None) -> str:
     now_london = datetime.now(ZoneInfo("Europe/London"))
 
@@ -1469,6 +1549,35 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .pwa-install-btn.show {{
         display: inline-flex;
+    }}
+    .regen-btn {{
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 8px;
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 8px;
+        transition: all 0.2s;
+    }}
+    .regen-btn:hover {{
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--bg);
+    }}
+    .regen-btn:disabled {{
+        opacity: 0.5;
+        cursor: not-allowed;
+        color: #666;
+    }}
+    .regen-btn.cooldown {{
+        color: #f59e0b;
+        border-color: #f59e0b;
     }}
     .pwa-ios-banner {{
         position: fixed;
@@ -2523,6 +2632,35 @@ def build_html(entries: list[dict], phase_info: dict,
     .alert-panel.open .alert-empty {{ display: block; }}
     .alert-panel.open:not(.has-alerts) .alert-list {{ display: none; }}
 </style>
+    <!-- Early panel state restore — prevents CSS jump on dynamic reload -->
+    <script>
+        (function(){{
+            try {{
+                var prefixes = [
+                    'forecast-content', 'log-changes-content', 'phase-content',
+                    'goal-body-', 'forecast-sub-', 'chart-content-',
+                ];
+                prefixes.forEach(function(prefix) {{
+                    document.querySelectorAll('[id^="' + prefix + '"]').forEach(function(content) {{
+                        var saved = sessionStorage.getItem('panel_open_' + content.id);
+                        if (saved === '1') {{
+                            content.style.display = 'block';
+                            var suffix = content.id.substring(prefix.length);
+                            var arrow = document.getElementById(
+                                (prefix === 'goal-body-' ? 'goal-arrow-' :
+                                 prefix === 'forecast-sub-' ? 'forecast-sub-arrow-' :
+                                 prefix === 'chart-content-' ? 'chart-arrow-' :
+                                 prefix.replace('-content', '-arrow')) + suffix);
+                            if (arrow) {{
+                                arrow.classList.add('open');
+                                arrow.textContent = '▲';
+                            }}
+                        }}
+                    }});
+                }});
+            }} catch(e) {{}}
+        }})();
+    </script>
 </head>
 <body>
 <div class="container">
@@ -2734,13 +2872,14 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="chart-toggle" onclick="togglePhasePanel()">
             <span class="chart-icon">ℹ️</span>
             <span class="chart-label">Phase</span>
+            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase data (once daily, ~1hr before midnight)">🔄</button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
         </div>
         <div class="chart-content" id="phase-content" style="display:none;">
             <table>
                 <thead>
                     <tr>
-                        <th>Phase</th>
+                        <th>Current Phase</th>
                         <th>Confidence</th>
                         <th>Total Recent</th>
                     </tr>
@@ -2755,6 +2894,27 @@ def build_html(entries: list[dict], phase_info: dict,
             </table>
             <p class="forecast-meta" style="font-size:0.8rem;margin-top:8px;">
                 {phase_info.get('confidence_reason', '')}
+            </p>
+
+            <!-- Phase transitions -->
+            <h4 style="margin:16px 0 8px 0;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Phase Transitions</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Event</th>
+                        <th>Agent / Node</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {''.join(_phase_transition_row(t) for t in (transitions or []))}
+                </tbody>
+            </table>
+            <p class="forecast-meta" style="font-size:0.75rem;margin-top:8px;color:var(--muted);">
+                Transitions detected from Agent 7/Epochs and Agent 0/Phase Transition log entries.
+                Click 🔄 to regenerate (once daily, ~1 hour before midnight).
             </p>
         </div>
     </div>
@@ -3331,6 +3491,40 @@ function toggleChart(id) {{
             if (iosBanner && isShown()) iosBanner.classList.remove('show');
         }})();
     </script>
+    <script>
+        // Phase regenerate button — once daily, ~1 hour before midnight
+        (function(){{
+            var btn = document.getElementById('phase-regen-btn');
+            if (!btn) return;
+            function todayKey() {{ return new Date().toISOString().slice(0, 10); }}
+            function isHourBeforeMidnight() {{ return new Date().getHours() >= 23; }}
+            function alreadyRanToday() {{
+                return localStorage.getItem('phase_regen_last_run') === todayKey();
+            }}
+            function updateBtn() {{
+                if (alreadyRanToday()) {{
+                    btn.disabled = true;
+                    btn.classList.add('cooldown');
+                    btn.title = 'Phase data already regenerated today';
+                }} else if (!isHourBeforeMidnight()) {{
+                    btn.disabled = true;
+                    btn.classList.add('cooldown');
+                    btn.title = 'Regeneration available from 23:00 local time';
+                }} else {{
+                    btn.disabled = false;
+                    btn.classList.remove('cooldown');
+                    btn.title = 'Regenerate phase data (runs once daily)';
+                }}
+            }}
+            btn.addEventListener('click', function() {{
+                localStorage.setItem('phase_regen_last_run', todayKey());
+                updateBtn();
+                sessionStorage.setItem('dash_regen_phase', '1');
+                location.reload();
+            }});
+            updateBtn();
+        }})();
+    </script>
 </html>
 """
     return html
@@ -3407,8 +3601,13 @@ def main() -> None:
     else:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
 
+    # Compute phase transitions from vault log entries
+    transitions = compute_phase_transitions(entries)
+    print(f"Phase transitions detected: {len(transitions)}")
+
     html = build_html(entries, phase_info, goals, goal_results, now,
                       forecast_html=forecast_html,
+                      transitions=transitions,
                       build_timestamp=build_timestamp)
 
     # Write dashboard + assets to vault root so GitHub Pages can serve them free.
