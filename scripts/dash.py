@@ -1680,15 +1680,18 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid var(--border);
         color: var(--muted);
         border-radius: 8px;
-        width: 32px;
+        width: auto;
+        min-width: 32px;
         height: 32px;
-        font-size: 1rem;
+        font-size: 0.8rem;
+        padding: 0 8px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         margin-left: 8px;
         transition: all 0.2s;
+        white-space: nowrap;
     }}
     .regen-btn:hover {{
         border-color: var(--accent);
@@ -2847,6 +2850,9 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.85rem;
         background: var(--bg);
     }}
+    .panel-content {{
+        display: none;
+    }}
     /* Log tree — agent > node directory structure */
     .log-tree-agent {{
         border: 1px solid var(--border);
@@ -2888,6 +2894,8 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .log-tree-agent-content {{
         padding: 0;
+        border-left: 1px solid var(--border);
+        margin-left: 20px;
     }}
     .log-tree-node {{
         border-bottom: 1px solid var(--border);
@@ -2899,7 +2907,7 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px 8px 34px;
+        padding: 8px 14px 8px 24px;
         cursor: pointer;
         background: transparent;
         font-size: 0.8rem;
@@ -2910,16 +2918,20 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--hover-bg);
         color: var(--text);
     }}
-    .panel-content {{
-        display: none;
+    .log-tree-node-header::before {{
+        content: '';
+        position: absolute;
+        left: -12px;
+        top: 50%;
+        width: 12px;
+        height: 1px;
+        background: var(--border);
+        transform: translateY(-50%);
+        z-index: 0;
     }}
-    .log-tree-agent-content {{
-        padding: 0;
-        border-left: 1px solid var(--border);
-        margin-left: 20px;
-    }}
-    .log-tree-node-header {{
-        padding: 8px 14px 8px 24px;
+    .log-tree-node-header > * {{
+        position: relative;
+        z-index: 1;
     }}
     .log-tree-node-header::before {{
         content: '';
@@ -3013,7 +3025,9 @@ def build_html(entries: list[dict], phase_info: dict,
             }}
         }});
         if (rules.length) {{
-            document.write('<style>' + rules.join(' ') + '</style>');
+            var style = document.createElement('style');
+            style.textContent = rules.join(' ');
+            document.head.appendChild(style);
         }}
     }} catch(e) {{}}
 }})();
@@ -3327,7 +3341,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="chart-toggle" onclick="togglePhasePanel()">
             <span class="chart-icon" style="font-size:22px;">ℹ️</span>
             <span class="chart-label">Phase</span>
-            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">🔧</button>
+            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">Regen</button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
             <div class="stat-label-with-tooltip" style="display:inline-flex;align-items:center;margin-left:8px;">
                 <svg class="help-icon" viewBox="0 0 24 24" width="18" height="18">
@@ -3377,7 +3391,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </table>
             <p class="forecast-meta" style="font-size:0.75rem;margin-top:8px;color:var(--muted);">
                 Transitions detected from Agent 7/Epochs and Agent 0/Phase Transition log entries.
-                Click 🔧 to regenerate phase transition data (once daily, ~11pm).
+                Click Regen to regenerate phase transition data (once daily, ~11pm).
             </p>
         </div>
     </div>
