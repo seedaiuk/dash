@@ -1737,21 +1737,21 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Refresh toast — self-closing popup shown after page reload */
     .refresh-toast {{
         position: fixed;
-        top: 16px;
+        top: 24px;
         left: 50%;
         transform: translateX(-50%) translateY(-120%);
         z-index: 2000;
-        padding: 10px 18px;
+        padding: 20px 36px;
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 10px;
+        border-radius: 20px;
         box-shadow: var(--shadow-hover);
         color: var(--text);
-        font-size: 0.85rem;
-        font-weight: 600;
+        font-size: 1.7rem;
+        font-weight: 700;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 16px;
         opacity: 0;
         pointer-events: none;
         transition: transform 0.25s ease, opacity 0.25s ease;
