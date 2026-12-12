@@ -1579,9 +1579,9 @@ def build_html(entries: list[dict], phase_info: dict,
         --svg-ring-bg: #d1d5db;
     }}
 
-    /* Darken only the inside of stat panels and the agent-name panel at the top (light theme) */
+    /* Match agent panel background on light theme */
     [data-theme="light"] .stat-card {{
-        background: #e5e7eb;
+        background: var(--card);
     }}
     @keyframes spin {{
         from {{ transform: rotate(0deg); }}
