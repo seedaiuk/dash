@@ -3069,31 +3069,6 @@ def build_html(entries: list[dict], phase_info: dict,
     }} catch(e) {{}}
 }})();
 </script>
-<script>
-(function(){{
-    try {{
-        if (sessionStorage.getItem('dash_reload_done') === '1') {{
-            sessionStorage.removeItem('dash_reload_done');
-            var toast = document.getElementById('refresh-toast');
-            var text = document.getElementById('refresh-toast-text');
-            var emoji = document.querySelector('.refresh-toast-emoji');
-            if (toast && text && emoji) {{
-                emoji.textContent = '✅';
-                emoji.style.animation = 'none';
-                text.textContent = 'Reloading done';
-                toast.classList.remove('hide');
-                toast.classList.add('show');
-                setTimeout(function(){{
-                    toast.classList.remove('show');
-                    toast.classList.add('hide');
-                    emoji.textContent = '🔄';
-                    emoji.style.animation = '';
-                }}, 4000);
-            }}
-        }}
-    }} catch(e) {{}}
-}})();
-</script>
 <div class="container">
     <!-- Fixed top navigation bar — logo + title at start, build timestamp + phase, refresh at right, stays visible while scrolling -->
     <nav class="top-nav" id="top-nav">
@@ -3133,6 +3108,33 @@ def build_html(entries: list[dict], phase_info: dict,
         <span class="refresh-toast-emoji">🔄</span>
         <span id="refresh-toast-text">Reloading</span>
     </div>
+
+    <!-- Show "Reloading done" toast if this page load follows a reload -->
+    <script>
+    (function(){{
+        try {{
+            if (sessionStorage.getItem('dash_reload_done') === '1') {{
+                sessionStorage.removeItem('dash_reload_done');
+                var toast = document.getElementById('refresh-toast');
+                var text = document.getElementById('refresh-toast-text');
+                var emoji = document.querySelector('.refresh-toast-emoji');
+                if (toast && text && emoji) {{
+                    emoji.textContent = '✅';
+                    emoji.style.animation = 'none';
+                    text.textContent = 'Reloading done';
+                    toast.classList.remove('hide');
+                    toast.classList.add('show');
+                    setTimeout(function(){{
+                        toast.classList.remove('show');
+                        toast.classList.add('hide');
+                        emoji.textContent = '🔄';
+                        emoji.style.animation = '';
+                    }}, 4000);
+                }}
+            }}
+        }} catch(e) {{}}
+    }})();
+    </script>
 
     <!-- PWA install button (first load only) -->
     <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install app">
