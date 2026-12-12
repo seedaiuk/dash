@@ -1872,7 +1872,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-agent-donut {{
         overflow: visible;
         width: 64px;
-        margin: 0 auto 8px auto !important;
+        margin: 0 auto 4px auto !important;
     }}
     .stat-card:hover {{
         background: var(--hover-bg);
