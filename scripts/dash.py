@@ -3069,6 +3069,31 @@ def build_html(entries: list[dict], phase_info: dict,
     }} catch(e) {{}}
 }})();
 </script>
+<script>
+(function(){{
+    try {{
+        if (sessionStorage.getItem('dash_reload_done') === '1') {{
+            sessionStorage.removeItem('dash_reload_done');
+            var toast = document.getElementById('refresh-toast');
+            var text = document.getElementById('refresh-toast-text');
+            var emoji = document.querySelector('.refresh-toast-emoji');
+            if (toast && text && emoji) {{
+                emoji.textContent = '✅';
+                emoji.style.animation = 'none';
+                text.textContent = 'Reloading Dash done';
+                toast.classList.remove('hide');
+                toast.classList.add('show');
+                setTimeout(function(){{
+                    toast.classList.remove('show');
+                    toast.classList.add('hide');
+                    emoji.textContent = '🔄';
+                    emoji.style.animation = '';
+                }}, 4000);
+            }}
+        }}
+    }} catch(e) {{}}
+}})();
+</script>
 <div class="container">
     <!-- Fixed top navigation bar — logo + title at start, build timestamp + phase, refresh at right, stays visible while scrolling -->
     <nav class="top-nav" id="top-nav">
@@ -3997,6 +4022,7 @@ function startAutoRefresh() {{
 function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
+    sessionStorage.setItem('dash_reload_done', '1');
     showRefreshToast('Reloading Dash');
     setTimeout(() => {{
         location.reload();
