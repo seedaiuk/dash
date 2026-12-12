@@ -1760,7 +1760,6 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 16px;
         opacity: 0;
         pointer-events: none;
-        transition: transform 0.25s ease, opacity 0.25s ease;
         white-space: nowrap;
         overflow: hidden;
     }}
@@ -1774,14 +1773,17 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-shrink: 0;
         transform-origin: center center;
     }}
+    /* Show: fast fade in (uses .hide's transition = 0.25s) */
     .refresh-toast.show {{
         transform: translateX(-50%) translateY(0);
         opacity: 1;
+        transition: transform 0.25s ease, opacity 2s ease;
     }}
+    /* Hide: slow fade out over 2s (uses .show's transition = 2s opacity) */
     .refresh-toast.hide {{
         transform: translateX(-50%) translateY(0);
         opacity: 0;
-        transition: opacity 2s ease;
+        transition: transform 0.25s ease, opacity 0.25s ease;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 8px 12px; }}
