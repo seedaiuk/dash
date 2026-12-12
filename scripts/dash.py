@@ -744,17 +744,36 @@ def mini_ring(pct: float, size: int = 44) -> str:
 # Log entry rows for the verification panel below the forecast
 # ---------------------------------------------------------------------------
 
+def _html_escape(text: str) -> str:
+    """Escape HTML special characters to prevent broken markup."""
+    if text is None:
+        return ""
+    return (
+        str(text)
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&#x27;")
+    )
+
+
+def _safe_id(s: str) -> str:
+    """Generate a safe HTML ID by replacing spaces and special characters."""
+    return re.sub(r"[^\w\-]", "-", str(s))
+
+
 def _log_entry_row(e: dict) -> str:
     """Render one table row for a vault log entry, for SVG-number verification."""
     return (
         f"<tr>"
-        f"<td><code>{e['file']}</code></td>"
-        f"<td>{e['datetime']}</td>"
-        f"<td>{e['agent_name']}</td>"
-        f"<td>{e['agent_node']}</td>"
-        f"<td>{e['status']}</td>"
-        f"<td>{e['friction']}</td>"
-        f"<td>{e['event'][:60]}{'…' if len(e['event']) > 60 else ''}</td>"
+        f"<td><code>{_html_escape(e['file'])}</code></td>"
+        f"<td>{_html_escape(e['datetime'])}</td>"
+        f"<td>{_html_escape(e['agent_name'])}</td>"
+        f"<td>{_html_escape(e['agent_node'])}</td>"
+        f"<td>{_html_escape(e['status'])}</td>"
+        f"<td>{_html_escape(e['friction'])}</td>"
+        f"<td>{_html_escape(e['event'][:60])}{'…' if len(e['event']) > 60 else ''}</td>"
         f"</tr>"
     )
 
@@ -802,32 +821,34 @@ def _log_tree_html(tree: dict) -> str:
     parts = []
     for agent_name, agent_info in sorted(tree.items()):
         agent_icon = agent_info["icon"]
+        agent_id = _safe_id(agent_name)
         nodes = agent_info["nodes"]
         total_entries = sum(len(n["entries"]) for n in nodes.values())
 
         parts.append(
-            f'<div class="log-tree-agent" id="log-agent-{agent_name}">'
-            f'<div class="log-tree-agent-header" onclick="toggleLogAgent(\'log-agent-{agent_name}\')">'
-            f'<span class="log-tree-arrow" id="log-agent-arrow-{agent_name}">▼</span>'
+            f'<div class="log-tree-agent" id="log-agent-{agent_id}">'
+            f'<div class="log-tree-agent-header" onclick="toggleLogAgent(\'log-agent-{agent_id}\')">'
+            f'<span class="log-tree-arrow" id="log-agent-arrow-{agent_id}">▼</span>'
             f'<span class="log-tree-agent-icon">{agent_icon}</span>'
-            f'<span class="log-tree-agent-name">{agent_name}</span>'
+            f'<span class="log-tree-agent-name">{_html_escape(agent_name)}</span>'
             f'<span class="log-tree-agent-count">{total_entries}</span>'
             f'</div>'
-            f'<div class="log-tree-agent-content" id="log-agent-content-{agent_name}" style="display:none;">'
+            f'<div class="log-tree-agent-content" id="log-agent-content-{agent_id}" style="display:none;">'
         )
 
         for node_name, node_info in sorted(nodes.items()):
             node_icon = node_info["icon"]
             node_entries = node_info["entries"]
+            node_id = _safe_id(f"{agent_name}-{node_name}")
             parts.append(
-                f'<div class="log-tree-node" id="log-node-{agent_name}-{node_name}">'
-                f'<div class="log-tree-node-header" onclick="toggleLogNode(\'log-node-{agent_name}-{node_name}\')">'
-                f'<span class="log-tree-arrow" id="log-node-arrow-{agent_name}-{node_name}">▶</span>'
+                f'<div class="log-tree-node" id="log-node-{node_id}">'
+                f'<div class="log-tree-node-header" onclick="toggleLogNode(\'log-node-{node_id}\')">'
+                f'<span class="log-tree-arrow" id="log-node-arrow-{node_id}">▶</span>'
                 f'<span class="log-tree-node-icon">{node_icon}</span>'
-                f'<span class="log-tree-node-name">{node_name}</span>'
+                f'<span class="log-tree-node-name">{_html_escape(node_name)}</span>'
                 f'<span class="log-tree-node-count">{len(node_entries)}</span>'
                 f'</div>'
-                f'<div class="log-tree-node-content" id="log-node-content-{agent_name}-{node_name}" style="display:none;">'
+                f'<div class="log-tree-node-content" id="log-node-content-{node_id}" style="display:none;">'
                 f'<table class="log-entry-table">'
                 f'<thead><tr>'
                 f'<th>Datetime</th><th>Status</th><th>Friction</th><th>Event</th>'
@@ -2814,11 +2835,14 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .log-tree-node-content {{
         padding-left: 8px;
+        overflow-x: auto;
     }}
     .log-entry-table {{
         width: 100%;
+        min-width: 100%;
         border-collapse: collapse;
         font-size: 0.75rem;
+        table-layout: fixed;
     }}
     .log-entry-table th {{
         background: var(--bg);
@@ -2836,7 +2860,8 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 6px 10px;
         border-bottom: 1px solid var(--border);
         font-size: 0.75rem;
-        white-space: nowrap;
+        white-space: pre-wrap;
+        word-break: break-word;
     }}
     .log-entry-table tr:last-child td {{
         border-bottom: none;
@@ -2847,6 +2872,10 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 1px 4px;
         border-radius: 3px;
         color: var(--accent);
+        white-space: pre-wrap;
+        word-break: break-all;
+        display: inline-block;
+        max-width: 100%;
     }}
     .log-tree-arrow {{
         font-size: 0.7rem;
@@ -3800,22 +3829,14 @@ function togglePhasePanel() {{
 
 // Log tree toggles — agent and node level collapsible panels
 function toggleLogAgent(id) {{
-    const content = document.getElementById(id.replace('log-agent-', 'log-agent-content-'));
+    togglePanel(id.replace('log-agent-', 'log-agent-content-'), id.replace('log-agent-', 'log-agent-arrow-'));
     const arrow = document.getElementById(id.replace('log-agent-', 'log-agent-arrow-'));
-    if (!content || !arrow) return;
-    const isHidden = content.style.display === 'none' || content.style.display === '';
-    content.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▼';
+    if (arrow) arrow.textContent = document.getElementById(id.replace('log-agent-', 'log-agent-content-')).style.display === 'none' ? '▼' : '▲';
 }}
 function toggleLogNode(id) {{
-    const content = document.getElementById(id.replace('log-node-', 'log-node-content-'));
+    togglePanel(id.replace('log-node-', 'log-node-content-'), id.replace('log-node-', 'log-node-arrow-'));
     const arrow = document.getElementById(id.replace('log-node-', 'log-node-arrow-'));
-    if (!content || !arrow) return;
-    const isHidden = content.style.display === 'none' || content.style.display === '';
-    content.style.display = isHidden ? 'block' : 'none';
-    arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▼' : '▶';
+    if (arrow) arrow.textContent = document.getElementById(id.replace('log-node-', 'log-node-content-')).style.display === 'none' ? '▶' : '▲';
 }}
 
 // Forecast sub-section toggle

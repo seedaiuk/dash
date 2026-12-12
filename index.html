@@ -1342,11 +1342,14 @@
     }
     .log-tree-node-content {
         padding-left: 8px;
+        overflow-x: auto;
     }
     .log-entry-table {
         width: 100%;
+        min-width: 100%;
         border-collapse: collapse;
         font-size: 0.75rem;
+        table-layout: fixed;
     }
     .log-entry-table th {
         background: var(--bg);
@@ -1365,6 +1368,8 @@
         border-bottom: 1px solid var(--border);
         font-size: 0.75rem;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     .log-entry-table tr:last-child td {
         border-bottom: none;
@@ -1535,7 +1540,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>03:29</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>03:31</b> 12 Dec 2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
