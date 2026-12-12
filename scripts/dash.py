@@ -4071,7 +4071,7 @@ function toggleChart(id) {{
 
 <script>
 		if ("serviceWorker" in navigator) {{
-			navigator.serviceWorker.register("./service-worker.js", {{ scope: "./" }});
+			navigator.serviceWorker.register("./service-worker.js", {{ scope: "/" }});
 		}}
 	</script>
 </body>
@@ -4088,7 +4088,6 @@ function toggleChart(id) {{
             function showIOS() {{ if (!isShown() && !isStandalone() && iosBanner) iosBanner.classList.add('show'); }}
             if (isIOS) {{
                 showIOS();
-                localStorage.setItem('pwa-install-shown', '1');
             }} else {{
                 window.addEventListener('beforeinstallprompt', function(e) {{
                     e.preventDefault();
