@@ -1220,6 +1220,43 @@ def build_html(entries: list[dict], phase_info: dict,
             return "stat-value-warn"
         return "stat-value-success"
 
+    def friction_color(f: float) -> str:
+        """Return a hex color for friction value 1-5."""
+        if f <= 2:
+            return "#10b981"
+        elif f <= 3:
+            return "#f59e0b"
+        return "#ef4444"
+
+    def build_friction_svg(friction: float) -> str:
+        """Build a server-side SVG ring gauge for friction 1-5.
+
+        Maps friction 1→0% and 5→100% around the ring.
+        Shows the friction value inside the ring.
+        """
+        size = 64
+        r = 25
+        stroke_w = 9
+        cx = cy = size / 2
+        circumference = 2 * 3.141592653589793 * r
+        pct = (friction - 1) / 4 * 100
+        offset = circumference * (1 - pct / 100)
+        pc = friction_color(friction)
+        return (
+            f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
+            f'style="display:block;margin:0 auto 8px auto;">'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
+            f'fill="none" class="ring-bg"/>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{pc}" '
+            f'stroke-width="{stroke_w}" fill="none"'
+            f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
+            f'stroke-linecap="round"/>'
+            f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" '
+            f'font-family="Inter,sans-serif" font-size="18" font-weight="800" '
+            f'class="ring-text">{friction:.1f}</text>'
+            f'</svg>'
+        )
+
     def build_ring_svg(pct: float) -> str:
         """Mirror of JS ring SVG in renderLiveStats."""
         size = 64
@@ -1378,8 +1415,8 @@ def build_html(entries: list[dict], phase_info: dict,
         f'<div class="stat-detail-body">Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.</div>'
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
-        f'<div class="stat-value {_friction_class}">{_d["avgFriction"]:.2f}</div>'
-        f'<div class="stat-label">Avg Friction</div>'
+        f'{build_friction_svg(_d["avgFriction"])}'
+        f'<h2 class="stat-label">Avg Friction</h2>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
         f'<div class="stat-detail-body">Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.</div>'
@@ -3694,6 +3731,26 @@ if (savedScroll) {{
 
 function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
+function frictionColor(f) {{ return f <= 2 ? '#10b981' : f <= 3 ? '#f59e0b' : '#ef4444'; }}
+function buildFrictionSvg(friction) {{
+    var size = 64, r = 25, stroke_w = 9, cx = cy = size / 2;
+    var circumference = 2 * 3.141592653589793 * r;
+    var pct = (friction - 1) / 4 * 100;
+    var offset = circumference * (1 - pct / 100);
+    var pc = frictionColor(friction);
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" ' +
+        'style="display:block;margin:0 auto 8px auto;">' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + stroke_w + '" ' +
+        'fill="none" class="ring-bg"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" ' +
+        'stroke-width="' + stroke_w + '" fill="none" ' +
+        'stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" ' +
+        'stroke-linecap="round"/>' +
+        '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" ' +
+        'font-family="Inter,sans-serif" font-size="18" font-weight="800" ' +
+        'class="ring-text">' + friction.toFixed(1) + '</text>' +
+        '</svg>';
+}}
 function pColor(p) {{ return p >= 0.75 ? '#10b981' : p >= 0.60 ? '#84cc16' : p >= 0.40 ? '#f59e0b' : '#ef4444'; }}
 
 // Update every agent panel's values for the selected live period.
@@ -3800,7 +3857,8 @@ function renderLiveStats() {{
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
           html: '<div class="stat-agent-donut" style="overflow:visible;position:relative;">' + (entriesDonutSvg[livePeriod] || '') + '<div class="donut-value">' + d.entries.toLocaleString() + '</div></div>' }},
-        {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }}
+        {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '',
+          html: buildFrictionSvg(d.avgFriction) }}
     ];
     // Build all card HTML first, then assign in one operation so the grid
     // never shows an empty state (prevents layout jump on refresh).
