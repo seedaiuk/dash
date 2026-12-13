@@ -1399,7 +1399,7 @@ def build_html(entries: list[dict], phase_info: dict,
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)">'
         f'{_ring_svg}'
-        f'<h2 class="stat-label">Succes</h2>{_fc_html(_fc_next)}'
+        f'<h2 class="stat-label">Success</h2>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
         f'<div class="stat-detail-body">Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.</div>'
@@ -3892,7 +3892,7 @@ function renderLiveStats() {{
 
     // All four stat panels at the same size as Success Rate
     const cards = [
-        {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Succes', cls: successCls(pct), html: ringSvg,
+        {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
           html: '<div class="stat-agent-donut" style="overflow:visible;position:relative;">' + (entriesDonutSvg[livePeriod] || '') + '<div class="donut-value">' + d.entries.toLocaleString() + '</div></div>' }},
@@ -3908,7 +3908,7 @@ function renderLiveStats() {{
         'avg_friction': 'Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.'
     }};
     var statIdMap = {{
-        'Succes': 'success_rate',
+        'Success': 'success_rate',
         'Entries': 'entries',
         'Friction': 'avg_friction'
     }};
@@ -3916,14 +3916,14 @@ function renderLiveStats() {{
         var fcHtml = c.fc ? '<div class="stat-forecast">' + c.fc + '</div>' : '';
         var inner = '';
         // Label above the SVG ring so the panel reads top-down: name → value
-        inner += (c.label === 'Succes' || c.label === 'Entries'
+        inner += (c.label === 'Success' || c.label === 'Entries'
             ? '<h2 class="stat-label">' + c.label + '</h2>'
             : '<div class="stat-label">' + c.label + '</div>');
         if (c.html) {{
             inner += c.html;
             // Success Rate / Entries / Friction cards: value is already inside
             // the SVG ring — don't duplicate it.
-            if (c.label !== 'Succes' && c.label !== 'Entries'
+            if (c.label !== 'Success' && c.label !== 'Entries'
                 && c.label !== 'Friction') {{
                 inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
             }}
