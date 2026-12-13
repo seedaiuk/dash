@@ -993,23 +993,6 @@ def _phase_transition_row(t: dict) -> str:
     )
 
 
-def _lighten_hex(hex_color: str, factor: float = 0.5) -> str:
-    """Lighten a hex color by mixing with white.
-
-    factor=0.5 reduces darkness by 50% (midway between the color and white).
-    """
-    hex_color = hex_color.lstrip("#")
-    if len(hex_color) == 3:
-        hex_color = "".join(c * 2 for c in hex_color)
-    r = int(hex_color[0:2], 16)
-    g = int(hex_color[2:4], 16)
-    b = int(hex_color[4:6], 16)
-    r = int(r + (255 - r) * factor)
-    g = int(g + (255 - g) * factor)
-    b = int(b + (255 - b) * factor)
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
 def build_html(entries: list[dict], phase_info: dict,
                goals: list[dict],
                goal_results: list[dict],
@@ -1306,7 +1289,7 @@ def build_html(entries: list[dict], phase_info: dict,
         """
         size = 64
         r = 25
-        stroke_w = 18
+        stroke_w = 9
         cx = cy = size / 2
 
         total = sum(values) if values else 0
@@ -1326,7 +1309,6 @@ def build_html(entries: list[dict], phase_info: dict,
 
         start_angle = 0
         for value, color in zip(values, colors):
-            color = _lighten_hex(color, 0.5)
             sweep_angle = value / total * 360
             if sweep_angle <= 0:
                 continue
