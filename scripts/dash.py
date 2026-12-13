@@ -2103,6 +2103,10 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         gap: 4px;
     }}
+    .view-group {{
+        display: inline-flex;
+        gap: 4px;
+    }}
 
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
@@ -3498,9 +3502,11 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="section">
         <div class="agents-label">
             <span class="agents-title">🤖 Agents</span>
-            <button class="view-btn" id="view-agents-large" title="Large view">🖼️</button>
-            <button class="view-btn" id="view-agents-medium" title="Medium view">📋</button>
-            <button class="view-btn" id="view-agents-list" title="List view">📄</button>
+            <div class="view-group">
+                <button class="view-btn" id="view-agents-large" title="Large view">🖼️</button>
+                <button class="view-btn" id="view-agents-medium" title="Medium view">📋</button>
+                <button class="view-btn" id="view-agents-list" title="List view">📄</button>
+            </div>
             <div class="sort-group">
                 <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
                 <button class="sort-btn" id="sort-agents-high" title="Highest">🔼</button>
