@@ -1757,11 +1757,6 @@ def build_html(entries: list[dict], phase_info: dict,
         display: block;
         transition: transform 0.2s ease;
     }}
-    .refresh-toast-emoji svg {{
-        width: 24px;
-        height: 24px;
-        display: block;
-    }}
     .emoji-char {{ display: none; }}
     .pwa-install-btn {{
         position: fixed;
@@ -1856,78 +1851,9 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 1.2rem;
         flex-shrink: 0;
     }}
-    /* Refresh toast — self-closing popup shown after page reload */
-    .refresh-toast {{
-        padding: 6px 12px;
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        box-shadow: var(--shadow-hover);
-        color: var(--text);
-        font-size: 0.85rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        opacity: 0;
-        pointer-events: none;
-        white-space: nowrap;
-        overflow: hidden;
-        transition: opacity 0.2s;
-        flex-shrink: 0;
-    }}
-    .refresh-toast-emoji {{
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.25rem;
-        height: 1.25rem;
-        flex-shrink: 0;
-        transform-origin: 50% 50%;
-    }}
-    .refresh-toast-emoji svg {{
-        width: 1.25rem;
-        height: 1.25rem;
-        display: block;
-    }}
-    .refresh-toast-emoji.spinning svg {{
-        animation: spin 8s linear infinite, draw 1.5s ease-in-out infinite;
-    }}
-    .emoji-char {{
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }}
-    /* Show: appear instantly, no fade */
-    .refresh-toast.show {{
-        opacity: 1;
-    }}
-    /* Hide: disappear instantly, no fade */
-    .refresh-toast.hide {{
-        opacity: 0;
-        width: 0;
-        min-width: 0;
-        padding: 0;
-        gap: 0;
-        overflow: hidden;
-    }}
-    /* On small screens, hide text and show only emoji at nav emoji size */
-    @media (max-width: 640px) {{
-        #refresh-toast-text {{
-            display: none;
-        }}
-        .refresh-toast-emoji {{
-            font-size: 16.5px;
-            width: 16.5px;
-            height: 16.5px;
-        }}
-        .refresh-toast {{
-            padding: 5px;
-            gap: 0;
-        }}
+    /* Reload icon active state — spins like Firefox reload button during reload */
+    .refresh-icon.refreshing {{
+        animation: spin 1.2s linear infinite;
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 6px 9px; }}
@@ -3420,10 +3346,6 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="nav-right">
-            <div class="refresh-toast" id="refresh-toast">
-                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M9 15L12 21L15 15Z" fill="#3b82f6" stroke="none"/></svg></span>
-                <span id="refresh-toast-text">Reloading</span>
-            </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:block;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <div class="msg-panel" id="msg-panel">
@@ -3448,31 +3370,6 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
     </nav>
-
-    <!-- Show "Reloaded" toast if this page load follows a reload -->
-    <script>
-    (function(){{
-        try {{
-            if (sessionStorage.getItem('dash_reload_done') === '1') {{
-                sessionStorage.removeItem('dash_reload_done');
-                var toast = document.getElementById('refresh-toast');
-                var text = document.getElementById('refresh-toast-text');
-                var emoji = document.querySelector('.refresh-toast-emoji');
-                if (toast && text && emoji) {{
-                    emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-                    text.textContent = 'Reloaded';
-                    toast.classList.remove('hide');
-                    toast.classList.add('show');
-                    setTimeout(function(){{
-                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M9 15L12 21L15 15Z" fill="#3b82f6" stroke="none"/></svg>';
-                        toast.classList.remove('show');
-                        toast.classList.add('hide');
-                    }}, 4000);
-                }}
-            }}
-        }} catch(e) {{}}
-    }})();
-    </script>
 
     <!-- PWA install button (first load only) -->
     <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install app">
@@ -4380,7 +4277,6 @@ window.dashFeatures = {{
     togglePhasePanel: typeof togglePhasePanel === 'function',
     toggleLogChanges: typeof toggleLogChanges === 'function',
     toggleStatDetail: typeof toggleStatDetail === 'function',
-    showRefreshToast: typeof showRefreshToast === 'function',
     sortGoalPanels: typeof sortGoalPanels === 'function',
 }};
 console.log('[dash] Feature health check:', window.dashFeatures);
@@ -4536,23 +4432,11 @@ function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
     sessionStorage.setItem('dash_reload_done', '1');
-    showRefreshToast('Reloading');
+    var icon = document.querySelector('.refresh-icon');
+    if (icon) icon.classList.add('refreshing');
     setTimeout(() => {{
         location.reload();
     }}, 2000);
-}}
-
-function showRefreshToast(msg) {{
-    var toast = document.getElementById('refresh-toast');
-    var text = document.getElementById('refresh-toast-text');
-    if (!toast || !text) return;
-    text.textContent = msg;
-    toast.classList.remove('hide');
-    toast.classList.add('show');
-    setTimeout(function() {{
-        toast.classList.remove('show');
-        toast.classList.add('hide');
-    }}, 4000);
 }}
 
 // Chart panel toggle — click header to expand/collapse chart content
