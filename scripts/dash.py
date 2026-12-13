@@ -2135,8 +2135,7 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 1.06rem;
         font-weight: 700;
         color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
+        letter-spacing: 0.05em;
         margin-bottom: 8px;
         display: flex;
         align-items: center;
