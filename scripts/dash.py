@@ -1893,14 +1893,21 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-shrink: 0;
     }}
     .refresh-toast-emoji {{
-        animation: spin 8s linear infinite;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 0.89rem;
-        height: 0.89rem;
+        width: 1.25rem;
+        height: 1.25rem;
         flex-shrink: 0;
         transform-origin: 50% 50%;
+    }}
+    .refresh-toast-emoji svg {{
+        width: 1.25rem;
+        height: 1.25rem;
+        display: block;
+    }}
+    .refresh-toast-emoji.spinning svg {{
+        animation: spin 8s linear infinite, draw 1.5s ease-in-out infinite;
     }}
     .emoji-char {{
         width: 100%;
@@ -3393,7 +3400,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="nav-right">
             <div class="refresh-toast" id="refresh-toast">
-                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw"/><path d="M17 4l3 3-3 3"/></svg></span>
+                <span class="refresh-toast-emoji spinning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/><path d="M17 4l3 3-3 3" class="refresh-arrow"/></svg></span>
                 <span id="refresh-toast-text">Reloading</span>
             </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
@@ -3435,13 +3442,13 @@ def build_html(entries: list[dict], phase_info: dict,
                 var emoji = document.querySelector('.refresh-toast-emoji');
                 if (toast && text && emoji) {{
                     emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-                    emoji.style.animation = 'none';
+                    emoji.classList.remove('spinning');
                     text.textContent = 'Reloaded';
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){{
                         emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/><path d="M15 5l3-3 3 3" class="refresh-arrow"/></svg>';
-                        emoji.style.animation = '';
+                        emoji.classList.add('spinning');
                     }}, 4000);
                 }}
             }}
