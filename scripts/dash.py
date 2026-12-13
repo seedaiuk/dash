@@ -1529,9 +1529,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:{agent_color}12; color:{agent_color};">
-                    {agent_icon} {agent_display_name}
-                </div>
+                <div class="agent-label">{agent_icon} {agent_display_name}</div>
                 <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
             </div>
 
@@ -2214,10 +2212,28 @@ def build_html(entries: list[dict], phase_info: dict,
     .goals-grid.view-list {{ grid-template-columns: repeat(2, 1fr); gap: 6px; }}
     .goal-panel.view-list {{
         display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: 10px;
         padding: 6px 12px;
+    }}
+    .goal-panel.view-list .panel-header {{
+        width: 100%;
+        margin-bottom: 10px;
+    }}
+    .goal-panel.view-list .ring-strip {{
         flex-direction: row;
+        gap: 10px;
+        padding: 8px 0;
+    }}
+    .goal-panel.view-list .ring-side {{ width: auto; }}
+    .goal-panel.view-list .side-stats {{
+        flex-direction: row;
+        gap: 12px;
+        align-items: center;
+    }}
+    .goal-panel.view-list .side-stats .stat-item.half {{
+        width: auto;
+        text-align: center;
     }}
     .goal-panel.view-list .prob-ring svg {{ width: 50px !important; height: 50px !important; }}
     .goal-panel.view-list .prob-ring .ring-text {{ font-size: 12px !important; }}
@@ -2246,17 +2262,20 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 14px;
+        padding: 10px 16px;
+        margin-bottom: 16px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        border-radius: 12px 12px 0 0;
     }}
-    .agent-chip {{
-        display: inline-flex;
+    .agent-label {{
+        display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px;
-        border-radius: 12px;
         font-size: 1rem;
         font-weight: 800;
         letter-spacing: -0.01em;
+        color: var(--text);
     }}
     .panel-actions {{
         display: flex;
