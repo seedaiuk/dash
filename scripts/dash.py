@@ -1296,7 +1296,7 @@ def build_html(entries: list[dict], phase_info: dict,
         if total == 0 or not values:
             return (
                 f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-                f'style="display:block;margin:0 auto;">'
+                f'style="display:block;margin:0 auto 0 auto;">'
                 f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var(--svg-ring-bg)" '
                 f'stroke-width="{stroke_w}" fill="none"/>'
                 f'</svg>'
@@ -1328,7 +1328,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
         return (
             f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-            f'style="display:block;margin:0 auto;">'
+            f'style="display:block;margin:0 auto 0 auto;">'
             f'{"".join(parts)}'
             f'</svg>'
         )
