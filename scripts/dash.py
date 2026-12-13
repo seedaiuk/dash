@@ -3341,7 +3341,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M15 18L12 21L9 18Z" fill="#3b82f6" stroke="none"/></svg></span>
             </div>
             <div class="nav-title">
-                <div class="nav-title-main">7Agent > <span style="color:var(--accent);">Darren</span></div>
+                <div class="nav-title-main">7Agent <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
