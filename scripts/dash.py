@@ -1416,7 +1416,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
         f'{build_friction_svg(_d["avgFriction"])}'
-        f'<h2 class="stat-label">Avg Friction</h2>'
+        f'<h2 class="stat-label">Friction</h2>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
         f'<div class="stat-detail-body">Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.</div>'
