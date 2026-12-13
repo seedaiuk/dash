@@ -1756,22 +1756,6 @@ def build_html(entries: list[dict], phase_info: dict,
         display: block;
         transition: transform 0.2s ease;
     }}
-    .nav-refresh.spinning svg {{
-        animation: spin 8s linear infinite, draw 1.5s ease-in-out infinite;
-    }}
-    @keyframes draw {{
-        0% {{ stroke-dashoffset: 56.5; }}
-        50% {{ stroke-dashoffset: 0; }}
-        100% {{ stroke-dashoffset: 56.5; }}
-    }}
-    .refresh-arrow {{
-        animation: pulse 1.5s ease-in-out infinite;
-        transform-origin: center;
-    }}
-    @keyframes pulse {{
-        0%, 100% {{ transform: scale(1); opacity: 1; }}
-        50% {{ transform: scale(1.4); opacity: 0.5; }}
-    }}
     .refresh-toast-emoji svg {{
         width: 20px;
         height: 20px;
@@ -3408,7 +3392,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="nav-right">
             <div class="refresh-toast" id="refresh-toast">
-                <span class="refresh-toast-emoji spinning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/><path d="M17 4l3 3-3 3" class="refresh-arrow"/></svg></span>
+                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M17 4l3 3-3 3"/></svg></span>
                 <span id="refresh-toast-text">Reloading</span>
             </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
@@ -3432,8 +3416,8 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
-                    <circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/>
-                    <path d="M15 5l3-3 3 3" class="refresh-arrow"/>
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M15 5l3-3 3 3"/>
                 </svg>
             </div>
         </div>
@@ -3450,13 +3434,11 @@ def build_html(entries: list[dict], phase_info: dict,
                 var emoji = document.querySelector('.refresh-toast-emoji');
                 if (toast && text && emoji) {{
                     emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-                    emoji.classList.remove('spinning');
                     text.textContent = 'Reloaded';
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){{
-                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/><path d="M15 5l3-3 3 3" class="refresh-arrow"/></svg>';
-                        emoji.classList.add('spinning');
+                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M17 4l3 3-3 3"/></svg>';
                         toast.classList.remove('show');
                         toast.classList.add('hide');
                     }}, 4000);
@@ -4529,9 +4511,6 @@ function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
     sessionStorage.setItem('dash_reload_done', '1');
-    var navRefresh = document.querySelector('.nav-refresh');
-    var navRefresh = document.querySelector('.nav-refresh');
-    if (navRefresh) navRefresh.classList.add('spinning');
     showRefreshToast('Reloading');
     setTimeout(() => {{
         location.reload();
