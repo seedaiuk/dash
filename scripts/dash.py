@@ -1700,7 +1700,7 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 8px;
         flex-shrink: 0;
     }}
-    .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; }}
+    .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; margin-bottom: 10px; }}
     .nav-title-main span {{ color: var(--accent); }}
     .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 1; }}
     .nav-theme {{
