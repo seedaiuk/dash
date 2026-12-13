@@ -2140,8 +2140,11 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-bottom: 8px;
         display: flex;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: space-between;
         gap: 8px;
+    }}
+    .agents-label .view-group {{
+        margin-left: auto;
     }}
     .agents-label .agents-title {{
         text-align: left;
