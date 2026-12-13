@@ -1749,6 +1749,7 @@ def build_html(entries: list[dict], phase_info: dict,
         justify-content: center;
         border-radius: 8px;
         background: rgba(16, 185, 129, 0.1);
+        margin-right: 4px;
     }}
     .nav-refresh svg {{
         width: 24px;
