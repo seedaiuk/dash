@@ -3878,9 +3878,11 @@ function renderLiveStats() {{
         var inner = '';
         if (c.html) {{
             inner += c.html;
-            // Entries card: number goes inside the donut. Success Rate card:
-            // percentage is already inside the SVG ring — don't duplicate it.
-            if (c.label !== 'Success Rate' && c.label !== 'Entries') {{
+            // Entries card: number goes inside the donut. Success Rate / Avg
+            // Friction cards: value is already inside the SVG ring —
+            // don't duplicate it.
+            if (c.label !== 'Success Rate' && c.label !== 'Entries'
+                && c.label !== 'Avg Friction') {{
                 inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
             }}
         }} else {{
