@@ -630,6 +630,13 @@
         display: inline-flex;
         gap: 4px;
     }
+    .agents-group-divider {
+        width: 1px;
+        height: 20px;
+        background: var(--border);
+        margin: 0 8px;
+        align-self: center;
+    }
 
     /* Goal panels grid */
     .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; visibility: hidden; }
@@ -1792,16 +1799,16 @@
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
-                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><circle cx="12" cy="12" r="9"/></svg></span>
+                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg></span>
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>10:19</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>10:21</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
             <div class="refresh-toast" id="refresh-toast">
-                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg></span>
+                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg></span>
                 <span id="refresh-toast-text">Reloading</span>
             </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
@@ -1820,12 +1827,12 @@
             </button>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
             <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79"/></svg>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-sun" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79" fill="#ffffff" stroke="none"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-sun" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
-                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="9" fill="currentColor" />
                 </svg>
             </div>
         </div>
@@ -1846,7 +1853,7 @@
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){
-                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /></svg>';
+                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" /></svg>';
                         toast.classList.remove('show');
                         toast.classList.add('hide');
                     }, 4000);
@@ -2079,6 +2086,7 @@
                     </svg>
                 </button>
             </div>
+            <div class="agents-group-divider"></div>
             <div class="sort-group">
                 <button class="sort-btn" id="sort-agents-low" title="Lowest">
                     <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
