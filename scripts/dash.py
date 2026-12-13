@@ -337,6 +337,15 @@ LOGS = VAULT / "logs"
 GOALS_FILE = PROJECT_ROOT.parent / "SeedAI" / "darren" / "docs" / "goals.md"
 LOGO_FILE = PROJECT_ROOT / "media" / "logo.png"
 APPLE_TOUCH_ICON_FILE = PROJECT_ROOT / "media" / "apple-touch-icon.png"
+
+# Phase transition state — cached weekly so the intensive full-vault scan
+# doesn't run on every ingestion cycle.
+PHASE_STATE_FILE = PROJECT_ROOT / ".phase_transition_state.json"
+PHASE_WEEKLY_GATE_DAYS = 7
+
+# Phase boundary dates (Europe/London)
+PHASE_0_TO_1 = datetime(2026, 3, 1, tzinfo=ZoneInfo("Europe/London"))
+PHASE_1_TO_2 = datetime(2026, 9, 1, tzinfo=ZoneInfo("Europe/London"))
 FAVICON_FILE = PROJECT_ROOT / "media" / "favicon.ico"
 # Predictive model constants from predictive.md
 GLOBAL_BASELINE_FAILURE = 0.16
@@ -461,9 +470,10 @@ def load_goals() -> list[dict]:
 # Vault loading
 # ---------------------------------------------------------------------------
 
-def load_entries() -> list[dict]:
+def load_entries(cutoff_days: int | None = DISPLAY_CUTOFF_DAYS) -> list[dict]:
     entries: list[dict] = []
-    cutoff = datetime.now(ZoneInfo("Europe/London")) - timedelta(days=DISPLAY_CUTOFF_DAYS)
+    if cutoff_days is not None:
+        cutoff = datetime.now(ZoneInfo("Europe/London")) - timedelta(days=cutoff_days)
     for f in LOGS.rglob("*.md"):
         try:
             text = f.read_text(encoding="utf-8", errors="replace")
@@ -485,7 +495,7 @@ def load_entries() -> list[dict]:
             dt = datetime.strptime(dt_str, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/London"))
         except Exception:
             continue
-        if dt < cutoff:
+        if cutoff_days is not None and dt < cutoff:
             continue
         entries.append({
             "datetime": dt,
@@ -873,68 +883,99 @@ def _log_tree_html(tree: dict) -> str:
 # Phase transition detection from vault log entries
 # ---------------------------------------------------------------------------
 
+def _load_phase_state() -> list[dict] | None:
+    """Load cached phase transitions if computed within the weekly gate."""
+    try:
+        if not PHASE_STATE_FILE.exists():
+            return None
+        state = json.loads(PHASE_STATE_FILE.read_text(encoding="utf-8"))
+        last_computed = datetime.fromisoformat(state["last_computed"])
+        if datetime.now(ZoneInfo("Europe/London")) - last_computed < timedelta(days=PHASE_WEEKLY_GATE_DAYS):
+            return state["transitions"]
+    except Exception:
+        pass
+    return None
+
+
+def _save_phase_state(transitions: list[dict]) -> None:
+    """Save phase transitions with timestamp for weekly gating."""
+    try:
+        state = {
+            "last_computed": datetime.now(ZoneInfo("Europe/London")).isoformat(),
+            "transitions": transitions,
+        }
+        PHASE_STATE_FILE.write_text(json.dumps(state, indent=2, default=str), encoding="utf-8")
+    except Exception as exc:
+        print(f"  Warning: could not save phase transition state: {exc}")
+
+
+def _assign_phase(dt: datetime, entry: dict) -> str:
+    """Assign a phase name to an entry based on date and decompression markers.
+
+    Date-based boundaries:
+      - Phase 0: before March 2026
+      - Phase 1: March 2026 to September 2026
+      - Phase 2: September 2026 onwards
+      - Post-Phase-2: after decompression detected (Temporal agent or
+        decompression event)
+    """
+    event_lower = entry.get("event", "").lower()
+    node_lower = entry.get("agent_node", "").lower()
+
+    # Decompression (Temporal agent or decompression event) ends Phase 2
+    is_decompression = (
+        "temporal" in node_lower or
+        "decompression" in event_lower
+    )
+    if is_decompression and dt >= PHASE_1_TO_2:
+        return "Post-Phase-2"
+
+    if dt < PHASE_0_TO_1:
+        return "Phase 0"
+    elif dt < PHASE_1_TO_2:
+        return "Phase 1"
+    else:
+        return "Phase 2"
+
+
 def compute_phase_transitions(entries: list[dict]) -> list[dict]:
     """Detect phase transitions from vault log entries.
 
-    Scans entries from Agent 7/Epochs, Agent 0/Phase Transition, and any entry
-    with 'Phase' in the event text. Orders by datetime and detects when the
-    phase changes from one entry to the next, following the seedai predictive
-    model's phase-tracking rules (Agent 7/Epochs = macro-timeline progression,
-    Agent 0/Phase Transition = structural shifts between operating eras).
+    Uses date-based phase boundaries:
+      - Phase 0: before March 2026
+      - Phase 1: March 2026 to September 2026
+      - Phase 2: September 2026 onwards
+      - Post-Phase-2: after decompression detected (Temporal agent or
+        decompression event)
+
+    Scans all entries passed in (no date cutoff — caller is responsible for
+    passing the full vault when needed).
     """
-    phase_keywords = ['phase', 'decompression', 'liminal', 'epoch', 'transition']
+    # Sort entries by datetime
+    sorted_entries = sorted(entries, key=lambda e: e["datetime"])
 
-    phase_entries = []
-    for e in entries:
-        event_lower = e.get("event", "").lower()
-        node_lower = e.get("agent_node", "").lower()
-
-        # Include entries from phase-related nodes or with phase keywords
-        if ("epochs" in node_lower or "phase transition" in node_lower
-                or any(kw in event_lower for kw in phase_keywords)):
-            # Extract phase name from event text
-            phase_match = re.search(r"Phase\s+(\d+)", e.get("event", ""), re.I)
-            if phase_match:
-                phase_name = f"Phase {phase_match.group(1)}"
-            elif "decompression" in event_lower:
-                phase_name = "Decompression"
-            elif "liminal" in event_lower:
-                phase_name = "Liminal"
-            elif "epoch" in event_lower:
-                phase_name = "Epoch Transition"
-            else:
-                phase_name = e.get("event", "")[:50]
-
-            phase_entries.append({
-                "datetime": e.get("datetime", ""),
-                "date": e.get("date", ""),
-                "agent_name": e.get("agent_name", ""),
-                "agent_node": e.get("agent_node", ""),
-                "event": e.get("event", ""),
-                "phase_name": phase_name,
-                "file": e.get("file", ""),
-            })
-
-    phase_entries.sort(key=lambda x: x["datetime"])
-
-    # Detect transitions — when phase changes from one entry to the next
     transitions = []
     prev_phase = None
-    for entry in phase_entries:
-        if prev_phase is not None and entry["phase_name"] != prev_phase:
-            # Skip transitions involving Phase 2: Load Test
-            if "Phase 2" in prev_phase or "Phase 2" in entry["phase_name"]:
-                prev_phase = entry["phase_name"]
+    for entry in sorted_entries:
+        dt_val = entry.get("datetime", "")
+        if isinstance(dt_val, str):
+            try:
+                dt_val = datetime.strptime(dt_val, "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("Europe/London"))
+            except Exception:
                 continue
+
+        phase = _assign_phase(dt_val, entry)
+
+        if prev_phase is not None and phase != prev_phase:
             transitions.append({
-                "date": entry["date"],
-                "datetime": entry["datetime"],
+                "date": entry.get("date", ""),
+                "datetime": entry.get("datetime", ""),
                 "from_phase": prev_phase,
-                "to_phase": entry["phase_name"],
-                "event": entry["event"],
-                "agent_node": entry["agent_node"],
+                "to_phase": phase,
+                "event": entry.get("event", ""),
+                "agent_node": entry.get("agent_node", ""),
             })
-        prev_phase = entry["phase_name"]
+        prev_phase = phase
 
     return transitions
 
@@ -4323,8 +4364,17 @@ def main() -> None:
         print(f"WARNING: {FORECAST_SRC} not found — Forecast panel will be empty")
 
     # Compute phase transitions from vault log entries
-    transitions = compute_phase_transitions(entries)
-    print(f"Phase transitions detected: {len(transitions)}")
+    # Gated to once per week — intensive full-vault scan, results cached.
+    cached = _load_phase_state()
+    if cached is not None:
+        transitions = cached
+        print(f"Phase transitions loaded from weekly cache ({len(transitions)} transitions)")
+    else:
+        all_entries = load_entries(cutoff_days=None)
+        print(f"Loaded {len(all_entries)} vault entries for phase transition scan")
+        transitions = compute_phase_transitions(all_entries)
+        print(f"Phase transitions detected: {len(transitions)}")
+        _save_phase_state(transitions)
 
     html = build_html(entries, phase_info, goals, goal_results, now,
                       forecast_html=forecast_html,

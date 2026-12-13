@@ -1,0 +1,37 @@
+{
+  "last_computed": "2026-12-13T01:28:11.245442+00:00",
+  "transitions": [
+    {
+      "date": "2026-03-03",
+      "datetime": "2026-03-03 00:00:00+00:00",
+      "from_phase": "Phase 0",
+      "to_phase": "Phase 1",
+      "event": "Full moon 11:38am",
+      "agent_node": "Procurement"
+    },
+    {
+      "date": "2026-09-01",
+      "datetime": "2026-09-01 03:43:00+01:00",
+      "from_phase": "Phase 1",
+      "to_phase": "Phase 2",
+      "event": "YouTube: MODERN WARFARE 4 Campaign Finally Feels Like Call of Duty Again...",
+      "agent_node": "Entertainment"
+    },
+    {
+      "date": "2026-11-22",
+      "datetime": "2026-11-22 19:57:00+00:00",
+      "from_phase": "Phase 2",
+      "to_phase": "Post-Phase-2",
+      "event": "Decompression Start (Home Tier C)",
+      "agent_node": "Epochs"
+    },
+    {
+      "date": "2026-11-22",
+      "datetime": "2026-11-22 23:59:00+00:00",
+      "from_phase": "Post-Phase-2",
+      "to_phase": "Phase 2",
+      "event": "Daylight",
+      "agent_node": "Telemetry"
+    }
+  ]
+}
