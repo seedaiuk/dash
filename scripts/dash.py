@@ -3540,7 +3540,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </p>
 
             <!-- Phase transitions -->
-            <h4 style="margin:16px 0 8px 0;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Phase Transitions</h4>
+            <h4 style="margin:16px 0 8px 0;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">🔄 Phase Transitions</h4>
             <table>
                 <thead>
                     <tr>
