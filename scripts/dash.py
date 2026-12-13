@@ -1808,19 +1808,19 @@ def build_html(entries: list[dict], phase_info: dict,
         left: 50%;
         transform: translateX(-50%) translateY(-120%);
         z-index: 2000;
-        padding: 8px 15px;
-        width: 143px;
+        padding: 10px 18px;
+        width: 172px;
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 8px;
+        border-radius: 10px;
         box-shadow: var(--shadow-hover);
         color: var(--text);
-        font-size: 0.71rem;
+        font-size: 0.85rem;
         font-weight: 700;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 7px;
+        gap: 8px;
         opacity: 0;
         pointer-events: none;
         white-space: nowrap;
@@ -1831,8 +1831,8 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 0.74rem;
-        height: 0.74rem;
+        width: 0.89rem;
+        height: 0.89rem;
         flex-shrink: 0;
         transform-origin: 50% 50%;
     }}
