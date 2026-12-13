@@ -1752,7 +1752,6 @@ def build_html(entries: list[dict], phase_info: dict,
         border: 1px solid var(--border);
         color: var(--muted);
         transition: all 0.2s;
-        margin-right: 12px;
     }}
     .nav-refresh:hover {{
         background: var(--hover-bg);
