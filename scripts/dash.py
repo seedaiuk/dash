@@ -2073,9 +2073,42 @@ def build_html(entries: list[dict], phase_info: dict,
         color: #10b981;
         border-color: rgba(16, 185, 129, 0.3);
     }}
+    .view-btn {{
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }}
+    .view-btn:hover {{
+        background: var(--hover-bg);
+        color: var(--accent);
+        filter: brightness(0.75);
+        border-color: var(--accent);
+    }}
+    .view-btn.active {{
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border-color: rgba(16, 185, 129, 0.3);
+    }}
 
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
+    .goals-grid.view-medium {{ grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }}
+    .goal-panel.view-medium {{ padding: 8px; }}
+    .goal-panel.view-medium .prob-ring svg {{ width: 70px !important; height: 70px !important; }}
+    .goal-panel.view-medium .ring-text {{ font-size: 14px !important; }}
+    .goal-panel.view-medium .stat-value {{ font-size: 1.2rem !important; }}
+    .goal-panel.view-medium .stat-label {{ font-size: 0.6rem !important; }}
+    .goal-panel.view-medium .panel-body {{ padding: 6px; }}
     .goal-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -3444,6 +3477,8 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="section">
         <div class="agents-label">
             <span class="agents-title">🤖 Agents</span>
+            <button class="view-btn" id="view-agents-large" title="Large view">📐</button>
+            <button class="view-btn" id="view-agents-medium" title="Medium view">📋</button>
             <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
             <button class="sort-btn" id="sort-agents-high" title="Highest">🔼</button>
         </div>
