@@ -2006,7 +2006,7 @@ def build_html(entries: list[dict], phase_info: dict,
         min-height: 88px;
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        justify-content: flex-start;
     }}
     /* All stat panels same size as Success Rate — compact for small panel height */
     .stat-card--primary {{
