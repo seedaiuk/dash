@@ -1368,10 +1368,10 @@ def build_html(entries: list[dict], phase_info: dict,
         f'<div class="stat-detail-body">Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.</div>'
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="entries" onclick="toggleStatDetail(this)">'
-        f'<div class="stat-agent-donut" id="entries-donut" style="overflow:visible;">'
+        f'<div class="stat-agent-donut" id="entries-donut" style="overflow:visible;position:relative;">'
         f'{_default_donut_svg}'
+        f'<div class="donut-value">{_d["entries"]:,}</div>'
         f'</div>'
-        f'<div class="stat-value">{_d["entries"]:,}</div>'
         f'<h2 class="stat-label">Entries</h2>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-entries" style="display:none;">'
@@ -1965,6 +1965,24 @@ def build_html(entries: list[dict], phase_info: dict,
         overflow: visible;
         width: 64px;
         margin: 0 auto 4px auto !important;
+        position: relative;
+    }}
+    .stat-agent-donut svg {{
+        width: auto;
+        height: 48px;
+        display: block;
+        margin: 0 auto;
+    }}
+    .donut-value {{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--text);
+        pointer-events: none;
+        line-height: 1;
     }}
     .stat-card:hover {{
         background: var(--hover-bg);
@@ -3753,7 +3771,7 @@ function renderLiveStats() {{
         {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success Rate', cls: successCls(pct), html: ringSvg,
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
-          html: '<div class="stat-agent-donut" style="overflow:visible;">' + (entriesDonutSvg[livePeriod] || '') + '</div>' }},
+          html: '<div class="stat-agent-donut" style="overflow:visible;position:relative;">' + (entriesDonutSvg[livePeriod] || '') + '<div class="donut-value">' + d.entries.toLocaleString() + '</div></div>' }},
         {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }}
     ];
     // Build all card HTML first, then assign in one operation so the grid
@@ -3774,9 +3792,9 @@ function renderLiveStats() {{
         var inner = '';
         if (c.html) {{
             inner += c.html;
-            // Entries card: number goes below the donut. Success Rate card:
+            // Entries card: number goes inside the donut. Success Rate card:
             // percentage is already inside the SVG ring — don't duplicate it.
-            if (c.label !== 'Success Rate') {{
+            if (c.label !== 'Success Rate' && c.label !== 'Entries') {{
                 inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
             }}
         }} else {{
