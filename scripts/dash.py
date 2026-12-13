@@ -1669,9 +1669,9 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 8px;
         flex-shrink: 0;
     }}
-    .nav-title-main {{ font-size: 1.15rem; font-weight: 800; color: var(--text); white-space: nowrap; }}
+    .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; }}
     .nav-title-main span {{ color: var(--accent); }}
-    .nav-title-sub {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
+    .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
     .nav-theme {{
         cursor: pointer;
         width: 33px;
@@ -1825,7 +1825,7 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-shrink: 0;
     }}
     .refresh-toast-emoji {{
-        animation: spin 2.67s linear infinite;
+        animation: spin 8s linear infinite;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1866,9 +1866,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 6px 9px; }}
-        .nav-title-main {{ font-size: 1rem; }}
+        .nav-title-main {{ font-size: 0.8rem; }}
         .logo-img {{ width: 36px; height: 36px; border-radius: 10px; }}
-        .build-tz {{ font-size: 0.65rem; }}
+        .build-tz {{ font-size: 0.58rem; }}
     }}
     .logo-wrap {{
         position: relative;
@@ -1899,19 +1899,10 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
-    .logo-wrap:hover .logo-refresh .refresh-emoji {{
-        animation: spin 8s linear infinite;
-    }}
+    .logo-wrap:hover .logo-img {{ opacity: 0; }}
+    .logo-wrap:hover .logo-refresh {{ display: flex; }}
     .logo-wrap:active .logo-img {{ opacity: 0; }}
     .logo-wrap:active .logo-refresh {{ display: flex; }}
-    .logo-wrap:active .logo-refresh .refresh-emoji {{
-        animation: spin 8s linear infinite;
-    }}
-    .logo-wrap.spinning .logo-img {{ opacity: 0; }}
-    .logo-wrap.spinning .logo-refresh {{ display: flex; }}
-    .logo-wrap.spinning .logo-refresh .refresh-emoji {{
-        animation: spin 8s linear infinite;
-    }}
     .btn-refresh {{
         margin-left: 14px;
         background: var(--card);
@@ -4296,9 +4287,8 @@ function refreshDashboard() {{
     sessionStorage.setItem('dash_scroll', window.scrollY);
     sessionStorage.setItem('dash_reload_done', '1');
     var navRefresh = document.querySelector('.nav-refresh');
-    var logoWrap = document.querySelector('.logo-wrap');
+    var navRefresh = document.querySelector('.nav-refresh');
     if (navRefresh) navRefresh.classList.add('spinning');
-    if (logoWrap) logoWrap.classList.add('spinning');
     showRefreshToast('Reloading');
     setTimeout(() => {{
         location.reload();
