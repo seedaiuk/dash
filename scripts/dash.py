@@ -1705,7 +1705,9 @@ def build_html(entries: list[dict], phase_info: dict,
     .refresh-emoji {{
         display: inline-block;
     }}
-    .nav-refresh:hover .refresh-emoji {{
+    .nav-refresh:hover .refresh-emoji,
+    .nav-refresh:active .refresh-emoji,
+    .nav-refresh.spinning .refresh-emoji {{
         animation: spin 8s linear infinite;
     }}
     .pwa-install-btn {{
@@ -1803,13 +1805,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* Refresh toast — self-closing popup shown after page reload */
     .refresh-toast {{
-        position: fixed;
-        top: 8px;
-        left: 50%;
-        transform: translateX(-50%) translateY(-120%);
-        z-index: 2000;
-        padding: 10px 18px;
-        width: 172px;
+        padding: 6px 12px;
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 10px;
@@ -1820,11 +1816,13 @@ def build_html(entries: list[dict], phase_info: dict,
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 6px;
         opacity: 0;
         pointer-events: none;
         white-space: nowrap;
         overflow: hidden;
+        transition: opacity 0.2s;
+        flex-shrink: 0;
     }}
     .refresh-toast-emoji {{
         animation: spin 2.67s linear infinite;
@@ -1845,13 +1843,26 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* Show: appear instantly, no fade */
     .refresh-toast.show {{
-        transform: translateX(-50%) translateY(0);
         opacity: 1;
     }}
     /* Hide: disappear instantly, no fade */
     .refresh-toast.hide {{
-        transform: translateX(-50%) translateY(-120%);
         opacity: 0;
+    }}
+    /* On small screens, hide text and show only emoji at nav emoji size */
+    @media (max-width: 640px) {{
+        #refresh-toast-text {{
+            display: none;
+        }}
+        .refresh-toast-emoji {{
+            font-size: 16.5px;
+            width: 16.5px;
+            height: 16.5px;
+        }}
+        .refresh-toast {{
+            padding: 5px;
+            gap: 0;
+        }}
     }}
     @media (max-width: 640px){{
         .top-nav {{ padding: 6px 9px; }}
@@ -1889,6 +1900,16 @@ def build_html(entries: list[dict], phase_info: dict,
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
     .logo-wrap:hover .logo-refresh .refresh-emoji {{
+        animation: spin 8s linear infinite;
+    }}
+    .logo-wrap:active .logo-img {{ opacity: 0; }}
+    .logo-wrap:active .logo-refresh {{ display: flex; }}
+    .logo-wrap:active .logo-refresh .refresh-emoji {{
+        animation: spin 8s linear infinite;
+    }}
+    .logo-wrap.spinning .logo-img {{ opacity: 0; }}
+    .logo-wrap.spinning .logo-refresh {{ display: flex; }}
+    .logo-wrap.spinning .logo-refresh .refresh-emoji {{
         animation: spin 8s linear infinite;
     }}
     .btn-refresh {{
@@ -3179,6 +3200,10 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="nav-right">
+            <div class="refresh-toast" id="refresh-toast">
+                <span class="refresh-toast-emoji"><span class="emoji-char">🔄</span></span>
+                <span id="refresh-toast-text">Reloading</span>
+            </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
                 💬
                 <div class="msg-panel" id="msg-panel">
@@ -3198,12 +3223,6 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
         </div>
     </nav>
-
-    <!-- Refresh toast — self-closing notification shown after page reload -->
-    <div class="refresh-toast" id="refresh-toast">
-        <span class="refresh-toast-emoji"><span class="emoji-char">🔄</span></span>
-        <span id="refresh-toast-text">Reloading</span>
-    </div>
 
     <!-- Show "Reloaded" toast if this page load follows a reload -->
     <script>
@@ -4158,6 +4177,10 @@ function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
     sessionStorage.setItem('dash_reload_done', '1');
+    var navRefresh = document.querySelector('.nav-refresh');
+    var logoWrap = document.querySelector('.logo-wrap');
+    if (navRefresh) navRefresh.classList.add('spinning');
+    if (logoWrap) logoWrap.classList.add('spinning');
     showRefreshToast('Reloading');
     setTimeout(() => {{
         location.reload();
