@@ -1727,8 +1727,6 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 16.5px;
-        line-height: 1;
         border-radius: 8px;
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
@@ -1737,6 +1735,11 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-theme:hover {{
         background: rgba(16, 185, 129, 0.2);
     }}
+    .nav-theme svg {{
+        width: 20px;
+        height: 20px;
+        display: block;
+    }}
     .nav-refresh {{
         cursor: pointer;
         width: 33px;
@@ -1744,20 +1747,28 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 16.5px;
-        line-height: 1;
         border-radius: 8px;
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
     }}
-    .refresh-emoji {{
-        display: inline-block;
+    .nav-refresh svg {{
+        width: 20px;
+        height: 20px;
+        display: block;
+        transition: transform 0.2s ease;
     }}
-    .nav-refresh:hover .refresh-emoji,
-    .nav-refresh:active .refresh-emoji,
-    .nav-refresh.spinning .refresh-emoji {{
-        animation: spin 8s linear infinite;
+    .nav-refresh.spinning svg {{
+        animation: spin 8s linear infinite, draw 1s ease-in-out infinite alternate;
     }}
+    @keyframes draw {{
+        0% {{ stroke-dashoffset: 56; }}
+        100% {{ stroke-dashoffset: 0; }}
+    }}
+    .refresh-toast-emoji svg {{
+        width: 20px;
+        height: 20px;
+        display: block;
+    }}
+    .emoji-char {{ display: none; }}
     .pwa-install-btn {{
         position: fixed;
         bottom: 24px;
@@ -3368,11 +3379,11 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="nav-right">
             <div class="refresh-toast" id="refresh-toast">
-                <span class="refresh-toast-emoji"><span class="emoji-char">🔄</span></span>
+                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw"/><path d="M17 4l3 3-3 3"/></svg></span>
                 <span id="refresh-toast-text">Reloading</span>
             </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
-                💬
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:block;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 <div class="msg-panel" id="msg-panel">
                     <div class="msg-panel-header">
                         <span class="msg-panel-title">System</span>
@@ -3386,8 +3397,16 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
             </button>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
-            <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">🌙</div>
-            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard"><span class="refresh-emoji">🔄</span></div>
+            <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-sun" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </div>
+            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
+                    <circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56" stroke-dashoffset="56"/>
+                    <path d="M17 4l3 3-3 3"/>
+                </svg>
+            </div>
         </div>
     </nav>
 
@@ -3401,15 +3420,13 @@ def build_html(entries: list[dict], phase_info: dict,
                 var text = document.getElementById('refresh-toast-text');
                 var emoji = document.querySelector('.refresh-toast-emoji');
                 if (toast && text && emoji) {{
-                    emoji.textContent = '✅';
+                    emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
                     emoji.style.animation = 'none';
                     text.textContent = 'Reloaded';
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){{
-                        toast.classList.remove('show');
-                        toast.classList.add('hide');
-                        emoji.textContent = '🔄';
+                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56" stroke-dashoffset="56"/><path d="M17 4l3 3-3 3"/></svg>';
                         emoji.style.animation = '';
                     }}, 4000);
                 }}
@@ -3420,12 +3437,12 @@ def build_html(entries: list[dict], phase_info: dict,
 
     <!-- PWA install button (first load only) -->
     <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install app">
-        <span style="font-size:1.1rem;">⬇️</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px;display:block;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Install App</span>
     </button>
     <!-- iOS install instructions (shown on iPhone/iPad instead of button) -->
     <div class="pwa-ios-banner" id="pwa-ios-banner" role="alert">
-        <span class="ios-icon">📱</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ios-icon" style="width:20px;height:20px;display:block;"><path d="M5 4h2a2 2 0 0 1 2 2v4a2 2 0 0 1 2 2h14a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H5a2 2 0 0 1-2-2V4z"/></svg>
         <span>Install: Safari → Share → Add to Home Screen</span>
     </div>
 
@@ -3435,18 +3452,18 @@ def build_html(entries: list[dict], phase_info: dict,
             var themeEl = document.getElementById('nav-theme');
             var root = document.documentElement;
 
-            function emojiFor(theme) {{
-                return theme === 'light' ? '☀️' : '🌙';
-            }}
-            function oppositeEmoji(theme) {{
-                return theme === 'light' ? '🌙' : '☀️';
-            }}
+            function sunEl() {{ return themeEl.querySelector('.theme-sun'); }}
+            function moonEl() {{ return themeEl.querySelector('.theme-moon'); }}
 
             function setTheme(theme) {{
                 root.setAttribute('data-theme', theme);
                 localStorage.setItem('dashboard-theme', theme);
                 if (themeEl) {{
-                    themeEl.textContent = emojiFor(theme);
+                    var isLight = theme === 'light';
+                    sunEl().style.display = isLight ? 'block' : 'none';
+                    moonEl().style.display = isLight ? 'none' : 'block';
+                    themeEl.style.color = isLight ? '#f59e0b' : '#10b981';
+                    themeEl.style.background = isLight ? 'rgba(245, 158, 11, 0.1)' : 'rgba(16, 185, 129, 0.1)';
                 }}
             }}
 
@@ -3458,11 +3475,15 @@ def build_html(entries: list[dict], phase_info: dict,
             if (themeEl) {{
                 themeEl.addEventListener('mouseenter', function(){{
                     var current = root.getAttribute('data-theme') || 'dark';
-                    themeEl.textContent = oppositeEmoji(current);
+                    var isLight = current === 'light';
+                    sunEl().style.display = isLight ? 'none' : 'block';
+                    moonEl().style.display = isLight ? 'block' : 'none';
                 }});
                 themeEl.addEventListener('mouseleave', function(){{
                     var current = root.getAttribute('data-theme') || 'dark';
-                    themeEl.textContent = emojiFor(current);
+                    var isLight = current === 'light';
+                    sunEl().style.display = isLight ? 'block' : 'none';
+                    moonEl().style.display = isLight ? 'none' : 'block';
                 }});
                 themeEl.addEventListener('click', toggleTheme);
             }}
