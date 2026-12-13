@@ -1741,6 +1741,8 @@ def build_html(entries: list[dict], phase_info: dict,
         display: block;
     }}
     .nav-refresh {{
+        position: relative;
+        z-index: 1;
         cursor: pointer;
         width: 28px;
         height: 28px;
@@ -1757,12 +1759,12 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--hover-bg);
         color: var(--accent);
         border-color: var(--accent);
+        z-index: 2;
     }}
     .nav-refresh svg {{
         width: 24px;
         height: 24px;
         display: block;
-        transform-origin: center;
     }}
     .nav-refresh:hover svg {{
         animation: reload-spin 1.5s ease-in-out forwards;
