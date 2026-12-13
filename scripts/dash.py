@@ -3622,7 +3622,10 @@ def build_html(entries: list[dict], phase_info: dict,
             {goal_panels}
         </div>
         <script>
-        // Apply saved sort immediately to prevent flash/jump on reload
+        // Apply saved sort immediately to prevent flash/jump on reload.
+        // NOTE: do NOT reveal the grid here — the view IIFE below is the single
+        // reveal point, applied after the saved view class is set, so panels
+        // never flash in the default (large) view before medium/list takes effect.
         (function(){{
             try {{
                 var saved = sessionStorage.getItem('dash_agents_sort') || 'high';
@@ -3639,7 +3642,6 @@ def build_html(entries: list[dict], phase_info: dict,
                 document.querySelectorAll('.sort-btn').forEach(function(btn) {{ btn.classList.remove('active'); }});
                 var activeBtn = document.getElementById(saved === 'low' ? 'sort-agents-low' : 'sort-agents-high');
                 if (activeBtn) activeBtn.classList.add('active');
-                grid.style.visibility = 'visible';
             }} catch(e) {{}}
         }}());
         </script>

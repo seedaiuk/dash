@@ -1731,7 +1731,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>07:07</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>07:10</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -2558,7 +2558,10 @@
 
         </div>
         <script>
-        // Apply saved sort immediately to prevent flash/jump on reload
+        // Apply saved sort immediately to prevent flash/jump on reload.
+        // NOTE: do NOT reveal the grid here — the view IIFE below is the single
+        // reveal point, applied after the saved view class is set, so panels
+        // never flash in the default (large) view before medium/list takes effect.
         (function(){
             try {
                 var saved = sessionStorage.getItem('dash_agents_sort') || 'high';
@@ -2575,7 +2578,6 @@
                 document.querySelectorAll('.sort-btn').forEach(function(btn) { btn.classList.remove('active'); });
                 var activeBtn = document.getElementById(saved === 'low' ? 'sort-agents-low' : 'sort-agents-high');
                 if (activeBtn) activeBtn.classList.add('active');
-                grid.style.visibility = 'visible';
             } catch(e) {}
         }());
         </script>
