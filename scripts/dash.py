@@ -1714,7 +1714,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-right {{
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 12px;
         flex-shrink: 0;
     }}
     .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; margin-top: 4px; margin-bottom: 6px; }}
@@ -1750,6 +1750,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 8px;
         background: rgba(16, 185, 129, 0.1);
         margin-right: 4px;
+        margin-left: 4px;
     }}
     .nav-refresh svg {{
         width: 24px;
