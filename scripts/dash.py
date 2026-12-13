@@ -3516,7 +3516,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="chart-toggle" onclick="togglePhasePanel()">
             <span class="chart-icon">ℹ️</span>
             <span class="chart-label">Phases</span>
-            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();">⚙️<span class="regen-text">Regen</span></button>
+            <button class="regen-btn" id="phase-regen-btn" title="Regenerate phase transition data from vault logs (once daily, ~11pm)" onclick="event.stopPropagation();"><span class="regen-emoji" style="font-size:125%;">⚙️</span><span class="regen-text">Regen</span></button>
             <span class="chart-arrow" id="phase-arrow">▼</span>
         </div>
         <div class="chart-content panel-content" id="phase-content">
@@ -4269,6 +4269,7 @@ function toggleChart(id) {{
             btn.classList.remove('cooldown');
             btn.title = 'Regenerate phase data';
             btn.addEventListener('click', function() {{
+                if (!confirm('Are you sure? This will restart the server and take 10 minutes to refresh.')) return;
                 sessionStorage.setItem('dash_regen_phase', '1');
                 location.reload();
             }});
