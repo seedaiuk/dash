@@ -3606,7 +3606,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="agents-label">
-            <a href="#" class="agents-icon-link" title="Agents"><svg class="agents-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="10" fill="#3b82f6" stroke="none"/><rect x="6" y="4" width="2" height="2" fill="#3b82f6" stroke="none"/><rect x="16" y="4" width="2" height="2" fill="#3b82f6" stroke="none"/><rect x="9" y="6" width="2" height="2" fill="#f59e0b" stroke="none"/><rect x="13" y="6" width="2" height="2" fill="#f59e0b" stroke="none"/><path d="M10 12 Q12 14 14 12" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg></a>
+            <a href="#" class="agents-icon-link" title="Agents"><svg class="agents-icon" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="10" fill="#3b82f6"/><rect x="6" y="4" width="2" height="2" fill="#3b82f6"/><rect x="16" y="4" width="2" height="2" fill="#3b82f6"/><rect x="9" y="6" width="2" height="2" fill="#f59e0b"/><rect x="13" y="6" width="2" height="2" fill="#f59e0b"/><path d="M10 12 Q12 14 14 12" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg></a>
             <span class="agents-title">Agents</span>
             <div class="view-group">
                 <button class="view-btn" id="view-agents-large" title="Large">
