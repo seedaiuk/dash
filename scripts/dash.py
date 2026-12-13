@@ -3503,9 +3503,9 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="agents-label">
             <span class="agents-title">🤖 Agents</span>
             <div class="view-group">
-                <button class="view-btn" id="view-agents-large" title="Large view">🖼️</button>
-                <button class="view-btn" id="view-agents-medium" title="Medium view">📋</button>
-                <button class="view-btn" id="view-agents-list" title="List view">📄</button>
+                <button class="view-btn" id="view-agents-large" title="Large">🖼️</button>
+                <button class="view-btn" id="view-agents-medium" title="Medium">📋</button>
+                <button class="view-btn" id="view-agents-list" title="List">📄</button>
             </div>
             <div class="sort-group">
                 <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
