@@ -1691,7 +1691,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-brand {{
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 6px;
         flex-shrink: 0;
     }}
     .nav-right {{
@@ -1700,9 +1700,9 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 8px;
         flex-shrink: 0;
     }}
-    .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; }}
+    .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; }}
     .nav-title-main span {{ color: var(--accent); }}
-    .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; }}
+    .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 1; }}
     .nav-theme {{
         cursor: pointer;
         width: 33px;
@@ -1914,6 +1914,7 @@ def build_html(entries: list[dict], phase_info: dict,
         box-shadow: none;
         transition: opacity 0.2s ease;
         display: block;
+        margin-top: 1px;
     }}
     .logo-refresh {{
         position: absolute;
