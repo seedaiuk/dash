@@ -2460,6 +2460,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border-collapse: collapse;
         font-size: 0.8rem;
         table-layout: auto;
+        border: 1px solid var(--border);
     }}
     .chart-content th {{
         background: var(--bg);
@@ -2469,12 +2470,12 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 8px 12px;
         text-align: left;
         font-weight: 600;
-        border-bottom: 1px solid var(--border);
+        border: 1px solid var(--border);
         white-space: nowrap;
     }}
     .chart-content td {{
         padding: 8px 12px;
-        border-bottom: 1px solid var(--border);
+        border: 1px solid var(--border);
         font-size: 0.8rem;
         white-space: nowrap;
     }}
