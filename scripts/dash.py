@@ -1681,7 +1681,7 @@ def build_html(entries: list[dict], phase_info: dict,
         z-index: 70;
         background: var(--card);
         border-bottom: 1px solid var(--border);
-        padding: 0 15px 2px 15px;
+        padding: 0 15px 1px 15px;
         display: flex;
         align-items: center;
         justify-content: space-between;
