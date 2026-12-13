@@ -1736,8 +1736,8 @@ def build_html(entries: list[dict], phase_info: dict,
         background: rgba(16, 185, 129, 0.2);
     }}
     .nav-theme svg {{
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         display: block;
     }}
     .nav-refresh {{
@@ -1751,14 +1751,14 @@ def build_html(entries: list[dict], phase_info: dict,
         background: rgba(16, 185, 129, 0.1);
     }}
     .nav-refresh svg {{
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         display: block;
         transition: transform 0.2s ease;
     }}
     .refresh-toast-emoji svg {{
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         display: block;
     }}
     .emoji-char {{ display: none; }}
@@ -1961,8 +1961,8 @@ def build_html(entries: list[dict], phase_info: dict,
         background: rgba(16, 185, 129, 0.12);
     }}
     .logo-refresh svg {{
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         display: block;
     }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
