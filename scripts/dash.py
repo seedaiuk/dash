@@ -3444,8 +3444,8 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="section">
         <div class="agents-label">
             <span class="agents-title">🤖 Agents</span>
-            <button class="sort-btn" id="sort-agents-low" title="Sort agents by lowest probability first">🔽</button>
-            <button class="sort-btn" id="sort-agents-high" title="Sort agents by highest probability first">🔼</button>
+            <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
+            <button class="sort-btn" id="sort-agents-high" title="Highest">🔼</button>
         </div>
         <div class="goals-grid" style="visibility: hidden;">
             {goal_panels}
