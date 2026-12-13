@@ -2183,7 +2183,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; visibility: hidden; }}
     .goals-grid.view-medium {{ grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 8px; }}
     .goal-panel.view-medium {{ padding: 10px 10px 13px 10px; }}
-    .goal-panel.view-medium .prob-ring svg {{ width: 88px !important; height: 88px !important; }}
+    .goal-panel.view-medium .prob-ring svg {{ width: 110px !important; height: 110px !important; }}
     .goal-panel.view-medium .ring-text {{ font-size: 25px !important; }}
     .goal-panel.view-medium .stat-value {{ font-size: 1.2rem !important; }}
     .goal-panel.view-medium .stat-label {{ font-size: 0.56rem !important; }}
