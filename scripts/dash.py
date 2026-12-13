@@ -1757,11 +1757,20 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: transform 0.2s ease;
     }}
     .nav-refresh.spinning svg {{
-        animation: spin 8s linear infinite, draw 1s ease-in-out infinite alternate;
+        animation: spin 8s linear infinite, draw 1.5s ease-in-out infinite;
     }}
     @keyframes draw {{
-        0% {{ stroke-dashoffset: 56; }}
-        100% {{ stroke-dashoffset: 0; }}
+        0% {{ stroke-dashoffset: 56.5; }}
+        50% {{ stroke-dashoffset: 0; }}
+        100% {{ stroke-dashoffset: 56.5; }}
+    }}
+    .refresh-arrow {{
+        animation: pulse 1.5s ease-in-out infinite;
+        transform-origin: center;
+    }}
+    @keyframes pulse {{
+        0%, 100% {{ transform: scale(1); opacity: 1; }}
+        50% {{ transform: scale(1.4); opacity: 0.5; }}
     }}
     .refresh-toast-emoji svg {{
         width: 20px;
@@ -3403,8 +3412,8 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
-                    <circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56" stroke-dashoffset="56"/>
-                    <path d="M17 4l3 3-3 3"/>
+                    <circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/>
+                    <path d="M15 5l3-3 3 3" class="refresh-arrow"/>
                 </svg>
             </div>
         </div>
@@ -3426,7 +3435,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){{
-                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56" stroke-dashoffset="56"/><path d="M17 4l3 3-3 3"/></svg>';
+                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/><path d="M15 5l3-3 3 3" class="refresh-arrow"/></svg>';
                         emoji.style.animation = '';
                     }}, 4000);
                 }}
