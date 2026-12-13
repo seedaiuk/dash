@@ -2140,7 +2140,7 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-bottom: 8px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
         gap: 8px;
     }}
     .agents-label .view-group {{
@@ -2212,8 +2212,8 @@ def build_html(entries: list[dict], phase_info: dict,
         border-color: var(--accent-dark);
     }}
     .sort-btn svg {{
-        width: 20px;
-        height: 20px;
+        width: 24px;
+        height: 24px;
         display: block;
     }}
     .sort-group {{
