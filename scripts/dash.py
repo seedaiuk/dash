@@ -1634,21 +1634,21 @@ def build_html(entries: list[dict], phase_info: dict,
         --svg-ring-bg: #3a3a3a;
     }}
 
-    /* Light theme — off-white background, warm and easy on the eyes */
+    /* Light theme — shaded down 15% for softer contrast */
     [data-theme="light"] {{
-        --bg: #f4f4f2;
-        --card: #ffffff;
-        --text: #1f2937;
-        --muted: #6b7280;
+        --bg: #cfcfce;
+        --card: #d9d9d9;
+        --text: #1a232f;
+        --muted: #5b616d;
         --accent: #0f766e;
         --accent-dark: #05504d;
         --accent-light: #ccf0ec;
-        --border: #d1d5db;
-        --hover-bg: #f0f0f0;
+        --border: #b2b5ba;
+        --hover-bg: #cccccc;
         --shadow: 0 4px 20px rgba(0,0,0,0.08);
         --shadow-hover: 0 12px 40px rgba(0,0,0,0.12);
-        --svg-text: #1f2937;
-        --svg-ring-bg: #d1d5db;
+        --svg-text: #1a232f;
+        --svg-ring-bg: #b2b5ba;
     }}
 
     /* Match agent panel background on light theme */
