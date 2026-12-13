@@ -1968,10 +1968,13 @@ def build_html(entries: list[dict], phase_info: dict,
         justify-content: center;
         width: 40px;
         height: 40px;
-        font-size: 22px;
-        line-height: 1;
         border-radius: 12px;
         background: rgba(16, 185, 129, 0.12);
+    }}
+    .logo-refresh svg {{
+        width: 20px;
+        height: 20px;
+        display: block;
     }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
@@ -3391,7 +3394,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
-                <span class="logo-refresh" aria-label="Refresh"><span class="refresh-emoji">🔄</span></span>
+                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/><path d="M15 5l3-3 3 3" class="refresh-arrow"/></svg></span>
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7Agent > <span style="color:var(--accent);">Darren</span></div>
