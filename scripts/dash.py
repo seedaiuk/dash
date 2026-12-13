@@ -1244,7 +1244,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pc = friction_color(friction)
         return (
             f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-            f'style="display:block;margin:0 auto 8px auto;">'
+            f'style="display:block;margin:0 auto 0 auto;">'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
             f'fill="none" class="ring-bg"/>'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{pc}" '
@@ -1268,7 +1268,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pc = p_color(pct / 100)
         return (
             f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-            f'style="display:block;margin:0 auto 8px auto;">'
+            f'style="display:block;margin:0 auto 0 auto;">'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
             f'fill="none" class="ring-bg"/>'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{pc}" '
@@ -1289,7 +1289,7 @@ def build_html(entries: list[dict], phase_info: dict,
         """
         size = 64
         r = 25
-        stroke_w = 9
+        stroke_w = 18
         cx = cy = size / 2
 
         total = sum(values) if values else 0
@@ -2015,14 +2015,14 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-agent-donut {{
         overflow: visible;
         width: 64px;
-        margin: 0 auto 4px auto !important;
+        margin: 0 auto 0 auto !important;
         position: relative;
     }}
     .stat-agent-donut svg {{
         width: 64px;
         height: 64px;
         display: block;
-        margin: 0 auto 8px auto;
+        margin: 0 auto 0 auto;
     }}
     .donut-value {{
         position: absolute;
@@ -2043,7 +2043,7 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--hover-bg);
         cursor: pointer;
     }}
-    .stat-label {{ color: var(--muted); font-size: 0.7rem; font-weight: 600; }}
+    .stat-label {{ color: var(--muted); font-size: 0.7rem; font-weight: 600; margin: 0; }}
     .stat-detail {{
         margin-top: 6px;
         padding: 10px 14px;
@@ -3779,7 +3779,7 @@ function buildFrictionSvg(friction) {{
     var offset = circumference * (1 - pct / 100);
     var pc = frictionColor(friction);
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" ' +
-        'style="display:block;margin:0 auto 8px auto;">' +
+        'style="display:block;margin:0 auto 0 auto;">' +
         '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + stroke_w + '" ' +
         'fill="none" class="ring-bg"/>' +
         '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" ' +
@@ -3884,7 +3884,7 @@ function renderLiveStats() {{
     var size = 80, r = 30, strokeW = 10, cx = 40, cy = 40;
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
-    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 4px auto;">'
+    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 0 auto;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
