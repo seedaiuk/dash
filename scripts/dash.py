@@ -701,11 +701,14 @@ def svg_ring_text_font_size(size: int, pct: float | None = None) -> str:
 
     Scales proportionally to SVG size so text stays readable across
     all ring sizes (mini rings, probability rings, friction rings).
-    At pct=100 the text is widest ("100%"); slight overflow past the
-    ring edge is allowed rather than shrinking below readable size.
+    Font size is capped so even multi-digit text ("100%") fits inside
+    the ring without overflowing past its inner boundary.
     """
-    base_ratio = 0.25
+    base_ratio = 0.18
     font_size = size * base_ratio
+    if pct is not None and pct >= 10:
+        # Multi-digit percentage is wider; shrink so it fits inside the ring
+        font_size *= 0.75
     return f'{font_size:.1f}'
 
 
@@ -1493,7 +1496,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="{pc}" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="{283 * (1 - pct/100):.2f}" stroke-linecap="round"/>
-                <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="20"
+                <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="{svg_ring_text_font_size(110, pct)}"
                     font-weight="800" class="ring-text">{pct:.0f}%</text>
             </svg>
         </div>
@@ -3789,10 +3792,17 @@ function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-va
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
 function frictionColor(f) {{ return f <= 2 ? '#10b981' : f <= 3 ? '#f59e0b' : '#ef4444'; }}
 function svgRingTextFontSize(size, pct) {{
-    // Scale ring text proportionally to SVG size. At pct=100 the text
-    // is widest ("100%"); slight overflow past the ring edge is allowed
-    // rather than shrinking below readable size.
-    return (size * 0.25).toFixed(1);
+    // Scale ring text proportionally to SVG size so text stays readable
+    // across all ring sizes (mini rings, probability rings, friction rings).
+    // Font size is capped so even multi-digit text ("100%") fits inside
+    // the ring without overflowing past its inner boundary.
+    var base_ratio = 0.18;
+    var font_size = size * base_ratio;
+    if (pct !== undefined && pct !== null && pct >= 10) {{
+        // Multi-digit percentage is wider; shrink so it fits inside the ring
+        font_size *= 0.75;
+    }}
+    return font_size.toFixed(1);
 }}
 function buildFrictionSvg(friction) {{
     var size = 64, r = 25, stroke_w = 9, cx = cy = size / 2;
