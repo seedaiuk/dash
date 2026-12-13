@@ -2099,6 +2099,10 @@ def build_html(entries: list[dict], phase_info: dict,
         color: #10b981;
         border-color: rgba(16, 185, 129, 0.3);
     }}
+    .sort-group {{
+        display: inline-flex;
+        gap: 4px;
+    }}
 
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
@@ -2109,6 +2113,23 @@ def build_html(entries: list[dict], phase_info: dict,
     .goal-panel.view-medium .stat-value {{ font-size: 1.2rem !important; }}
     .goal-panel.view-medium .stat-label {{ font-size: 0.6rem !important; }}
     .goal-panel.view-medium .panel-body {{ padding: 6px; }}
+    .goals-grid.view-list {{ grid-template-columns: 1fr; gap: 6px; }}
+    .goal-panel.view-list {{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px;
+        flex-direction: row;
+    }}
+    .goal-panel.view-list .prob-ring svg {{ width: 50px !important; height: 50px !important; }}
+    .goal-panel.view-list .ring-text {{ font-size: 12px !important; }}
+    .goal-panel.view-list .ring-label {{ display: none; }}
+    .goal-panel.view-list .side-stats {{
+        flex-direction: row;
+        gap: 8px;
+        font-size: 0.7rem;
+    }}
+    .goal-panel.view-list .panel-body {{ padding: 6px 12px; }}
     .goal-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -3477,10 +3498,13 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="section">
         <div class="agents-label">
             <span class="agents-title">🤖 Agents</span>
-            <button class="view-btn" id="view-agents-large" title="Large view">📐</button>
-            <button class="view-btn" id="view-agents-medium" title="Medium view">📋</button>
-            <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
-            <button class="sort-btn" id="sort-agents-high" title="Highest">🔼</button>
+            <button class="view-btn" id="view-agents-large" title="Large view">+</button>
+            <button class="view-btn" id="view-agents-medium" title="Medium view">-</button>
+            <button class="view-btn" id="view-agents-list" title="List view">=</button>
+            <div class="sort-group">
+                <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
+                <button class="sort-btn" id="sort-agents-high" title="Highest">🔼</button>
+            </div>
         </div>
         <div class="goals-grid" style="visibility: hidden;">
             {goal_panels}
@@ -3977,40 +4001,52 @@ if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalP
         }}
     }} catch(e) {{}} }} )();
 
-// View toggle for agent panels: large / medium — persists across reload via sessionStorage
+// View toggle for agent panels: large / medium / list — persists across reload via sessionStorage
 (function(){{
     var viewLargeBtn = document.getElementById('view-agents-large');
     var viewMediumBtn = document.getElementById('view-agents-medium');
+    var viewListBtn = document.getElementById('view-agents-list');
     var goalsGrid = document.querySelector('.goals-grid');
-    if (!viewLargeBtn || !viewMediumBtn || !goalsGrid) return;
+    if (!viewLargeBtn || !viewMediumBtn || !viewListBtn || !goalsGrid) return;
 
     function setView(view) {{
+        goalsGrid.classList.remove('view-medium', 'view-list');
+        document.querySelectorAll('.goal-panel').forEach(function(p){{
+            p.classList.remove('view-medium', 'view-list');
+        }});
+        viewLargeBtn.classList.remove('active');
+        viewMediumBtn.classList.remove('active');
+        viewListBtn.classList.remove('active');
+
         if (view === 'medium') {{
             goalsGrid.classList.add('view-medium');
             document.querySelectorAll('.goal-panel').forEach(function(p){{
                 p.classList.add('view-medium');
             }});
             viewMediumBtn.classList.add('active');
-            viewLargeBtn.classList.remove('active');
-        }} else {{
-            goalsGrid.classList.remove('view-medium');
+        }} else if (view === 'list') {{
+            goalsGrid.classList.add('view-list');
             document.querySelectorAll('.goal-panel').forEach(function(p){{
-                p.classList.remove('view-medium');
+                p.classList.add('view-list');
             }});
+            viewListBtn.classList.add('active');
+        }} else {{
             viewLargeBtn.classList.add('active');
-            viewMediumBtn.classList.remove('active');
         }}
         try {{ sessionStorage.setItem('dash_agents_view', view); }} catch(e) {{}}
     }}
 
     viewLargeBtn.addEventListener('click', function() {{ setView('large'); }});
     viewMediumBtn.addEventListener('click', function() {{ setView('medium'); }});
+    viewListBtn.addEventListener('click', function() {{ setView('list'); }});
 
     // Restore saved view on load
     try {{
         var saved = sessionStorage.getItem('dash_agents_view');
         if (saved === 'medium') {{
             setView('medium');
+        }} else if (saved === 'list') {{
+            setView('list');
         }} else {{
             setView('large');
         }}
