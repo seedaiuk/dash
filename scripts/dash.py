@@ -3148,7 +3148,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
         </div>
         <div class="nav-right">
-            <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()">
+            <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
                 💬
                 <div class="msg-panel" id="msg-panel">
                     <div class="msg-panel-header">
