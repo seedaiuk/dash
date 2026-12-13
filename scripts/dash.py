@@ -712,7 +712,7 @@ def mini_ring(pct: float, size: int = 44) -> str:
         f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{color}" stroke-width="{stroke_w}" fill="none"'
         f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" stroke-linecap="round"/>'
         f'<text x="{cx}" y="{cy + size * 0.05}" text-anchor="middle" font-family="Inter,sans-serif"'
-        f' font-size="{size * 0.28}" font-weight="800" class="ring-text">{pct:.0f}%</text>'
+        f' font-size="{size * 0.168}" font-weight="800" class="ring-text">{pct:.0f}%</text>'
         f'</svg>'
     )
 
