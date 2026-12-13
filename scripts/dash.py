@@ -2020,12 +2020,11 @@ def build_html(entries: list[dict], phase_info: dict,
         margin-bottom: 8px;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 10px;
     }}
     .agents-label .agents-title {{
-        flex: 1;
-        text-align: center;
+        text-align: left;
     }}
     .sort-btn {{
         background: var(--bg);
@@ -2691,13 +2690,6 @@ def build_html(entries: list[dict], phase_info: dict,
         }}
         .side-stats .stat-item.half {{
             width: 46px;
-        }}
-        /* Align AGENTS header left on mobile */
-        .agents-label {{
-            justify-content: flex-start;
-        }}
-        .agents-label .agents-title {{
-            text-align: left;
         }}
         .goals-grid {{
             grid-template-columns: 1fr;
