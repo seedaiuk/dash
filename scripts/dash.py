@@ -1742,14 +1742,21 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .nav-refresh {{
         cursor: pointer;
-        width: 33px;
-        height: 33px;
+        width: 28px;
+        height: 28px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
-        background: rgba(16, 185, 129, 0.1);
-        margin-right: 12px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        transition: all 0.2s;
+    }}
+    .nav-refresh:hover {{
+        background: var(--hover-bg);
+        color: var(--accent);
+        border-color: var(--accent);
     }}
     .nav-refresh svg {{
         width: 24px;
@@ -1882,10 +1889,18 @@ def build_html(entries: list[dict], phase_info: dict,
         display: none;
         align-items: center;
         justify-content: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: rgba(16, 185, 129, 0.12);
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        transition: all 0.2s;
+    }}
+    .logo-wrap:hover .logo-refresh {{
+        background: var(--hover-bg);
+        color: var(--accent);
+        border-color: var(--accent);
     }}
     .logo-refresh svg {{
         width: 24px;
