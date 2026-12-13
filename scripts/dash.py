@@ -1961,11 +1961,14 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-forecast {{
         position: absolute;
-        bottom: 6px;
-        left: 50%;
-        transform: translateX(-50%);
+        bottom: 8px;
+        right: 10px;
         font-size: 0.6rem;
         color: var(--muted);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px 6px;
         pointer-events: none;
         white-space: nowrap;
         z-index: 2;
@@ -2021,11 +2024,14 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-forecast {{
         position: absolute;
-        bottom: 6px;
-        left: 50%;
-        transform: translateX(-50%);
+        bottom: 8px;
+        right: 10px;
         font-size: 0.6rem;
         color: var(--muted);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px 6px;
         pointer-events: none;
         white-space: nowrap;
         z-index: 2;
