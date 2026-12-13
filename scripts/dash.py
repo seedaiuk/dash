@@ -1367,7 +1367,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
         f'<div class="stat-detail-body">Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.</div>'
         f'</div>'
-        f'<div class="stat-card stat-card--primary" data-stat-id="entries" onclick="toggleStatDetail(this)">'
+        f'<div class="stat-card stat-card--primary" data-stat-id="entries" onclick="toggleStatDetail(this); toggleLogChanges();">'
         f'<div class="stat-agent-donut" id="entries-donut" style="overflow:visible;position:relative;">'
         f'{_default_donut_svg}'
         f'<div class="donut-value">{_d["entries"]:,}</div>'
@@ -1968,10 +1968,10 @@ def build_html(entries: list[dict], phase_info: dict,
         position: relative;
     }}
     .stat-agent-donut svg {{
-        width: auto;
-        height: 48px;
+        width: 64px;
+        height: 64px;
         display: block;
-        margin: 0 auto;
+        margin: 0 auto 8px auto;
     }}
     .donut-value {{
         position: absolute;
@@ -3563,7 +3563,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <div class="chart-panel">
         <div class="chart-toggle" onclick="toggleLogChanges()">
             <span class="chart-icon">📋</span>
-            <span class="chart-label">Log</span>
+            <span class="chart-label">Entries</span>
             <span class="chart-arrow" id="log-changes-arrow">▼</span>
         </div>
         <div class="chart-content panel-content" id="log-changes-content">
@@ -3804,7 +3804,8 @@ function renderLiveStats() {{
             ? '<h2 class="stat-label">' + c.label + '</h2>'
             : '<div class="stat-label">' + c.label + '</div>') + fcHtml;
         var sid = statIdMap[c.label] || '';
-        cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '" data-stat-id="' + sid + '" onclick="toggleStatDetail(this)">'
+        var onclickStr = 'toggleStatDetail(this)' + (c.label === 'Entries' ? '; toggleLogChanges()' : '');
+        cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '" data-stat-id="' + sid + '" onclick="' + onclickStr + '">'
             + inner + '</div>'
             + '<div class="stat-detail" id="stat-detail-' + sid + '" style="display:none;">'
             + '<div class="stat-detail-body">' + (statDetailText[sid] || '') + '</div>'
