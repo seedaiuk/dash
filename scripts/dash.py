@@ -3338,7 +3338,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
-                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M15 18L12 21L9 18Z" fill="#3b82f6" stroke="none"/></svg></span>
+                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M4 8a9 9 0 1 1 12 21"/><path d="M12 21l-2.5 -2 -2.5 2Z" fill="#3b82f6" stroke="none"/></svg></span>
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7Agent <span style="color:var(--accent);">Darren</span></div>
@@ -3366,7 +3366,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-sun" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M15 18L12 21L9 18Z" fill="#3b82f6" stroke="none"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M4 8a9 9 0 1 1 12 21"/><path d="M12 21l-2.5 -2 -2.5 2Z" fill="#3b82f6" stroke="none"/></svg>
             </div>
         </div>
     </nav>
