@@ -1320,7 +1320,6 @@ def build_html(entries: list[dict], phase_info: dict,
     _ring_svg = build_ring_svg(_pct)
     _success_class = success_cls(_pct)
     _friction_class = friction_cls(_d["avgFriction"])
-    _hf_class = "stat-value-danger" if _d["highFriction"] else ""
 
 
     def _agent_dataset(counter: Counter):
@@ -1384,13 +1383,6 @@ def build_html(entries: list[dict], phase_info: dict,
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
         f'<div class="stat-detail-body">Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.</div>'
-        f'</div>'
-        f'<div class="stat-card stat-card--primary" data-stat-id="high_friction" onclick="toggleStatDetail(this)">'
-        f'<div class="stat-value {_hf_class}">{_d["highFriction"]}</div>'
-        f'<div class="stat-label">High Friction (≥4)</div>'
-        f'</div>'
-        f'<div class="stat-detail" id="stat-detail-high_friction" style="display:none;">'
-        f'<div class="stat-detail-body">Count of entries with friction score ≥ 4 in the selected period. These are flagged for review in the message notification center.</div>'
         f'</div>'
     )
 
@@ -1935,7 +1927,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Stats grid — min-height prevents layout jump when renderLiveStats() clears
        and rebuilds cards on refresh */
-    .grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 13px; min-height: 88px; }}
+    .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 13px; min-height: 88px; }}
 
     /* SVG theme-aware colors — presentation attributes are overridden by CSS */
     .ring-bg {{ stroke: var(--svg-ring-bg); }}
@@ -3762,8 +3754,7 @@ function renderLiveStats() {{
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
           html: '<div class="stat-agent-donut" style="overflow:visible;">' + (entriesDonutSvg[livePeriod] || '') + '</div>' }},
-        {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }},
-        {{ kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }}
+        {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }}
     ];
     // Build all card HTML first, then assign in one operation so the grid
     // never shows an empty state (prevents layout jump on refresh).
@@ -3771,14 +3762,12 @@ function renderLiveStats() {{
     var statDetailText = {{
         'success_rate': 'Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.',
         'entries': 'Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.',
-        'avg_friction': 'Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.',
-        'high_friction': 'Count of entries with friction score ≥ 4 in the selected period. These are flagged for review in the message notification center.'
+        'avg_friction': 'Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.'
     }};
     var statIdMap = {{
         'Success Rate': 'success_rate',
         'Entries': 'entries',
-        'Avg Friction': 'avg_friction',
-        'High Friction (≥4)': 'high_friction'
+        'Avg Friction': 'avg_friction'
     }};
     cards.forEach(function(c) {{
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">' + c.fc + '</div>' : '';

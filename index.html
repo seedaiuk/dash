@@ -368,7 +368,7 @@
 
     /* Stats grid — min-height prevents layout jump when renderLiveStats() clears
        and rebuilds cards on refresh */
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 13px; min-height: 88px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; margin-bottom: 13px; min-height: 88px; }
 
     /* SVG theme-aware colors — presentation attributes are overridden by CSS */
     .ring-bg { stroke: var(--svg-ring-bg); }
@@ -1678,7 +1678,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>04:39</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>04:42</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -1919,7 +1919,7 @@
 
     <!-- Stats — cards rendered server-side so no jump on refresh -->
     <div class="section">
-        <div class="grid" id="live-stats-grid"><div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)"><svg width="64" height="64" viewBox="0 0 64 64" style="display:block;margin:0 auto 8px auto;"><circle cx="32.0" cy="32.0" r="25" stroke-width="9" fill="none" class="ring-bg"/><circle cx="32.0" cy="32.0" r="25" stroke="#f59e0b" stroke-width="9" fill="none" stroke-dasharray="157.1" stroke-dashoffset="69.1" stroke-linecap="round"/><text x="32.0" y="37.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" class="ring-text">56%</text></svg><h2 class="stat-label">Success Rate</h2><div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">→ fc 22</div></div><div class="stat-detail" id="stat-detail-success_rate" style="display:none;"><div class="stat-detail-body">Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.</div></div><div class="stat-card stat-card--primary" data-stat-id="entries" onclick="toggleStatDetail(this)"><div class="stat-agent-donut" id="entries-donut" style="overflow:visible;"><svg width="64" height="64" viewBox="0 0 64 64" style="display:block;margin:0 auto;"><circle cx="32.0" cy="32.0" r="25" stroke="var(--svg-ring-bg)" stroke-width="9" fill="none"/><path d="M 57.0,32.0 A 25,25 0 0 1 16.9,52.0" stroke="#cc0000" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M 16.9,52.0 A 25,25 0 0 1 20.9,9.6" stroke="#009933" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M 20.9,9.6 A 25,25 0 0 1 50.5,15.2" stroke="#cc6600" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M 50.5,15.2 A 25,25 0 0 1 57.0,32.0" stroke="#0066cc" stroke-width="9" fill="none" stroke-linecap="round"/></svg></div><div class="stat-value">34</div><h2 class="stat-label">Entries</h2></div><div class="stat-detail" id="stat-detail-entries" style="display:none;"><div class="stat-detail-body">Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.</div></div><div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)"><div class="stat-value stat-value-warn">1.47</div><div class="stat-label">Avg Friction</div></div><div class="stat-detail" id="stat-detail-avg_friction" style="display:none;"><div class="stat-detail-body">Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.</div></div><div class="stat-card stat-card--primary" data-stat-id="high_friction" onclick="toggleStatDetail(this)"><div class="stat-value ">0</div><div class="stat-label">High Friction (≥4)</div></div><div class="stat-detail" id="stat-detail-high_friction" style="display:none;"><div class="stat-detail-body">Count of entries with friction score ≥ 4 in the selected period. These are flagged for review in the message notification center.</div></div></div>
+        <div class="grid" id="live-stats-grid"><div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)"><svg width="64" height="64" viewBox="0 0 64 64" style="display:block;margin:0 auto 8px auto;"><circle cx="32.0" cy="32.0" r="25" stroke-width="9" fill="none" class="ring-bg"/><circle cx="32.0" cy="32.0" r="25" stroke="#f59e0b" stroke-width="9" fill="none" stroke-dasharray="157.1" stroke-dashoffset="69.1" stroke-linecap="round"/><text x="32.0" y="37.0" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" class="ring-text">56%</text></svg><h2 class="stat-label">Success Rate</h2><div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">→ fc 22</div></div><div class="stat-detail" id="stat-detail-success_rate" style="display:none;"><div class="stat-detail-body">Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.</div></div><div class="stat-card stat-card--primary" data-stat-id="entries" onclick="toggleStatDetail(this)"><div class="stat-agent-donut" id="entries-donut" style="overflow:visible;"><svg width="64" height="64" viewBox="0 0 64 64" style="display:block;margin:0 auto;"><circle cx="32.0" cy="32.0" r="25" stroke="var(--svg-ring-bg)" stroke-width="9" fill="none"/><path d="M 57.0,32.0 A 25,25 0 0 1 16.9,52.0" stroke="#cc0000" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M 16.9,52.0 A 25,25 0 0 1 20.9,9.6" stroke="#009933" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M 20.9,9.6 A 25,25 0 0 1 50.5,15.2" stroke="#cc6600" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M 50.5,15.2 A 25,25 0 0 1 57.0,32.0" stroke="#0066cc" stroke-width="9" fill="none" stroke-linecap="round"/></svg></div><div class="stat-value">34</div><h2 class="stat-label">Entries</h2></div><div class="stat-detail" id="stat-detail-entries" style="display:none;"><div class="stat-detail-body">Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.</div></div><div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)"><div class="stat-value stat-value-warn">1.47</div><div class="stat-label">Avg Friction</div></div><div class="stat-detail" id="stat-detail-avg_friction" style="display:none;"><div class="stat-detail-body">Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.</div></div></div>
     </div>
 
     <!-- GOALS - self-contained predictive panels -->
@@ -4420,8 +4420,7 @@ function renderLiveStats() {
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' },
         { kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
           html: '<div class="stat-agent-donut" style="overflow:visible;">' + (entriesDonutSvg[livePeriod] || '') + '</div>' },
-        { kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' },
-        { kind: 'primary', value: d.highFriction, label: 'High Friction (≥4)', cls: d.highFriction ? 'stat-value-danger' : '', fc: '' }
+        { kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '' }
     ];
     // Build all card HTML first, then assign in one operation so the grid
     // never shows an empty state (prevents layout jump on refresh).
@@ -4429,14 +4428,12 @@ function renderLiveStats() {
     var statDetailText = {
         'success_rate': 'Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.',
         'entries': 'Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.',
-        'avg_friction': 'Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.',
-        'high_friction': 'Count of entries with friction score ≥ 4 in the selected period. These are flagged for review in the message notification center.'
+        'avg_friction': 'Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.'
     };
     var statIdMap = {
         'Success Rate': 'success_rate',
         'Entries': 'entries',
-        'Avg Friction': 'avg_friction',
-        'High Friction (≥4)': 'high_friction'
+        'Avg Friction': 'avg_friction'
     };
     cards.forEach(function(c) {
         var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">' + c.fc + '</div>' : '';
