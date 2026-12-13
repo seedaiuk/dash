@@ -599,19 +599,33 @@
     .goals-grid.view-list { grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .goal-panel.view-list {
         display: flex;
-        align-items: center;
+        flex-direction: column;
         gap: 10px;
         padding: 6px 12px;
+    }
+    .goal-panel.view-list .panel-header {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    .goal-panel.view-list .ring-strip {
         flex-direction: row;
+        gap: 10px;
+        padding: 8px 0;
+    }
+    .goal-panel.view-list .ring-side { width: auto; }
+    .goal-panel.view-list .side-stats {
+        flex-direction: row;
+        gap: 12px;
+        align-items: center;
+        font-size: 0.7rem;
+    }
+    .goal-panel.view-list .side-stats .stat-item.half {
+        width: auto;
+        text-align: center;
     }
     .goal-panel.view-list .prob-ring svg { width: 50px !important; height: 50px !important; }
     .goal-panel.view-list .prob-ring .ring-text { font-size: 12px !important; }
     .goal-panel.view-list .ring-label { display: none; }
-    .goal-panel.view-list .side-stats {
-        flex-direction: row;
-        gap: 8px;
-        font-size: 0.7rem;
-    }
     .goal-panel.view-list .panel-body { padding: 6px 12px; }
     .goal-panel {
         border: 1px solid var(--border);
@@ -631,17 +645,20 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 14px;
+        padding: 10px 16px;
+        margin-bottom: 16px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        border-radius: 12px 12px 0 0;
     }
-    .agent-chip {
-        display: inline-flex;
+    .agent-label {
+        display: flex;
         align-items: center;
         gap: 8px;
-        padding: 8px 14px;
-        border-radius: 12px;
         font-size: 1rem;
         font-weight: 800;
         letter-spacing: -0.01em;
+        color: var(--text);
     }
     .panel-actions {
         display: flex;
@@ -1733,7 +1750,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>09:17</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>09:20</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -2025,9 +2042,7 @@
             
         <article class="goal-panel" data-goal-name="Compound Execution & Telemetry Velocity">
             <div class="panel-header" onclick="toggleGoalPanel('goal-0')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:#ef444412; color:#ef4444;">
-                    ⏳ Temporal
-                </div>
+                <div class="agent-label">⏳ Temporal</div>
                 <span class="goal-arrow" id="goal-arrow-0">▼</span>
             </div>
 
@@ -2101,9 +2116,7 @@
 
         <article class="goal-panel" data-goal-name="Boundary Containment & Institutional Audit">
             <div class="panel-header" onclick="toggleGoalPanel('goal-1')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:#f59e0b12; color:#f59e0b;">
-                    🤝 Social
-                </div>
+                <div class="agent-label">🤝 Social</div>
                 <span class="goal-arrow" id="goal-arrow-1">▼</span>
             </div>
 
@@ -2177,9 +2190,7 @@
 
         <article class="goal-panel" data-goal-name="Capital Generation">
             <div class="panel-header" onclick="toggleGoalPanel('goal-2')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:#84cc1612; color:#84cc16;">
-                    💰 Financial
-                </div>
+                <div class="agent-label">💰 Financial</div>
                 <span class="goal-arrow" id="goal-arrow-2">▼</span>
             </div>
 
@@ -2253,9 +2264,7 @@
 
         <article class="goal-panel" data-goal-name="Physical Substrate Optimisation">
             <div class="panel-header" onclick="toggleGoalPanel('goal-3')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:#10b98112; color:#10b981;">
-                    ❤️ Biological
-                </div>
+                <div class="agent-label">❤️ Biological</div>
                 <span class="goal-arrow" id="goal-arrow-3">▼</span>
             </div>
 
@@ -2329,9 +2338,7 @@
 
         <article class="goal-panel" data-goal-name="Exit Strategy & Jurisdiction Relocation">
             <div class="panel-header" onclick="toggleGoalPanel('goal-4')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:#10b98112; color:#10b981;">
-                    🏠 Environmental
-                </div>
+                <div class="agent-label">🏠 Environmental</div>
                 <span class="goal-arrow" id="goal-arrow-4">▼</span>
             </div>
 
@@ -2405,9 +2412,7 @@
 
         <article class="goal-panel" data-goal-name="Systemic Architecture Automation">
             <div class="panel-header" onclick="toggleGoalPanel('goal-5')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:#10b98112; color:#10b981;">
-                    🧠 Cognitive
-                </div>
+                <div class="agent-label">🧠 Cognitive</div>
                 <span class="goal-arrow" id="goal-arrow-5">▼</span>
             </div>
 
@@ -2481,9 +2486,7 @@
 
         <article class="goal-panel" data-goal-name="Queue Elimination & Friction Stabilization">
             <div class="panel-header" onclick="toggleGoalPanel('goal-6')" style="cursor:pointer;">
-                <div class="agent-chip" style="background:#10b98112; color:#10b981;">
-                    📋 Pending
-                </div>
+                <div class="agent-label">📋 Pending</div>
                 <span class="goal-arrow" id="goal-arrow-6">▼</span>
             </div>
 
@@ -4506,10 +4509,7 @@ function updateGoalPanels(period) {
             }
             if (tiwText) tiwText.textContent = (g.time_factor * 100).toFixed(0) + '%';
         }
-        // Agent chip color
-        var chip = panel.querySelector('.agent-chip');
-        if (chip) chip.style.background = pc + '12';
-    });
+            });
 }
 
 function renderLiveStats() {

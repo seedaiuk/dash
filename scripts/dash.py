@@ -2230,6 +2230,7 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-direction: row;
         gap: 12px;
         align-items: center;
+        font-size: 0.7rem;
     }}
     .goal-panel.view-list .side-stats .stat-item.half {{
         width: auto;
@@ -2238,11 +2239,6 @@ def build_html(entries: list[dict], phase_info: dict,
     .goal-panel.view-list .prob-ring svg {{ width: 50px !important; height: 50px !important; }}
     .goal-panel.view-list .prob-ring .ring-text {{ font-size: 12px !important; }}
     .goal-panel.view-list .ring-label {{ display: none; }}
-    .goal-panel.view-list .side-stats {{
-        flex-direction: row;
-        gap: 8px;
-        font-size: 0.7rem;
-    }}
     .goal-panel.view-list .panel-body {{ padding: 6px 12px; }}
     .goal-panel {{
         border: 1px solid var(--border);
@@ -3915,10 +3911,7 @@ function updateGoalPanels(period) {{
             }}
             if (tiwText) tiwText.textContent = (g.time_factor * 100).toFixed(0) + '%';
         }}
-        // Agent chip color
-        var chip = panel.querySelector('.agent-chip');
-        if (chip) chip.style.background = pc + '12';
-    }});
+            }});
 }}
 
 function renderLiveStats() {{
