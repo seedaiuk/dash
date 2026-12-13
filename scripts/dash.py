@@ -2158,8 +2158,8 @@ def build_html(entries: list[dict], phase_info: dict,
         text-align: left;
     }}
     .agents-label .agents-icon {{
-        width: 18px;
-        height: 18px;
+        width: 24px;
+        height: 24px;
         display: block;
     }}
     .sort-btn {{
