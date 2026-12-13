@@ -3517,25 +3517,6 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="chart-arrow" id="phase-arrow">▼</span>
         </div>
         <div class="chart-content panel-content" id="phase-content">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Current Phase</th>
-                        <th>Confidence</th>
-                        <th>Total Recent</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>{phase_info['name']}</td>
-                        <td>{phase_info['confidence']}</td>
-                        <td>{phase_info['total_recent']}</td>
-                    </tr>
-                </tbody>
-            </table>
-            <p class="forecast-meta" style="font-size:0.8rem;margin-top:8px;">
-                {phase_info.get('confidence_reason', '')}
-            </p>
 
             <!-- Phase transitions -->
             <h4 style="margin:16px 0 8px 0;font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">♻️ Phase Transitions</h4>
