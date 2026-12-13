@@ -696,6 +696,19 @@ def p_color(prob: float) -> str:
     return "#ef4444"       # red — danger
 
 
+def svg_ring_text_font_size(size: int, pct: float | None = None) -> str:
+    """Calculate font size for text inside a ring SVG.
+
+    Scales proportionally to SVG size so text stays readable across
+    all ring sizes (mini rings, probability rings, friction rings).
+    At pct=100 the text is widest ("100%"); slight overflow past the
+    ring edge is allowed rather than shrinking below readable size.
+    """
+    base_ratio = 0.25
+    font_size = size * base_ratio
+    return f'{font_size:.1f}'
+
+
 def mini_ring(pct: float, size: int = 44) -> str:
     """Small RAG-colored ring for side stats (Confidence / Time in Window)."""
     import math
@@ -705,6 +718,7 @@ def mini_ring(pct: float, size: int = 44) -> str:
     circumference = 2 * math.pi * r
     offset = circumference * (1 - pct / 100)
     color = p_color(pct / 100)
+    _font_size = svg_ring_text_font_size(size, pct)
     return (
         f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
         f'style="display:block; margin:0 auto 4px auto;">'
@@ -712,7 +726,7 @@ def mini_ring(pct: float, size: int = 44) -> str:
         f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{color}" stroke-width="{stroke_w}" fill="none"'
         f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" stroke-linecap="round"/>'
         f'<text x="{cx}" y="{cy + size * 0.05}" text-anchor="middle" font-family="Inter,sans-serif"'
-        f' font-size="{size * 0.168}" font-weight="800" class="ring-text">{pct:.0f}%</text>'
+        f' font-size="{_font_size}" font-weight="800" class="ring-text">{pct:.0f}%</text>'
         f'</svg>'
     )
 
@@ -1242,6 +1256,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pct = (friction - 1) / 4 * 100
         offset = circumference * (1 - pct / 100)
         pc = friction_color(friction)
+        _font_size = svg_ring_text_font_size(size, pct)
         return (
             f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
             f'style="display:block;margin:0 auto 0 auto;">'
@@ -1252,7 +1267,7 @@ def build_html(entries: list[dict], phase_info: dict,
             f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
             f'stroke-linecap="round"/>'
             f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" '
-            f'font-family="Inter,sans-serif" font-size="18" font-weight="800" '
+            f'font-family="Inter,sans-serif" font-size="{_font_size}" font-weight="800" '
             f'class="ring-text">{friction:.1f}</text>'
             f'</svg>'
         )
@@ -1266,6 +1281,7 @@ def build_html(entries: list[dict], phase_info: dict,
         circumference = 2 * 3.141592653589793 * r
         offset = circumference * (1 - pct / 100)
         pc = p_color(pct / 100)
+        _font_size = svg_ring_text_font_size(size, pct)
         return (
             f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
             f'style="display:block;margin:0 auto 0 auto;">'
@@ -1276,7 +1292,7 @@ def build_html(entries: list[dict], phase_info: dict,
             f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
             f'stroke-linecap="round"/>'
             f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" '
-            f'font-family="Inter,sans-serif" font-size="18" font-weight="800" '
+            f'font-family="Inter,sans-serif" font-size="{_font_size}" font-weight="800" '
             f'class="ring-text">{pct:.0f}%</text>'
             f'</svg>'
         )
@@ -2185,7 +2201,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .goals-grid.view-medium {{ grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 8px; }}
     .goal-panel.view-medium {{ padding: 10px 10px 13px 10px; }}
     .goal-panel.view-medium .prob-ring svg {{ width: 110px !important; height: 110px !important; }}
-    .goal-panel.view-medium .ring-text {{ font-size: 25px !important; }}
+    .goal-panel.view-medium .prob-ring .ring-text {{ font-size: 25px !important; }}
     .goal-panel.view-medium .stat-value {{ font-size: 1.2rem !important; }}
     .goal-panel.view-medium .stat-label {{ font-size: 0.56rem !important; }}
     .goal-panel.view-medium .side-stats .stat-item.half .stat-value {{ font-size: 0.75rem !important; }}
@@ -2200,7 +2216,7 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-direction: row;
     }}
     .goal-panel.view-list .prob-ring svg {{ width: 50px !important; height: 50px !important; }}
-    .goal-panel.view-list .ring-text {{ font-size: 12px !important; }}
+    .goal-panel.view-list .prob-ring .ring-text {{ font-size: 12px !important; }}
     .goal-panel.view-list .ring-label {{ display: none; }}
     .goal-panel.view-list .side-stats {{
         flex-direction: row;
@@ -3772,12 +3788,19 @@ if (savedScroll) {{
 function frictionCls(f) {{ return f > 2 ? 'stat-value-danger' : f > 1 ? 'stat-value-warn' : 'stat-value-success'; }}
 function successCls(r) {{ return r >= 90 ? 'stat-value-success' : r >= 80 ? 'stat-value-warn' : 'stat-value-danger'; }}
 function frictionColor(f) {{ return f <= 2 ? '#10b981' : f <= 3 ? '#f59e0b' : '#ef4444'; }}
+function svgRingTextFontSize(size, pct) {{
+    // Scale ring text proportionally to SVG size. At pct=100 the text
+    // is widest ("100%"); slight overflow past the ring edge is allowed
+    // rather than shrinking below readable size.
+    return (size * 0.25).toFixed(1);
+}}
 function buildFrictionSvg(friction) {{
     var size = 64, r = 25, stroke_w = 9, cx = cy = size / 2;
     var circumference = 2 * 3.141592653589793 * r;
     var pct = (friction - 1) / 4 * 100;
     var offset = circumference * (1 - pct / 100);
     var pc = frictionColor(friction);
+    var _font_size = svgRingTextFontSize(size, pct);
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" ' +
         'style="display:block;margin:0 auto 0 auto;">' +
         '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + stroke_w + '" ' +
@@ -3787,7 +3810,7 @@ function buildFrictionSvg(friction) {{
         'stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" ' +
         'stroke-linecap="round"/>' +
         '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" ' +
-        'font-family="Inter,sans-serif" font-size="14" font-weight="800" ' +
+        'font-family="Inter,sans-serif" font-size="' + _font_size + '" font-weight="800" ' +
         'class="ring-text">' + friction.toFixed(1) + '</text>' +
         '</svg>';
 }}
@@ -3884,11 +3907,12 @@ function renderLiveStats() {{
     var size = 64, r = 25, strokeW = 9, cx = 32, cy = 32;
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
+    var _font_size = svgRingTextFontSize(size, pct);
     var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 0 auto;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="' + _font_size + '" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
