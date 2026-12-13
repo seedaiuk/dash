@@ -2030,7 +2030,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .sort-btn {{
         background: var(--bg);
         border: 1px solid var(--border);
-        color: var(--muted);
+        color: var(--accent);
         border-radius: 6px;
         width: 28px;
         height: 28px;
@@ -2044,17 +2044,14 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .sort-btn:hover {{
         background: var(--hover-bg);
-        color: var(--text);
+        color: var(--accent);
+        filter: brightness(0.75);
         border-color: var(--accent);
     }}
     .sort-btn.active {{
         background: rgba(16, 185, 129, 0.1);
         color: #10b981;
         border-color: rgba(16, 185, 129, 0.3);
-    }}
-    /* Dark theme: AGENTS header up/down arrows 50% darker than muted */
-    [data-theme="dark"] .sort-btn {{
-        color: #4d4d4d;
     }}
 
     /* Goal panels grid */
