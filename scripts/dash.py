@@ -2109,7 +2109,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
 
     /* Goal panels grid */
-    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
+    .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; visibility: hidden; }}
     .goals-grid.view-medium {{ grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 8px; }}
     .goal-panel.view-medium {{ padding: 10px 10px 13px 10px; }}
     .goal-panel.view-medium .prob-ring svg {{ width: 88px !important; height: 88px !important; }}
@@ -4046,7 +4046,7 @@ if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalP
     viewMediumBtn.addEventListener('click', function() {{ setView('medium'); }});
     viewListBtn.addEventListener('click', function() {{ setView('list'); }});
 
-    // Restore saved view on load
+    // Restore saved view on load — keep grid hidden until view is applied to avoid a jump
     try {{
         var saved = sessionStorage.getItem('dash_agents_view');
         if (saved === 'medium') {{
@@ -4056,7 +4056,8 @@ if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalP
         }} else {{
             setView('large');
         }}
-    }} catch(e) {{ setView('large'); }}
+        goalsGrid.style.visibility = 'visible';
+    }} catch(e) {{ setView('large'); goalsGrid.style.visibility = 'visible'; }}
 }})();
 
 function setLivePeriod(period) {{
