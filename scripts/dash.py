@@ -3327,7 +3327,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <span class="logo-refresh" aria-label="Refresh"><span class="refresh-emoji">🔄</span></span>
             </div>
             <div class="nav-title">
-                <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
+                <div class="nav-title-main">7Agent > <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
