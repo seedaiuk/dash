@@ -2210,7 +2210,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .goal-panel.view-medium .side-stats .stat-item.half .stat-value {{ font-size: 0.75rem !important; }}
     .goal-panel.view-medium .side-stats .stat-item.half .stat-label {{ font-size: 0.5rem !important; }}
     .goal-panel.view-medium .panel-body {{ padding: 8px; }}
-    .goals-grid.view-list {{ grid-template-columns: 1fr; gap: 6px; }}
+    .goals-grid.view-list {{ grid-template-columns: repeat(2, 1fr); gap: 6px; }}
     .goal-panel.view-list {{
         display: flex;
         align-items: center;
