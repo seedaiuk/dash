@@ -1923,6 +1923,10 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Hide: disappear instantly, no fade */
     .refresh-toast.hide {{
         opacity: 0;
+        width: 0;
+        padding: 0;
+        gap: 0;
+        overflow: hidden;
     }}
     /* On small screens, hide text and show only emoji at nav emoji size */
     @media (max-width: 640px) {{
@@ -3452,6 +3456,8 @@ def build_html(entries: list[dict], phase_info: dict,
                     setTimeout(function(){{
                         emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" class="refresh-draw" stroke-dasharray="56.5" stroke-dashoffset="56.5"/><path d="M15 5l3-3 3 3" class="refresh-arrow"/></svg>';
                         emoji.classList.add('spinning');
+                        toast.classList.remove('show');
+                        toast.classList.add('hide');
                     }}, 4000);
                 }}
             }}
