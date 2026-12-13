@@ -1924,6 +1924,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .refresh-toast.hide {{
         opacity: 0;
         width: 0;
+        min-width: 0;
         padding: 0;
         gap: 0;
         overflow: hidden;
