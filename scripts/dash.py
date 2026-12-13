@@ -1898,7 +1898,7 @@ def build_html(entries: list[dict], phase_info: dict,
     @media (max-width: 640px){{
         .top-nav {{ padding: 6px 9px; }}
         .nav-title-main {{ font-size: 0.8rem; }}
-        .logo-img {{ width: 36px; height: 36px; border-radius: 10px; }}
+        .logo-img {{ width: 32px; height: 32px; border-radius: 10px; }}
         .build-tz {{ font-size: 0.58rem; }}
     }}
     .logo-wrap {{
@@ -1908,8 +1908,8 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 0;
     }}
     .logo-img {{
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
         box-shadow: none;
         transition: opacity 0.2s ease;
@@ -1921,8 +1921,8 @@ def build_html(entries: list[dict], phase_info: dict,
         display: none;
         align-items: center;
         justify-content: center;
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         font-size: 22px;
         line-height: 1;
         border-radius: 12px;
