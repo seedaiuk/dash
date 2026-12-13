@@ -2110,13 +2110,13 @@ def build_html(entries: list[dict], phase_info: dict,
 
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }}
-    .goals-grid.view-medium {{ grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }}
-    .goal-panel.view-medium {{ padding: 8px; }}
-    .goal-panel.view-medium .prob-ring svg {{ width: 70px !important; height: 70px !important; }}
-    .goal-panel.view-medium .ring-text {{ font-size: 14px !important; }}
+    .goals-grid.view-medium {{ grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 8px; }}
+    .goal-panel.view-medium {{ padding: 10px 10px 13px 10px; }}
+    .goal-panel.view-medium .prob-ring svg {{ width: 88px !important; height: 88px !important; }}
+    .goal-panel.view-medium .ring-text {{ font-size: 25px !important; }}
     .goal-panel.view-medium .stat-value {{ font-size: 1.2rem !important; }}
-    .goal-panel.view-medium .stat-label {{ font-size: 0.6rem !important; }}
-    .goal-panel.view-medium .panel-body {{ padding: 6px; }}
+    .goal-panel.view-medium .stat-label {{ font-size: 0.56rem !important; }}
+    .goal-panel.view-medium .panel-body {{ padding: 8px; }}
     .goals-grid.view-list {{ grid-template-columns: 1fr; gap: 6px; }}
     .goal-panel.view-list {{
         display: flex;
