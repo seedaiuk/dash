@@ -3405,7 +3405,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
-                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M12 3a9 9 0 1 0 11.99 0"/></svg></span>
+                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><circle cx="12" cy="12" r="9"/></svg></span>
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7Agent > <span style="color:var(--accent);">Darren</span></div>
@@ -3414,7 +3414,7 @@ def build_html(entries: list[dict], phase_info: dict,
         </div>
         <div class="nav-right">
             <div class="refresh-toast" id="refresh-toast">
-                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 11.99 0"/></svg></span>
+                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/></svg></span>
                 <span id="refresh-toast-text">Reloading</span>
             </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
@@ -3438,7 +3438,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
-                    <path d="M12 3a9 9 0 1 0 11.99 0" />
+                    <circle cx="12" cy="12" r="9" />
                 </svg>
             </div>
         </div>
@@ -3459,7 +3459,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){{
-                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 11.99 0" /></svg>';
+                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /></svg>';
                         toast.classList.remove('show');
                         toast.classList.add('hide');
                     }}, 4000);
@@ -3695,12 +3695,12 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="sort-group">
                 <button class="sort-btn" id="sort-agents-low" title="Lowest">
                     <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 5l7 7h-14z" fill="#3b82f6"/>
+                        <path d="M12 19l7-7h-14z" fill="#3b82f6"/>
                     </svg>
                 </button>
                 <button class="sort-btn" id="sort-agents-high" title="Highest">
                     <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 19l7-7h-14z" fill="#ef4444"/>
+                        <path d="M12 5l7 7h-14z" fill="#ef4444"/>
                     </svg>
                 </button>
             </div>
