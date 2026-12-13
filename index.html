@@ -1799,16 +1799,16 @@
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
-                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg></span>
+                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M9 15L12 21L15 15Z" fill="#3b82f6" stroke="none"/></svg></span>
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>10:26</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>10:32</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
             <div class="refresh-toast" id="refresh-toast">
-                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor"/></svg></span>
+                <span class="refresh-toast-emoji"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M9 15L12 21L15 15Z" fill="#3b82f6" stroke="none"/></svg></span>
                 <span id="refresh-toast-text">Reloading</span>
             </div>
             <button class="msg-btn" id="msg-btn" aria-label="Messages" onclick="toggleAlerts()" style="display:none;">
@@ -1831,9 +1831,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-sun" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
-                    <circle cx="12" cy="12" r="9" fill="currentColor" />
-                </svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M9 15L12 21L15 15Z" fill="#3b82f6" stroke="none"/></svg>
             </div>
         </div>
     </nav>
@@ -1853,7 +1851,7 @@
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){
-                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" /></svg>';
+                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.97 0 9 4.03 9 9s-4.03 9-9 9"/><path d="M9 15L12 21L15 15Z" fill="#3b82f6" stroke="none"/></svg>';
                         toast.classList.remove('show');
                         toast.classList.add('hide');
                     }, 4000);
