@@ -3416,8 +3416,7 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon">
-                    <circle cx="12" cy="12" r="9"/>
-                    <path d="M15 5l3-3 3 3"/>
+                    <path d="M12 3a9 9 0 1 0 11.99 0" />
                 </svg>
             </div>
         </div>
@@ -3438,7 +3437,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     toast.classList.remove('hide');
                     toast.classList.add('show');
                     setTimeout(function(){{
-                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M17 4l3 3-3 3"/></svg>';
+                        emoji.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 11.99 0" /></svg>';
                         toast.classList.remove('show');
                         toast.classList.add('hide');
                     }}, 4000);
