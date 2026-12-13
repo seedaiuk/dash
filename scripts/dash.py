@@ -1312,7 +1312,7 @@ def build_html(entries: list[dict], phase_info: dict,
     def _fc_html(fc_next) -> str:
         if fc_next is not None:
             return (
-                f'<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">'
+                f'<div class="stat-forecast">'
                 f'→ fc {round(fc_next)}</div>'
             )
         return ""
@@ -1957,6 +1957,18 @@ def build_html(entries: list[dict], phase_info: dict,
         text-align: center;
         min-height: 88px;
         overflow: visible;
+        position: relative;
+    }}
+    .stat-forecast {{
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.6rem;
+        color: var(--muted);
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 2;
     }}
     .stat-card--primary .stat-value {{
         font-size: 1.5rem;
@@ -2007,7 +2019,17 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-detail-body {{
         margin: 0;
     }}
-    .stat-forecast {{ font-size: 0.65rem; color: var(--muted); margin-top: 2px; }}
+    .stat-forecast {{
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.6rem;
+        color: var(--muted);
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 2;
+    }}
     .stat-value.danger {{ color: var(--danger); }}
     .stat-value.success {{ color: var(--success); }}
     .stat-value.warn {{ color: var(--warning); }}
@@ -3788,7 +3810,7 @@ function renderLiveStats() {{
         'Avg Friction': 'avg_friction'
     }};
     cards.forEach(function(c) {{
-        var fcHtml = c.fc ? '<div class="stat-forecast" style="font-size:0.7rem;color:#999;margin-top:2px;">' + c.fc + '</div>' : '';
+        var fcHtml = c.fc ? '<div class="stat-forecast">' + c.fc + '</div>' : '';
         var inner = '';
         if (c.html) {{
             inner += c.html;
