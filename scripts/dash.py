@@ -2168,6 +2168,7 @@ def build_html(entries: list[dict], phase_info: dict,
         transition: all 0.2s;
         white-space: nowrap;
         padding: 0;
+        cursor: pointer;
     }}
     .view-btn svg {{
         width: 24px;
