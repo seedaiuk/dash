@@ -3977,6 +3977,46 @@ if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalP
         }}
     }} catch(e) {{}} }} )();
 
+// View toggle for agent panels: large / medium — persists across reload via sessionStorage
+(function(){{
+    var viewLargeBtn = document.getElementById('view-agents-large');
+    var viewMediumBtn = document.getElementById('view-agents-medium');
+    var goalsGrid = document.querySelector('.goals-grid');
+    if (!viewLargeBtn || !viewMediumBtn || !goalsGrid) return;
+
+    function setView(view) {{
+        if (view === 'medium') {{
+            goalsGrid.classList.add('view-medium');
+            document.querySelectorAll('.goal-panel').forEach(function(p){{
+                p.classList.add('view-medium');
+            }});
+            viewMediumBtn.classList.add('active');
+            viewLargeBtn.classList.remove('active');
+        }} else {{
+            goalsGrid.classList.remove('view-medium');
+            document.querySelectorAll('.goal-panel').forEach(function(p){{
+                p.classList.remove('view-medium');
+            }});
+            viewLargeBtn.classList.add('active');
+            viewMediumBtn.classList.remove('active');
+        }}
+        try {{ sessionStorage.setItem('dash_agents_view', view); }} catch(e) {{}}
+    }}
+
+    viewLargeBtn.addEventListener('click', function() {{ setView('large'); }});
+    viewMediumBtn.addEventListener('click', function() {{ setView('medium'); }});
+
+    // Restore saved view on load
+    try {{
+        var saved = sessionStorage.getItem('dash_agents_view');
+        if (saved === 'medium') {{
+            setView('medium');
+        }} else {{
+            setView('large');
+        }}
+    }} catch(e) {{ setView('large'); }}
+}})();
+
 function setLivePeriod(period) {{
     livePeriod = period;
     sessionStorage.setItem('dash_period', period);

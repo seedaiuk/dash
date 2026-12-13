@@ -506,9 +506,42 @@
         color: #10b981;
         border-color: rgba(16, 185, 129, 0.3);
     }
+    .view-btn {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        font-size: 1rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    .view-btn:hover {
+        background: var(--hover-bg);
+        color: var(--accent);
+        filter: brightness(0.75);
+        border-color: var(--accent);
+    }
+    .view-btn.active {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+        border-color: rgba(16, 185, 129, 0.3);
+    }
 
     /* Goal panels grid */
     .goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+    .goals-grid.view-medium { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+    .goal-panel.view-medium { padding: 8px; }
+    .goal-panel.view-medium .prob-ring svg { width: 70px !important; height: 70px !important; }
+    .goal-panel.view-medium .ring-text { font-size: 14px !important; }
+    .goal-panel.view-medium .stat-value { font-size: 1.2rem !important; }
+    .goal-panel.view-medium .stat-label { font-size: 0.6rem !important; }
+    .goal-panel.view-medium .panel-body { padding: 6px; }
     .goal-panel {
         border: 1px solid var(--border);
         border-radius: 16px;
@@ -1629,7 +1662,7 @@
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7-Agent > <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>02:10</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>02:12</b> 13/12/2026 <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
         <div class="nav-right">
@@ -1877,6 +1910,8 @@
     <div class="section">
         <div class="agents-label">
             <span class="agents-title">🤖 Agents</span>
+            <button class="view-btn" id="view-agents-large" title="Large view">📐</button>
+            <button class="view-btn" id="view-agents-medium" title="Medium view">📋</button>
             <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
             <button class="sort-btn" id="sort-agents-high" title="Highest">🔼</button>
         </div>
@@ -4599,6 +4634,46 @@ if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() { sortGoalPa
             sortGoalPanels('high');
         }
     } catch(e) {} } )();
+
+// View toggle for agent panels: large / medium — persists across reload via sessionStorage
+(function(){
+    var viewLargeBtn = document.getElementById('view-agents-large');
+    var viewMediumBtn = document.getElementById('view-agents-medium');
+    var goalsGrid = document.querySelector('.goals-grid');
+    if (!viewLargeBtn || !viewMediumBtn || !goalsGrid) return;
+
+    function setView(view) {
+        if (view === 'medium') {
+            goalsGrid.classList.add('view-medium');
+            document.querySelectorAll('.goal-panel').forEach(function(p){
+                p.classList.add('view-medium');
+            });
+            viewMediumBtn.classList.add('active');
+            viewLargeBtn.classList.remove('active');
+        } else {
+            goalsGrid.classList.remove('view-medium');
+            document.querySelectorAll('.goal-panel').forEach(function(p){
+                p.classList.remove('view-medium');
+            });
+            viewLargeBtn.classList.add('active');
+            viewMediumBtn.classList.remove('active');
+        }
+        try { sessionStorage.setItem('dash_agents_view', view); } catch(e) {}
+    }
+
+    viewLargeBtn.addEventListener('click', function() { setView('large'); });
+    viewMediumBtn.addEventListener('click', function() { setView('medium'); });
+
+    // Restore saved view on load
+    try {
+        var saved = sessionStorage.getItem('dash_agents_view');
+        if (saved === 'medium') {
+            setView('medium');
+        } else {
+            setView('large');
+        }
+    } catch(e) { setView('large'); }
+})();
 
 function setLivePeriod(period) {
     livePeriod = period;
