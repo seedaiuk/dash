@@ -3669,40 +3669,37 @@ def build_html(entries: list[dict], phase_info: dict,
             <span class="agents-title">Agents</span>
             <div class="view-group">
                 <button class="view-btn" id="view-agents-large" title="Large">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="2"/>
-                        <circle cx="12" cy="8" r="2"/>
-                        <path d="M3 21l9-6 9 6"/>
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor"/>
+                        <circle cx="12" cy="8" r="2" fill="currentColor"/>
+                        <path d="M3 21l9-6 9 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
                 <button class="view-btn" id="view-agents-medium" title="Medium">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7" rx="1"/>
-                        <rect x="14" y="3" width="7" height="7" rx="1"/>
-                        <rect x="3" y="14" width="7" height="7" rx="1"/>
-                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="2" fill="currentColor"/>
+                        <rect x="14" y="3" width="7" height="7" rx="2" fill="currentColor"/>
+                        <rect x="3" y="14" width="7" height="7" rx="2" fill="currentColor"/>
+                        <rect x="14" y="14" width="7" height="7" rx="2" fill="currentColor"/>
                     </svg>
                 </button>
                 <button class="view-btn" id="view-agents-list" title="List">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="8" y1="6" x2="21" y2="6"/>
-                        <line x1="8" y1="12" x2="21" y2="12"/>
-                        <line x1="8" y1="18" x2="21" y2="18"/>
-                        <line x1="3" y1="6" x2="3.5" y2="6"/>
-                        <line x1="3" y1="12" x2="3.5" y2="12"/>
-                        <line x1="3" y1="18" x2="3.5" y2="18"/>
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="17" height="2" rx="1" fill="currentColor"/>
+                        <rect x="3" y="11" width="17" height="2" rx="1" fill="currentColor"/>
+                        <rect x="3" y="17" width="17" height="2" rx="1" fill="currentColor"/>
                     </svg>
                 </button>
             </div>
             <div class="sort-group">
                 <button class="sort-btn" id="sort-agents-low" title="Lowest">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 12l-7 7-7-7"/>
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12l7-7 7 7 M12 5l7 14h-14z" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
                 <button class="sort-btn" id="sort-agents-high" title="Highest">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12l7-7 7 7"/>
+                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12l-7 7-7-7 M12 19l7-14h14z" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
             </div>
