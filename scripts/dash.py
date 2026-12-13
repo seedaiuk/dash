@@ -1621,6 +1621,7 @@ def build_html(entries: list[dict], phase_info: dict,
         --text: #e8e8e8;
         --muted: #999;
         --accent: #4a9eff;
+        --accent-dark: #1d4ed8;
         --accent-light: #cce8ff;
         --success: #34d399;
         --warning: #fbbf24;
@@ -1640,6 +1641,7 @@ def build_html(entries: list[dict], phase_info: dict,
         --text: #1f2937;
         --muted: #6b7280;
         --accent: #0f766e;
+        --accent-dark: #05504d;
         --accent-light: #ccf0ec;
         --border: #d1d5db;
         --hover-bg: #f0f0f0;
@@ -2129,9 +2131,9 @@ def build_html(entries: list[dict], phase_info: dict,
         border-color: var(--accent);
     }}
     .sort-btn.active {{
-        background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
-        border-color: rgba(16, 185, 129, 0.3);
+        background: rgba(29, 78, 216, 0.15);
+        color: var(--accent-dark);
+        border-color: var(--accent-dark);
     }}
     .view-btn {{
         background: var(--bg);
@@ -2140,13 +2142,17 @@ def build_html(entries: list[dict], phase_info: dict,
         border-radius: 6px;
         width: 28px;
         height: 28px;
-        font-size: 1rem;
-        cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         transition: all 0.2s;
         white-space: nowrap;
+        padding: 0;
+    }}
+    .view-btn svg {{
+        width: 24px;
+        height: 24px;
+        display: block;
     }}
     .view-btn:hover {{
         background: var(--hover-bg);
@@ -2155,9 +2161,14 @@ def build_html(entries: list[dict], phase_info: dict,
         border-color: var(--accent);
     }}
     .view-btn.active {{
-        background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
-        border-color: rgba(16, 185, 129, 0.3);
+        background: rgba(29, 78, 216, 0.15);
+        color: var(--accent-dark);
+        border-color: var(--accent-dark);
+    }}
+    .sort-btn svg {{
+        width: 20px;
+        height: 20px;
+        display: block;
     }}
     .sort-group {{
         display: inline-flex;
@@ -2176,6 +2187,8 @@ def build_html(entries: list[dict], phase_info: dict,
     .goal-panel.view-medium .ring-text {{ font-size: 25px !important; }}
     .goal-panel.view-medium .stat-value {{ font-size: 1.2rem !important; }}
     .goal-panel.view-medium .stat-label {{ font-size: 0.56rem !important; }}
+    .goal-panel.view-medium .side-stats .stat-item.half .stat-value {{ font-size: 0.75rem !important; }}
+    .goal-panel.view-medium .side-stats .stat-item.half .stat-label {{ font-size: 0.5rem !important; }}
     .goal-panel.view-medium .panel-body {{ padding: 8px; }}
     .goals-grid.view-list {{ grid-template-columns: 1fr; gap: 6px; }}
     .goal-panel.view-list {{
@@ -3563,13 +3576,46 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="agents-label">
             <span class="agents-title">🤖 Agents</span>
             <div class="view-group">
-                <button class="view-btn" id="view-agents-large" title="Large">🖼️</button>
-                <button class="view-btn" id="view-agents-medium" title="Medium">📋</button>
-                <button class="view-btn" id="view-agents-list" title="List">📄</button>
+                <button class="view-btn" id="view-agents-large" title="Large">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                </button>
+                <button class="view-btn" id="view-agents-medium" title="Medium">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"/>
+                        <line x1="8" y1="12" x2="18" y2="12"/>
+                        <line x1="8" y1="18" x2="15" y2="18"/>
+                        <line x1="3" y1="6" x2="3.5" y2="6"/>
+                        <line x1="3" y1="12" x2="3.5" y2="12"/>
+                        <line x1="3" y1="18" x2="3.5" y2="18"/>
+                    </svg>
+                </button>
+                <button class="view-btn" id="view-agents-list" title="List">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="8" y1="6" x2="21" y2="6"/>
+                        <line x1="8" y1="12" x2="21" y2="12"/>
+                        <line x1="8" y1="18" x2="21" y2="18"/>
+                        <line x1="3" y1="6" x2="3.5" y2="6"/>
+                        <line x1="3" y1="12" x2="3.5" y2="12"/>
+                        <line x1="3" y1="18" x2="3.5" y2="18"/>
+                    </svg>
+                </button>
             </div>
             <div class="sort-group">
-                <button class="sort-btn" id="sort-agents-low" title="Lowest">🔽</button>
-                <button class="sort-btn" id="sort-agents-high" title="Highest">🔼</button>
+                <button class="sort-btn" id="sort-agents-low" title="Lowest">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <button class="sort-btn" id="sort-agents-high" title="Highest">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12l7-7 7 7"/>
+                    </svg>
+                </button>
             </div>
         </div>
         <div class="goals-grid" style="visibility: hidden;">
@@ -3741,7 +3787,7 @@ function buildFrictionSvg(friction) {{
         'stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" ' +
         'stroke-linecap="round"/>' +
         '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" ' +
-        'font-family="Inter,sans-serif" font-size="18" font-weight="800" ' +
+        'font-family="Inter,sans-serif" font-size="14" font-weight="800" ' +
         'class="ring-text">' + friction.toFixed(1) + '</text>' +
         '</svg>';
 }}
@@ -3838,7 +3884,7 @@ function renderLiveStats() {{
     var size = 80, r = 30, strokeW = 10, cx = 40, cy = 40;
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
-    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 8px auto;">'
+    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 4px auto;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
@@ -3851,7 +3897,7 @@ function renderLiveStats() {{
           fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
           html: '<div class="stat-agent-donut" style="overflow:visible;position:relative;">' + (entriesDonutSvg[livePeriod] || '') + '<div class="donut-value">' + d.entries.toLocaleString() + '</div></div>' }},
-        {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Avg Friction', cls: frictionCls(d.avgFriction), fc: '',
+        {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Friction', cls: frictionCls(d.avgFriction), fc: '',
           html: buildFrictionSvg(d.avgFriction) }}
     ];
     // Build all card HTML first, then assign in one operation so the grid
@@ -3865,26 +3911,27 @@ function renderLiveStats() {{
     var statIdMap = {{
         'Success Rate': 'success_rate',
         'Entries': 'entries',
-        'Avg Friction': 'avg_friction'
+        'Friction': 'avg_friction'
     }};
     cards.forEach(function(c) {{
         var fcHtml = c.fc ? '<div class="stat-forecast">' + c.fc + '</div>' : '';
         var inner = '';
+        // Label above the SVG ring so the panel reads top-down: name → value
+        inner += (c.label === 'Success Rate' || c.label === 'Entries'
+            ? '<h2 class="stat-label">' + c.label + '</h2>'
+            : '<div class="stat-label">' + c.label + '</div>');
         if (c.html) {{
             inner += c.html;
-            // Entries card: number goes inside the donut. Success Rate / Avg
-            // Friction cards: value is already inside the SVG ring —
-            // don't duplicate it.
+            // Success Rate / Entries / Friction cards: value is already inside
+            // the SVG ring — don't duplicate it.
             if (c.label !== 'Success Rate' && c.label !== 'Entries'
-                && c.label !== 'Avg Friction') {{
+                && c.label !== 'Friction') {{
                 inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
             }}
         }} else {{
             inner += '<div class="stat-value ' + c.cls + '">' + c.value + '</div>';
         }}
-        inner += (c.label === 'Success Rate' || c.label === 'Entries'
-            ? '<h2 class="stat-label">' + c.label + '</h2>'
-            : '<div class="stat-label">' + c.label + '</div>') + fcHtml;
+        inner += fcHtml;
         var sid = statIdMap[c.label] || '';
         var onclickStr = 'toggleStatDetail(this)' + (c.label === 'Entries' ? '; toggleLogChanges()' : '');
         cardHtml += '<div class="stat-card' + (c.kind === 'primary' ? ' stat-card--primary' : ' stat-card--compact') + '" data-stat-id="' + sid + '" onclick="' + onclickStr + '">'
