@@ -1741,8 +1741,6 @@ def build_html(entries: list[dict], phase_info: dict,
         display: block;
     }}
     .nav-refresh {{
-        position: relative;
-        z-index: 1;
         cursor: pointer;
         width: 28px;
         height: 28px;
@@ -1759,28 +1757,11 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--hover-bg);
         color: var(--accent);
         border-color: var(--accent);
-        z-index: 2;
     }}
     .nav-refresh svg {{
         width: 24px;
         height: 24px;
         display: block;
-    }}
-    .nav-refresh:hover svg {{
-        animation: reload-spin 1.5s ease-in-out forwards;
-    }}
-    .nav-refresh:not(:hover) svg {{
-        animation: reload-reverse 1.5s ease-in-out forwards;
-    }}
-    @keyframes reload-spin {{
-        0% {{ transform: rotate(0deg); }}
-        80% {{ transform: rotate(90deg); }}
-        90% {{ transform: rotate(84deg); }}
-        100% {{ transform: rotate(90deg); }}
-    }}
-    @keyframes reload-reverse {{
-        0% {{ transform: rotate(90deg); }}
-        100% {{ transform: rotate(0deg); }}
     }}
     .emoji-char {{ display: none; }}
     .pwa-install-btn {{
@@ -1924,13 +1905,6 @@ def build_html(entries: list[dict], phase_info: dict,
         width: 24px;
         height: 24px;
         display: block;
-        transform-origin: center;
-    }}
-    .logo-wrap:hover .logo-refresh svg {{
-        animation: reload-spin 1.5s ease-in-out forwards;
-    }}
-    .logo-wrap:not(:hover) .logo-refresh svg {{
-        animation: reload-reverse 1.5s ease-in-out forwards;
     }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
     .logo-wrap:hover .logo-refresh {{ display: flex; }}
