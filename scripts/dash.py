@@ -2002,16 +2002,13 @@ def build_html(entries: list[dict], phase_info: dict,
         right: 10px;
         font-size: 0.6rem;
         color: var(--muted);
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 2px 6px;
+        /* float inside panel, no box/padding so the ring can be bigger */
         pointer-events: none;
         white-space: nowrap;
         z-index: 2;
     }}
     .stat-card--primary .stat-value {{
-        font-size: 1.5rem;
+        font-size: 1.2rem;
     }}
     .stat-agent-donut {{
         overflow: visible;
@@ -2050,7 +2047,7 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 10px 14px;
         background: var(--bg);
         border: 1px solid var(--border);
-        border-top: none;
+        border-top: 1px solid var(--border);
         border-radius: 0 0 14px 14px;
         font-size: 0.75rem;
         color: var(--muted);
@@ -2065,10 +2062,7 @@ def build_html(entries: list[dict], phase_info: dict,
         right: 10px;
         font-size: 0.6rem;
         color: var(--muted);
-        background: var(--bg);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 2px 6px;
+        /* float inside panel, no box/padding so the ring can be bigger */
         pointer-events: none;
         white-space: nowrap;
         z-index: 2;
@@ -3841,14 +3835,14 @@ function renderLiveStats() {{
     // Success rate RAG circle ring for the primary (first) card
     var pct = d.successRate;
     var pc = pColor(pct / 100);
-    var size = 64, r = 25, strokeW = 9, cx = 32, cy = 32;
+    var size = 80, r = 30, strokeW = 10, cx = 40, cy = 40;
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
     var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 8px auto;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="18" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
@@ -4069,7 +4063,9 @@ function sortGoalPanels(direction) {{
         return pb - pa;
     }});
     panels.forEach(function(p) {{ goalsGrid.appendChild(p); }});
-    goalsGrid.style.visibility = 'visible';
+    // NOTE: do NOT reveal the grid here — the view IIFE below is the single
+    // reveal point, applied after the saved view class is set, so panels never
+    // flash in the default (large) view before medium/list takes effect.
     // Save sort direction and update active sort button
     try {{ sessionStorage.setItem('dash_agents_sort', direction); }} catch(e) {{}}
     document.querySelectorAll('.sort-btn').forEach(function(btn) {{ btn.classList.remove('active'); }});
@@ -4100,7 +4096,11 @@ if (_sortHighBtn) _sortHighBtn.addEventListener('click', function() {{ sortGoalP
     var viewMediumBtn = document.getElementById('view-agents-medium');
     var viewListBtn = document.getElementById('view-agents-list');
     var goalsGrid = document.querySelector('.goals-grid');
-    if (!viewLargeBtn || !viewMediumBtn || !viewListBtn || !goalsGrid) return;
+    if (!goalsGrid) return;
+    if (!viewLargeBtn || !viewMediumBtn || !viewListBtn) {{
+        goalsGrid.style.visibility = 'visible';
+        return;
+    }}
 
     function setView(view) {{
         goalsGrid.classList.remove('view-medium', 'view-list');
