@@ -4,13 +4,14 @@
     {
       "name": "darren-dashboard",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765"],
-      "port": 8765
+      "runtimeArgs": ["-m", "http.server", "8767"],
+      "port": 8767,
+      "url": "http://localhost:8767"
     },
     {
       "name": "darren-dashboard-attach",
-      "url": "http://localhost:8765/index.html",
-      "port": 8765
+      "url": "http://localhost:8767/index.html",
+      "port": 8767
     }
   ]
 }
