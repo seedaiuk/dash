@@ -3665,7 +3665,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="agents-label">
-            <a href="#" class="agents-icon-link" title="Agents"><svg class="agents-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="8" rx="2"/><rect x="9" y="6" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="8" y="12" width="8" height="8" rx="4"/><rect x="9" y="14" width="2" height="2"/><rect x="13" y="14" width="2" height="2"/><rect x="6" y="11" width="2" height="4" rx="1"/><rect x="16" y="11" width="2" height="4" rx="1"/></svg></a>
+            <a href="#" class="agents-icon-link" title="Agents"><svg class="agents-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="2" x2="9" y2="1" stroke="#f59e0b" stroke-width="2"/><line x1="15" y1="3" x2="15" y2="1" stroke="#f59e0b" stroke-width="2"/><rect x="7" y="3" width="10" height="10" fill="#3b82f6" stroke="none"/><rect x="9" y="6" width="2" height="2" fill="#f59e0b" stroke="none"/><rect x="13" y="6" width="2" height="2" fill="#f59e0b" stroke="none"/><rect x="8" y="13" width="8" height="8" rx="2" fill="#3b82f6" stroke="none"/></svg></a>
             <span class="agents-title">Agents</span>
             <div class="view-group">
                 <button class="view-btn" id="view-agents-large" title="Large">
@@ -3686,21 +3686,21 @@ def build_html(entries: list[dict], phase_info: dict,
                 </button>
                 <button class="view-btn" id="view-agents-list" title="List">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="5" width="17" height="2" rx="1" fill="#3b82f6"/>
-                        <rect x="3" y="11" width="17" height="2" rx="1" fill="#22c55e"/>
-                        <rect x="3" y="17" width="17" height="2" rx="1" fill="#f59e0b"/>
+                        <rect x="3" y="5" width="17" height="2" rx="1" fill="#3b82f6" stroke="none"/>
+                        <rect x="3" y="11" width="17" height="2" rx="1" fill="#22c55e" stroke="none"/>
+                        <rect x="3" y="17" width="17" height="2" rx="1" fill="#f59e0b" stroke="none"/>
                     </svg>
                 </button>
             </div>
             <div class="sort-group">
                 <button class="sort-btn" id="sort-agents-low" title="Lowest">
                     <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 12l7-7 7 7 M12 5l7 14h-14z" fill="#3b82f6"/>
+                        <path d="M12 5l7 7h-14z" fill="#3b82f6"/>
                     </svg>
                 </button>
                 <button class="sort-btn" id="sort-agents-high" title="Highest">
                     <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 12l-7 7-7-7 M12 19l7-14h14z" fill="#ef4444"/>
+                        <path d="M12 19l7-7h-14z" fill="#ef4444"/>
                     </svg>
                 </button>
             </div>
