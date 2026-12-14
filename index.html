@@ -855,30 +855,30 @@
     .ring-side { width: 120px; max-width: 100%; text-align: center; }
     .ring-side svg { display: block; margin: 0 auto; }
     .ring-label { font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-align: center; }
-    /* Agent panel section headers — stat-panel style (SVG icon + label text) across the top */
+    /* Agent panel header row — stat-panel style across the top of each agent panel */
     .agent-header-row {
         display: flex;
         align-items: center;
-        gap: 4px;
-        margin-bottom: 4px;
-        padding: 3px 8px;
+        justify-content: center;
+        gap: 5px;
+        padding: 4px 10px;
         border-radius: 4px;
-        font-size: 0.65rem;
+        font-size: 0.7rem;
         font-weight: 800;
         letter-spacing: 0.05em;
         text-transform: uppercase;
+        margin-bottom: 6px;
     }
-    .agent-header-row .svg-icon {
+    .agent-header-row .agent-header-icon {
         margin: 0;
         color: #ffffff;
+        width: 20px;
+        height: 20px;
     }
-    .agent-header-row .agent-label-text {
+    .agent-header-row .agent-header-text {
         color: #ffffff;
         margin: 0;
     }
-    .agent-header-row.agent-header-probability { background: #10b981; }
-    .agent-header-row.agent-header-confidence { background: #3b82f6; }
-    .agent-header-row.agent-header-time { background: #f59e0b; }
     .side-stats { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .side-stats .stat-item.half { width: 56px; text-align: center; }
     .side-stats .stat-item.half .stat-value { font-size: 0.95rem; }
@@ -1906,7 +1906,7 @@
                 </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent-dark);">Darren</span></div>
-                <div class="nav-title-sub"><b>07:04</b> 14/12/2026</div>
+                <div class="nav-title-sub"><b>07:08</b> 14/12/2026</div>
             </div>
         </div>
         <div class="nav-right">
@@ -2176,6 +2176,7 @@
         <div class="goals-grid" style="visibility: hidden;">
             
         <article class="goal-panel" data-goal-name="Compound Execution & Telemetry Velocity">
+            <div class="agent-header-row" style="background:#f97316"><span class="agent-header-text">Temporal</span><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-0')" style="cursor:pointer;">
                 <div class="agent-label">⏳ Temporal</div>
                 <span class="goal-arrow" id="goal-arrow-0">▼</span>
@@ -2185,11 +2186,6 @@
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
                 <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
@@ -2201,21 +2197,16 @@
             </svg>
         </div>
         
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="97.2" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">5%</text></svg>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="102.3" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">0%</text></svg>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2260,6 +2251,7 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Boundary Containment & Institutional Audit">
+            <div class="agent-header-row" style="background:#ec4899"><span class="agent-header-text">Social</span><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-1')" style="cursor:pointer;">
                 <div class="agent-label">🤝 Social</div>
                 <span class="goal-arrow" id="goal-arrow-1">▼</span>
@@ -2269,11 +2261,6 @@
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
                 <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
@@ -2285,21 +2272,16 @@
             </svg>
         </div>
         
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#84cc16" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="30.7" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="8.6" font-weight="800" class="ring-text">70%</text></svg>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="102.3" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">0%</text></svg>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2344,6 +2326,7 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Capital Generation">
+            <div class="agent-header-row" style="background:#14b8a6"><span class="agent-header-text">Financial</span><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 9v6M9 12l3 3 3-3"/></svg></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-2')" style="cursor:pointer;">
                 <div class="agent-label">💰 Financial</div>
                 <span class="goal-arrow" id="goal-arrow-2">▼</span>
@@ -2353,11 +2336,6 @@
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
                 <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
@@ -2369,21 +2347,16 @@
             </svg>
         </div>
         
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="71.6" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="8.6" font-weight="800" class="ring-text">30%</text></svg>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="102.3" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">0%</text></svg>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2428,6 +2401,7 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Physical Substrate Optimisation">
+            <div class="agent-header-row" style="background:#f59e0b"><span class="agent-header-text">Biological</span><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5v5l3 3M12 19v-5l-3 3"/></svg></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-3')" style="cursor:pointer;">
                 <div class="agent-label">❤️ Biological</div>
                 <span class="goal-arrow" id="goal-arrow-3">▼</span>
@@ -2437,11 +2411,6 @@
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
                 <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
@@ -2453,21 +2422,16 @@
             </svg>
         </div>
         
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#f59e0b" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="51.1" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="8.6" font-weight="800" class="ring-text">50%</text></svg>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="102.3" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">0%</text></svg>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2512,6 +2476,7 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Exit Strategy & Jurisdiction Relocation">
+            <div class="agent-header-row" style="background:#3b82f6"><span class="agent-header-text">Environmental</span><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><path d="M12 2L12 22M2 12l20 0"/><path d="M5 12l3 5 7-7"/></svg></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-4')" style="cursor:pointer;">
                 <div class="agent-label">🏠 Environmental</div>
                 <span class="goal-arrow" id="goal-arrow-4">▼</span>
@@ -2521,11 +2486,6 @@
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
                 <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
@@ -2537,21 +2497,16 @@
             </svg>
         </div>
         
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#f59e0b" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="51.1" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="8.6" font-weight="800" class="ring-text">50%</text></svg>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="102.3" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">0%</text></svg>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2596,6 +2551,7 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Systemic Architecture Automation">
+            <div class="agent-header-row" style="background:#8b5cf6"><span class="agent-header-text">Cognitive</span><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-5')" style="cursor:pointer;">
                 <div class="agent-label">🧠 Cognitive</div>
                 <span class="goal-arrow" id="goal-arrow-5">▼</span>
@@ -2605,11 +2561,6 @@
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
                 <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
@@ -2621,21 +2572,16 @@
             </svg>
         </div>
         
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#f59e0b" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="51.1" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="8.6" font-weight="800" class="ring-text">50%</text></svg>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="102.3" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">0%</text></svg>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2680,6 +2626,7 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Queue Elimination & Friction Stabilization">
+            <div class="agent-header-row" style="background:#ef4444"><span class="agent-header-text">Pending</span><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/></svg></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-6')" style="cursor:pointer;">
                 <div class="agent-label">📋 Pending</div>
                 <span class="goal-arrow" id="goal-arrow-6">▼</span>
@@ -2689,11 +2636,6 @@
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
                 <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    
         <div class="prob-ring">
             <svg width="110" height="110" viewBox="0 0 110 110">
                 <!-- Outer ring: Probability -->
@@ -2705,21 +2647,16 @@
             </svg>
         </div>
         
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#f59e0b" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="51.1" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="8.6" font-weight="800" class="ring-text">50%</text></svg>
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         <svg width="44" height="44" viewBox="0 0 44 44" style="display:block; margin:0 auto 4px auto;"><circle cx="22.0" cy="22.0" r="16.28" stroke-width="7.04" fill="none" class="ring-bg"/><circle cx="22.0" cy="22.0" r="16.28" stroke="#ef4444" stroke-width="7.04" fill="none" stroke-dasharray="102.3" stroke-dashoffset="102.3" stroke-linecap="round"/><text x="22.0" y="22.0" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="10.1" font-weight="800" class="ring-text">0%</text></svg>
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>

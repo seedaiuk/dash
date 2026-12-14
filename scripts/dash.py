@@ -713,6 +713,44 @@ def svg_ring_text_font_size(size: int, pct: float | None = None) -> str:
     return f'{font_size:.1f}'
 
 
+def agent_header_color(agent_name: str) -> str:
+    """Return a distinct background color for an agent panel header."""
+    _color_map = {
+        'Horizon': '#10b981',      # green
+        'Environmental': '#3b82f6', # blue
+        'Biological': '#f59e0b',    # amber
+        'Cognitive': '#8b5cf6',     # violet
+        'Financial': '#14b8a6',     # teal
+        'Pending': '#ef4444',       # red
+        'Social': '#ec4899',        # pink
+        'Temporal': '#f97316',      # orange
+        'Default': '#6b7280',       # gray
+    }
+    return _color_map.get(agent_name, _color_map['Default'])
+
+
+def agent_header_svg(agent_name: str) -> str:
+    """Generate an SVG icon for an agent panel header, keyed by agent name.
+
+    Uses global .svg-icon formatting: 24x24px, stroke=currentColor,
+    stroke-width=2.5, round caps/joins, fill=none.
+    """
+    # Distinct SVG path per agent name so each panel header is visually unique
+    _svg_map = {
+        'Horizon': '<circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>',
+        'Environmental': '<path d="M12 2L12 22M2 12l20 0"/><path d="M5 12l3 5 7-7"/>',
+        'Biological': '<circle cx="12" cy="12" r="9"/><path d="M12 5v5l3 3M12 19v-5l-3 3"/>',
+        'Cognitive': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>',
+        'Financial': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 9v6M9 12l3 3 3-3"/>',
+        'Pending': '<path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/>',
+        'Social': '<circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',
+        'Temporal': '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
+        'Default': '<circle cx="12" cy="12" r="10"/><path d="M8 8l4 4 6-6"/>',
+    }
+    path = _svg_map.get(agent_name, _svg_map['Default'])
+    return f'<svg class="svg-icon agent-header-icon" viewBox="0 0 24 24">{path}</svg>'
+
+
 def mini_ring(pct: float, size: int = 44) -> str:
     """Small RAG-colored ring for side stats (Confidence / Time in Window)."""
     import math
@@ -1532,6 +1570,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
+            <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}"><span class="agent-header-text">{agent_display_name}</span>{agent_header_svg(agent_display_name)}</div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
                 <div class="agent-label">{agent_icon} {agent_display_name}</div>
                 <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
@@ -1540,27 +1579,17 @@ def build_html(entries: list[dict], phase_info: dict,
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
-                <div class="ring-side">
-                    <div class="agent-header-row agent-header-probability">
-                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-                        <span class="agent-label-text">Probability</span>
-                    </div>
-                    {ring}
+                <div class="ring-side">{ring}
+                    <div class="ring-label">Probability</div>
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
-                        <div class="agent-header-row agent-header-confidence">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
-                            <span class="agent-label-text">Confidence</span>
-                        </div>
                         {mini_ring(g['confidence'] * 100)}
+                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
-                        <div class="agent-header-row agent-header-time">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
-                            <span class="agent-label-text">Time</span>
-                        </div>
                         {mini_ring(g['time_factor'] * 100)}
+                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2482,30 +2511,30 @@ def build_html(entries: list[dict], phase_info: dict,
     .ring-side {{ width: 120px; max-width: 100%; text-align: center; }}
     .ring-side svg {{ display: block; margin: 0 auto; }}
     .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-align: center; }}
-    /* Agent panel section headers — stat-panel style (SVG icon + label text) across the top */
+    /* Agent panel header row — stat-panel style across the top of each agent panel */
     .agent-header-row {{
         display: flex;
         align-items: center;
-        gap: 4px;
-        margin-bottom: 4px;
-        padding: 3px 8px;
+        justify-content: center;
+        gap: 5px;
+        padding: 4px 10px;
         border-radius: 4px;
-        font-size: 0.65rem;
+        font-size: 0.7rem;
         font-weight: 800;
         letter-spacing: 0.05em;
         text-transform: uppercase;
+        margin-bottom: 6px;
     }}
-    .agent-header-row .svg-icon {{
+    .agent-header-row .agent-header-icon {{
         margin: 0;
         color: #ffffff;
+        width: 20px;
+        height: 20px;
     }}
-    .agent-header-row .agent-label-text {{
+    .agent-header-row .agent-header-text {{
         color: #ffffff;
         margin: 0;
     }}
-    .agent-header-row.agent-header-probability {{ background: #10b981; }}
-    .agent-header-row.agent-header-confidence {{ background: #3b82f6; }}
-    .agent-header-row.agent-header-time {{ background: #f59e0b; }}
     .side-stats {{ display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }}
     .side-stats .stat-item.half {{ width: 56px; text-align: center; }}
     .side-stats .stat-item.half .stat-value {{ font-size: 0.95rem; }}
