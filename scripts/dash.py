@@ -1540,17 +1540,27 @@ def build_html(entries: list[dict], phase_info: dict,
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
             <div class="ring-strip">
-                <div class="ring-side">{ring}
-                    <div class="ring-label">Probability</div>
+                <div class="ring-side">
+                    <div class="agent-header-row agent-header-probability">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
+                        <span class="agent-label-text">Probability</span>
+                    </div>
+                    {ring}
                 </div>
                 <div class="side-stats">
                     <div class="stat-item half confidence-item">
+                        <div class="agent-header-row agent-header-confidence">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="8"/></svg>
+                            <span class="agent-label-text">Confidence</span>
+                        </div>
                         {mini_ring(g['confidence'] * 100)}
-                        <div class="stat-label">Confidence</div>
                     </div>
                     <div class="stat-item half">
+                        <div class="agent-header-row agent-header-time">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 12"/></svg>
+                            <span class="agent-label-text">Time</span>
+                        </div>
                         {mini_ring(g['time_factor'] * 100)}
-                        <div class="stat-label">Time</div>
                     </div>
                 </div>
             </div>
@@ -2472,6 +2482,30 @@ def build_html(entries: list[dict], phase_info: dict,
     .ring-side {{ width: 120px; max-width: 100%; text-align: center; }}
     .ring-side svg {{ display: block; margin: 0 auto; }}
     .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-align: center; }}
+    /* Agent panel section headers — stat-panel style (SVG icon + label text) across the top */
+    .agent-header-row {{
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 4px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }}
+    .agent-header-row .svg-icon {{
+        margin: 0;
+        color: #ffffff;
+    }}
+    .agent-header-row .agent-label-text {{
+        color: #ffffff;
+        margin: 0;
+    }}
+    .agent-header-row.agent-header-probability {{ background: #10b981; }}
+    .agent-header-row.agent-header-confidence {{ background: #3b82f6; }}
+    .agent-header-row.agent-header-time {{ background: #f59e0b; }}
     .side-stats {{ display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }}
     .side-stats .stat-item.half {{ width: 56px; text-align: center; }}
     .side-stats .stat-item.half .stat-value {{ font-size: 0.95rem; }}
