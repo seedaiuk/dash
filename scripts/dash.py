@@ -750,10 +750,10 @@ def agent_header_svg(agent_name: str) -> str:
     # Distinct SVG path per agent name so each panel header is visually unique
     _svg_map = {
         'Horizon': '<circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>',
-        'Environmental': '<path d="M12 2L12 22M2 12l20 0"/><path d="M5 12l3 5 7-7"/>',
+        'Environmental': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2 2z"/><path d="M9 22V12l6-6 6 6V22"/>',
         'Biological': '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12 Q7 12 7 5 L9 5 L10 15 L12 15 L13 5 Q17 5 17 12 L20 12" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-        'Cognitive': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>',
-        'Financial': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 9v6M9 12l3 3 3-3"/>',
+        'Cognitive': '<path d="M12.28 13.54A8 8 0 0 0 19.71 8.43a7.5 7.5 0 0 0-3.71-3.71A8 8 0 0 0 13.54 5.72a7.5 7.5 0 0 0-3.71-3.71 8 8 0 0 0-3.71 3.71A8 8 0 0 0 4.29 8.43a7.5 7.5 0 0 0-3.71 3.71 8 8 0 0 0 3.71 3.71c.96.96 2.17 1.48 3.71 1.48s2.75-.52 3.71-1.48a7.5 7.5 0 0 0 3.71-3.71 8 8 0 0 0 3.71 3.71"/><circle cx="12" cy="12" r="3"/>',
+        'Financial': '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
         'Pending': '<path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/>',
         'Social': '<circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',
         'Temporal': '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
