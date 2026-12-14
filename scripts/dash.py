@@ -1888,31 +1888,8 @@ def build_html(entries: list[dict], phase_info: dict,
         display: block;
         margin-top: 1px;
     }}
-    .logo-refresh {{
-        position: absolute;
-        inset: 0;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        width: 28px;
-        height: 28px;
-        border-radius: 6px;
-        background: var(--bg);
-        border: 1px solid var(--border);
-        color: var(--muted);
-        transition: all 0.2s;
-    }}
-    .logo-wrap:hover .logo-refresh {{
-        background: var(--hover-bg);
-        color: var(--accent);
-        border-color: var(--accent);
-    }}
     .logo-wrap:hover .logo-img {{ opacity: 0; }}
-    .logo-wrap:hover .logo-refresh {{ display: flex; }}
-    .logo-wrap:hover .logo-img {{ opacity: 0; }}
-    .logo-wrap:hover .logo-refresh {{ display: flex; }}
     .logo-wrap:active .logo-img {{ opacity: 0; }}
-    .logo-wrap:active .logo-refresh {{ display: flex; }}
     .btn-refresh {{
         margin-left: 14px;
         background: var(--card);
@@ -3422,8 +3399,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
-                <span class="logo-refresh svg-btn" aria-label="Refresh"></span>
-            </div>
+                </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span style="display:inline-block;margin-right:10%;color:#0f766e;">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')} <span class="build-tz">🇬🇧</span></div>
