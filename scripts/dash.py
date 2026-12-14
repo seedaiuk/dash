@@ -1739,8 +1739,8 @@ def build_html(entries: list[dict], phase_info: dict,
         border-color: var(--accent);
     }}
     .nav-theme svg {{
-        width: 24px;
-        height: 24px;
+        width: 18px;
+        height: 18px;
         display: block;
     }}
     .nav-refresh {{
