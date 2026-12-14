@@ -3584,7 +3584,7 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="agents-label">
-            <a href="#" class="agents-icon-link" title="Agents"><svg class="agents-icon" viewBox="0 0 24 24"><line x1="10" y1="2" x2="10" y2="0" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/><line x1="14" y1="2" x2="14" y2="0" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="2" width="14" height="14" fill="#3b82f6"/><rect x="4" y="3" width="2" height="2" fill="#3b82f6"/><rect x="18" y="3" width="2" height="2" fill="#3b82f6"/><rect x="8" y="7" width="2" height="2" fill="#ef4444"/><rect x="14" y="7" width="2" height="2" fill="#ef4444"/><path d="M9 14 Q12 16 15 14" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/></svg></a>
+            <a href="#" class="agents-icon-link" title="Agents"><svg class="agents-icon" viewBox="0 0 24 24"><path d="M4 8 L12 4 L20 8 L12 16 L4 8" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/><circle cx="4" cy="8" r="1.5" fill="#f59e0b"/><circle cx="12" cy="4" r="1.5" fill="#f59e0b"/><circle cx="20" cy="8" r="1.5" fill="#f59e0b"/><circle cx="12" cy="16" r="1.5" fill="#f59e0b"/><circle cx="7" cy="11" r="1.5" fill="#3b82f6"/><circle cx="17" cy="11" r="1.5" fill="#3b82f6"/><circle cx="12" cy="8" r="1.5" fill="#ef4444"/></svg></a>
             <span class="agents-title">Agents</span>
             <div class="view-group">
                 <button class="view-btn" id="view-agents-large" title="Large">
