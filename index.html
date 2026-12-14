@@ -1863,7 +1863,7 @@
                 </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent-dark);">Darren</span></div>
-                <div class="nav-title-sub"><b>05:42</b> 14/12/2026</div>
+                <div class="nav-title-sub"><b>05:43</b> 14/12/2026</div>
             </div>
         </div>
         <div class="nav-right">
@@ -5260,8 +5260,8 @@ function refreshDashboard() {
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
     sessionStorage.setItem('dash_reload_done', '1');
-    var icon = document.querySelector('.refresh-icon');
-    if (icon) icon.classList.add('refreshing');
+    var navRefresh = document.querySelector('.nav-refresh');
+    if (navRefresh) navRefresh.classList.add('refreshing');
     setTimeout(() => {
         location.reload();
     }, 2000);

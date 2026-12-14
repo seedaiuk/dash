@@ -4589,8 +4589,8 @@ function refreshDashboard() {{
     sessionStorage.setItem('dash_period', livePeriod);
     sessionStorage.setItem('dash_scroll', window.scrollY);
     sessionStorage.setItem('dash_reload_done', '1');
-    var icon = document.querySelector('.refresh-icon');
-    if (icon) icon.classList.add('refreshing');
+    var navRefresh = document.querySelector('.nav-refresh');
+    if (navRefresh) navRefresh.classList.add('refreshing');
     setTimeout(() => {{
         location.reload();
     }}, 2000);
