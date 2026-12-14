@@ -751,7 +751,7 @@ def agent_header_svg(agent_name: str) -> str:
     _svg_map = {
         'Horizon': '<circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>',
         'Environmental': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2 2z"/><path d="M9 22V12l6-6 6 6V22"/>',
-        'Biological': '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12 Q7 12 7 5 L9 5 L10 15 L12 15 L13 5 Q17 5 17 12 L20 12" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+        'Biological': '<path d="M4 12 L6 12 Q7 4 8 12 L10 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
         'Cognitive': '<path d="M12.28 13.54A8 8 0 0 0 19.71 8.43a7.5 7.5 0 0 0-3.71-3.71A8 8 0 0 0 13.54 5.72a7.5 7.5 0 0 0-3.71-3.71 8 8 0 0 0-3.71 3.71A8 8 0 0 0 4.29 8.43a7.5 7.5 0 0 0-3.71 3.71 8 8 0 0 0 3.71 3.71c.96.96 2.17 1.48 3.71 1.48s2.75-.52 3.71-1.48a7.5 7.5 0 0 0 3.71-3.71 8 8 0 0 0 3.71 3.71"/><circle cx="12" cy="12" r="3"/>',
         'Financial': '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
         'Pending': '<path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/>',
@@ -1583,7 +1583,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
-            <button class="svg-btn agent-side-trigger" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="position:absolute;right:8px;top:6px;"><svg class="svg-icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="20" y2="6"/><line x1="3" y1="12" x2="20" y2="12"/><line x1="3" y1="18" x2="20" y2="18"/></svg></button>
+            <button class="svg-btn agent-side-trigger" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="position:absolute;right:8px;top:6px;"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="8" x2="12" y2="14"/><circle cx="12" cy="16" r="1"/></svg></button>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
