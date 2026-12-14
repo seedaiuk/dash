@@ -1982,7 +1982,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-card--primary {{
         padding: 7px 20px 7px 64px;
         text-align: center;
-        min-height: 90px;
+        height: 90px;
         overflow: visible;
         position: relative;
         display: flex;
