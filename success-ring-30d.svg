@@ -1,0 +1,82 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="30-day success rate: 87 percent"
+     style="display:block; width:220px; height:220px;">
+  <defs>
+    <style>
+      .viz {
+        color-scheme: light;
+        --surface: #ffffff;
+        --track: #e7e7e7;
+        --text: #191919;
+        --text-muted: #666666;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:where(:not([data-theme="light"])) .viz {
+          color-scheme: dark;
+          --surface: #191919;
+          --track: #303030;
+          --text: #efefef;
+          --text-muted: #9c9c9c;
+        }
+      }
+      [data-theme="dark"] .viz {
+        color-scheme: dark;
+        --surface: #191919;
+        --track: #303030;
+        --text: #efefef;
+        --text-muted: #9c9c9c;
+      }
+      .track {
+        fill: none;
+        stroke: var(--track);
+        stroke-width: 16;
+        stroke-linecap: round;
+      }
+      .ring {
+        fill: none;
+        stroke-width: 16;
+        stroke-linecap: round;
+        stroke-dasharray: 565.49;
+        stroke-dashoffset: 73.51;          /* 565.49 * (1 - 0.87) */
+        animation: draw-ring 0.9s ease-out forwards;
+        transform: rotate(-90deg);
+        transform-origin: 120px 120px;
+      }
+      @keyframes draw-ring {
+        from { stroke-dashoffset: 565.49; }
+        to   { stroke-dashoffset: 73.51; }
+      }
+      .big {
+        font: 700 44px system-ui, -apple-system, "Segoe UI", sans-serif;
+        fill: var(--text);
+        text-anchor: middle;
+        dominant-baseline: middle;
+        letter-spacing: -0.02em;
+      }
+      .sub {
+        font: 500 14px system-ui, -apple-system, "Segoe UI", sans-serif;
+        fill: var(--text-muted);
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+      .chip {
+        font: 600 11px system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+    </style>
+  </defs>
+
+  <g class="viz">
+    <!-- background track: the full 30-day window -->
+    <circle class="track" cx="120" cy="120" r="90"/>
+
+    <!-- success ring: 87 percent of 30 days; stroke color = good green (#0aac23) -->
+    <!-- status: 80+ good #0aac23, 60+ warning #fbb315, 40+ serious #f18a59, below 40 critical #dc3c3d -->
+    <circle class="ring" cx="120" cy="120" r="90" stroke="#0aac23"/>
+
+    <text class="big" x="120" y="110">87%</text>
+    <text class="sub" x="120" y="138">30 days</text>
+    <text class="chip" x="120" y="156" fill="#0aac23">success rate &#183; good</text>
+  </g>
+</svg>
