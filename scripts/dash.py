@@ -3415,8 +3415,8 @@ def build_html(entries: list[dict], phase_info: dict,
                     var isLight = theme === 'light';
                     sunEl().style.display = isLight ? 'block' : 'none';
                     moonEl().style.display = isLight ? 'none' : 'block';
-                    themeEl.style.color = isLight ? '#f59e0b' : '#10b981';
-                    themeEl.style.background = isLight ? 'rgba(245, 158, 11, 0.1)' : 'rgba(16, 185, 129, 0.1)';
+                    themeEl.style.color = 'var(--muted)';
+                    themeEl.style.background = 'var(--bg)';
                 }}
             }}
 
