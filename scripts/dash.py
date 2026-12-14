@@ -1570,7 +1570,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
-            <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}"><span class="agent-header-text">{agent_display_name}</span>{agent_header_svg(agent_display_name)}</div>
+            <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span></div>
             <div class="panel-header" onclick="toggleGoalPanel('goal-{gi}')" style="cursor:pointer;">
                 <div class="agent-label">{agent_icon} {agent_display_name}</div>
                 <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
@@ -2377,7 +2377,7 @@ def build_html(entries: list[dict], phase_info: dict,
     /* Goal panels grid */
     .goals-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; visibility: hidden; }}
     .goals-grid.view-medium {{ grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 8px; }}
-    .goal-panel.view-medium {{ padding: 10px 10px 13px 10px; }}
+    .goal-panel.view-medium {{ padding: 28px 10px 13px 10px; }}
     .goal-panel.view-medium .prob-ring svg {{ width: 110px !important; height: 110px !important; }}
     .goal-panel.view-medium .prob-ring .ring-text {{ font-size: 25px !important; }}
     .goal-panel.view-medium .stat-value {{ font-size: 1.2rem !important; }}
@@ -2419,7 +2419,7 @@ def build_html(entries: list[dict], phase_info: dict,
     .goal-panel {{
         border: 1px solid var(--border);
         border-radius: 16px;
-        padding: 13px 13px 16px 13px;
+        padding: 30px 13px 16px 13px;
         background: var(--card);
         box-shadow: var(--shadow);
         position: relative;
@@ -2513,17 +2513,19 @@ def build_html(entries: list[dict], phase_info: dict,
     .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-align: center; }}
     /* Agent panel header row — stat-panel style across the top of each agent panel */
     .agent-header-row {{
+        position: absolute;
+        top: 0;
+        left: 0;
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 5px;
-        padding: 4px 10px;
-        border-radius: 4px;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 0 0 8px 0;
         font-size: 0.7rem;
         font-weight: 800;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        margin-bottom: 6px;
+        z-index: 4;
     }}
     .agent-header-row .agent-header-icon {{
         margin: 0;
