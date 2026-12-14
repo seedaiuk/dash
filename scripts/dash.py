@@ -3690,7 +3690,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 </button>
                 <button class="sort-btn svg-btn" id="sort-agents-high" title="Highest">
                     <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 5l7 7h-14z" fill="#ef4444"/>
+                        <path d="M12 5l7 7h-14z" fill="#3b82f6"/>
                     </svg>
                 </button>
             </div>
