@@ -702,13 +702,14 @@ def svg_ring_text_font_size(size: int, pct: float | None = None) -> str:
     Scales proportionally to SVG size so text stays readable across
     all ring sizes (mini rings, probability rings, friction rings).
     Font size is capped so even multi-digit text ("100%") fits inside
-    the ring without overflowing past its inner boundary.
+    the ring without overflowing past its inner boundary, keeping a
+    4px padding from the ring stroke.
     """
-    base_ratio = 0.18
+    base_ratio = 0.23
     font_size = size * base_ratio
     if pct is not None and pct >= 10:
-        # Multi-digit percentage is wider; shrink so it fits inside the ring
-        font_size *= 0.75
+        # Multi-digit percentage is wider; shrink slightly so it fits inside the ring
+        font_size *= 0.85
     return f'{font_size:.1f}'
 
 
@@ -728,7 +729,7 @@ def mini_ring(pct: float, size: int = 44) -> str:
         f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" fill="none" class="ring-bg"/>'
         f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{color}" stroke-width="{stroke_w}" fill="none"'
         f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" stroke-linecap="round"/>'
-        f'<text x="{cx}" y="{cy + size * 0.05}" text-anchor="middle" font-family="Inter,sans-serif"'
+        f'<text x="{cx}" y="{cy}" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif"'
         f' font-size="{_font_size}" font-weight="800" class="ring-text">{pct:.0f}%</text>'
         f'</svg>'
     )
@@ -1269,7 +1270,7 @@ def build_html(entries: list[dict], phase_info: dict,
             f'stroke-width="{stroke_w}" fill="none"'
             f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
             f'stroke-linecap="round"/>'
-            f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" '
+            f'<text x="{cx}" y="{cy}" text-anchor="middle" dy="0.35em" '
             f'font-family="Inter,sans-serif" font-size="{_font_size}" font-weight="800" '
             f'class="ring-text">{friction:.1f}</text>'
             f'</svg>'
@@ -1294,7 +1295,7 @@ def build_html(entries: list[dict], phase_info: dict,
             f'stroke-width="{stroke_w}" fill="none"'
             f' stroke-dasharray="{circumference:.1f}" stroke-dashoffset="{offset:.1f}" '
             f'stroke-linecap="round"/>'
-            f'<text x="{cx}" y="{cy + 5}" text-anchor="middle" '
+            f'<text x="{cx}" y="{cy}" text-anchor="middle" dy="0.35em" '
             f'font-family="Inter,sans-serif" font-size="{_font_size}" font-weight="800" '
             f'class="ring-text">{pct:.0f}%</text>'
             f'</svg>'
@@ -1499,7 +1500,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <circle class="ring-bg" cx="55" cy="55" r="45" stroke-width="8" fill="none"/>
                 <circle class="ring-fill" cx="55" cy="55" r="45" stroke="{pc}" stroke-width="8" fill="none"
                     stroke-dasharray="283" stroke-dashoffset="{283 * (1 - pct/100):.2f}" stroke-linecap="round"/>
-                <text x="55" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="{svg_ring_text_font_size(110, pct)}"
+                <text x="55" y="55" text-anchor="middle" dy="0.35em" font-family="Inter, sans-serif" font-size="{svg_ring_text_font_size(110, pct)}"
                     font-weight="800" class="ring-text">{pct:.0f}%</text>
             </svg>
         </div>
@@ -1701,7 +1702,7 @@ def build_html(entries: list[dict], phase_info: dict,
         z-index: 70;
         background: var(--card);
         border-bottom: 1px solid var(--border);
-        padding: 1px 15px 1px 5px;
+        padding: 8px 15px 8px 5px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1720,20 +1721,26 @@ def build_html(entries: list[dict], phase_info: dict,
         gap: 8px;
         flex-shrink: 0;
     }}
+    .nav-title {{
+        display: flex;
+        flex-direction: column;
+        width: fit-content;
+    }}
     .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; margin-top: 4px; margin-bottom: 6px; letter-spacing: 0.06em; }}
     .header-badge {{
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        width: 28px;
+        height: 28px;
         background: var(--bg);
         border: 1px solid var(--border);
         color: var(--muted);
         border-radius: 6px;
-        padding: 0 0.5em;
+        padding: 0;
         font-size: inherit;
         line-height: inherit;
         vertical-align: middle;
-        min-width: 1.2em;
         text-align: center;
         cursor: pointer;
         transition: all 0.2s;
@@ -1744,7 +1751,7 @@ def build_html(entries: list[dict], phase_info: dict,
         border-color: var(--accent);
     }}
     .nav-title-main span {{ color: var(--accent); }}
-    .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 1; }}
+    .nav-title-sub {{ font-size: 0.8rem; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 1; width: 100%; overflow: hidden; text-overflow: ellipsis; }}
     .nav-theme {{
         cursor: pointer;
         width: 28px;
@@ -2396,7 +2403,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .ring-side {{ width: 120px; max-width: 100%; text-align: center; }}
     .ring-side svg {{ display: block; margin: 0 auto; }}
-    .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; text-align: center; }}
+    .ring-label {{ font-size: 0.68rem; color: var(--muted); margin-top: 6px; font-weight: 700; letter-spacing: 0.05em; text-align: center; }}
     .side-stats {{ display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }}
     .side-stats .stat-item.half {{ width: 56px; text-align: center; }}
     .side-stats .stat-item.half .stat-value {{ font-size: 0.95rem; }}
@@ -3424,7 +3431,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span class="header-badge" style="margin-right:4px;">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
-                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')} <span class="build-tz">🇬🇧</span></div>
+                <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')}</div>
             </div>
         </div>
         <div class="nav-right">
@@ -3483,8 +3490,6 @@ def build_html(entries: list[dict], phase_info: dict,
                     var isLight = theme === 'light';
                     sunEl().style.display = isLight ? 'block' : 'none';
                     moonEl().style.display = isLight ? 'none' : 'block';
-                    themeEl.style.color = 'var(--muted)';
-                    themeEl.style.background = 'var(--bg)';
                 }}
             }}
 
@@ -3853,12 +3858,13 @@ function svgRingTextFontSize(size, pct) {{
     // Scale ring text proportionally to SVG size so text stays readable
     // across all ring sizes (mini rings, probability rings, friction rings).
     // Font size is capped so even multi-digit text ("100%") fits inside
-    // the ring without overflowing past its inner boundary.
-    var base_ratio = 0.18;
+    // the ring without overflowing past its inner boundary, keeping a
+    // 4px padding from the ring stroke.
+    var base_ratio = 0.23;
     var font_size = size * base_ratio;
     if (pct !== undefined && pct !== null && pct >= 10) {{
-        // Multi-digit percentage is wider; shrink so it fits inside the ring
-        font_size *= 0.75;
+        // Multi-digit percentage is wider; shrink slightly so it fits inside the ring
+        font_size *= 0.85;
     }}
     return font_size.toFixed(1);
 }}
@@ -3877,7 +3883,7 @@ function buildFrictionSvg(friction) {{
         'stroke-width="' + stroke_w + '" fill="none" ' +
         'stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" ' +
         'stroke-linecap="round"/>' +
-        '<text x="' + cx + '" y="' + (cy + 5) + '" text-anchor="middle" ' +
+        '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" dy="0.35em" ' +
         'font-family="Inter,sans-serif" font-size="' + _font_size + '" font-weight="800" ' +
         'class="ring-text">' + friction.toFixed(1) + '</text>' +
         '</svg>';
@@ -3977,7 +3983,7 @@ function renderLiveStats() {{
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
-        + '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-family="Inter,sans-serif" font-size="' + _font_size + '" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
+        + '<text x="' + cx + '" y="' + cy + '" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif" font-size="' + _font_size + '" font-weight="800" class="ring-text">' + pct.toFixed(0) + '%</text>'
         + '</svg>';
 
     // All four stat panels at the same size as Success Rate
