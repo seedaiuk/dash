@@ -1583,7 +1583,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)};cursor:pointer;" onclick="toggleGoalPanel('goal-{gi}')">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
-            <svg class="svg-icon agent-side-trigger" viewBox="0 0 24 24" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="cursor:pointer;position:absolute;right:8px;top:6px;"><circle cx="12" cy="12" r="10"/><path d="M8 8l4 4 6-6"/></svg>
+            <svg class="svg-icon agent-side-trigger" viewBox="0 0 24 24" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="cursor:pointer;position:absolute;right:8px;top:6px;"><circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="4" cy="12" r="1.5" fill="currentColor"/><circle cx="4" cy="18" r="1.5" fill="currentColor"/></svg>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
