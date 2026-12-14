@@ -1721,6 +1721,20 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-shrink: 0;
     }}
     .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; margin-top: 4px; margin-bottom: 6px; letter-spacing: 0.06em; }}
+    .header-badge {{
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #0f766e;
+        color: #fff;
+        border-radius: 4px;
+        padding: 0 0.5em;
+        font-size: 0.8em;
+        line-height: 1;
+        vertical-align: middle;
+        min-width: 1.2em;
+        text-align: center;
+    }}
     .nav-title-main span {{ color: var(--accent); }}
     .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 1; }}
     .nav-theme {{
@@ -3401,7 +3415,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
                 </div>
             <div class="nav-title">
-                <div class="nav-title-main"><span style="display:inline-block;margin-right:10%;color:#0f766e;">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
+                <div class="nav-title-main"><span class="header-badge" style="margin-right:10%;">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
