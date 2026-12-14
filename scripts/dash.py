@@ -751,7 +751,7 @@ def agent_header_svg(agent_name: str) -> str:
     _svg_map = {
         'Horizon': '<circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>',
         'Environmental': '<path d="M12 2L12 22M2 12l20 0"/><path d="M5 12l3 5 7-7"/>',
-        'Biological': '<circle cx="12" cy="12" r="9"/><path d="M12 5v5l3 3M12 19v-5l-3 3"/>',
+        'Biological': '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 12 Q7 12 7 5 L9 5 L10 15 L12 15 L13 5 Q17 5 17 12 L20 12" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
         'Cognitive': '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/>',
         'Financial': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 9v6M9 12l3 3 3-3"/>',
         'Pending': '<path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/>',
@@ -1583,7 +1583,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
-            <svg class="svg-icon agent-side-trigger" viewBox="0 0 24 24" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="cursor:pointer;position:absolute;right:8px;top:6px;"><rect x="3" y="5" width="17" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="3" y="11" width="17" height="2" rx="1" fill="currentColor" stroke="none"/><rect x="3" y="17" width="17" height="2" rx="1" fill="currentColor" stroke="none"/></svg>
+            <svg class="svg-icon agent-side-trigger" viewBox="0 0 24 24" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="cursor:pointer;position:absolute;right:8px;top:6px;"><rect x="3" y="5" width="17" height="2" rx="1" fill="#3b82f6" stroke="none"/><rect x="3" y="11" width="17" height="2" rx="1" fill="#22c55e" stroke="none"/><rect x="3" y="17" width="17" height="2" rx="1" fill="#f59e0b" stroke="none"/></svg>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
