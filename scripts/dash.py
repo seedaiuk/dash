@@ -1593,7 +1593,7 @@ def build_html(entries: list[dict], phase_info: dict,
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-{gi}" style="display:none;">
                 <div class="panel-meta">
-                    <div class="meta-row"><strong>Agent / Node</strong> <span>{g['parent_node_display']}</span></div>
+                    <div class="meta-row"><strong>Node</strong> <span>{g['parent_node_display']}</span></div>
                     <div class="meta-row"><strong>Target Value</strong> <span>{g['target_value'] or '—'}</span></div>
                     <div class="meta-row"><strong>Status</strong> <span class="status-chip">{g['status'] or '—'}</span></div>
                     <div class="meta-row"><strong>Start → Target End</strong> <span>{g['start_date'] or '—'} → {g['target_end_date'] or '—'}</span></div>
