@@ -1983,7 +1983,7 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 8px 20px 8px 61px;
         text-align: center;
         height: 103px;
-        overflow: visible;
+        overflow: hidden;
         position: relative;
         display: flex;
         flex-direction: column;
@@ -2063,13 +2063,15 @@ def build_html(entries: list[dict], phase_info: dict,
         transform-origin: left center;
         display: flex;
         align-items: center;
-        gap: 4px;
-        padding: 3px 8px;
+        gap: 3px;
+        padding: 2px 6px;
         margin: 0;
         white-space: nowrap;
         z-index: 3;
-        border-radius: 0 6px 6px 0;
-        font-size: 0.7rem;
+        border-radius: 0 4px 4px 0;
+        font-size: 0.65rem;
+        max-height: 80%;
+        overflow: hidden;
     }}
     .stat-card--primary[data-stat-id="success_rate"] .stat-header-row {{
         background: #10b981;
