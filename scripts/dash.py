@@ -1583,7 +1583,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
-            <svg class="svg-icon agent-side-trigger" viewBox="0 0 24 24" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="cursor:pointer;position:absolute;right:8px;top:6px;"><rect x="3" y="5" width="17" height="2" rx="1" fill="#3b82f6" stroke="none"/><rect x="3" y="11" width="17" height="2" rx="1" fill="#22c55e" stroke="none"/><rect x="3" y="17" width="17" height="2" rx="1" fill="#f59e0b" stroke="none"/></svg>
+            <button class="svg-btn agent-side-trigger" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="position:absolute;right:8px;top:6px;"><svg class="svg-icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="20" y2="6"/><line x1="3" y1="12" x2="20" y2="12"/><line x1="3" y1="18" x2="20" y2="18"/></svg></button>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
