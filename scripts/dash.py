@@ -1583,6 +1583,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)};cursor:pointer;" onclick="toggleGoalPanel('goal-{gi}')">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <svg class="svg-icon agent-side-trigger" viewBox="0 0 24 24" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="cursor:pointer;position:absolute;right:8px;top:6px;"><circle cx="12" cy="12" r="10"/><path d="M8 8l4 4 6-6"/></svg>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
@@ -1631,36 +1632,8 @@ def build_html(entries: list[dict], phase_info: dict,
                 <div class="stat-item goal-forecast-stat" data-goal-name="{g['name']}"></div>
             </div>
 
-            <!-- Expanded content (stats) revealed on toggle -->
-            <div class="panel-body" id="goal-body-{gi}" style="display:none;">
-                <div class="stats-side">
-                    <div class="stat-item">
-                        <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
-                        <div class="stat-label">30d Success</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                        <div class="stat-label">Smoothed Success</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['n']}</div>
-                        <div class="stat-label">Entries</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['successes']}</div>
-                        <div class="stat-label">Successes</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['fails']}</div>
-                        <div class="stat-label">Fails</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{g['partials']}</div>
-                        <div class="stat-label">Partials</div>
-                    </div>
-                    <div class="stat-item goal-forecast-stat" data-goal-name="{g['name']}"></div>
-                </div>
-            </div>
+            <!-- Expanded content (stats) revealed on toggle — blanked out for now -->
+            <div class="panel-body" id="goal-body-{gi}" style="display:none;"></div>
 
             <!-- Goal side panel overlay — opens from right, fills 1/3 of screen -->
             <div class="goal-side-panel-overlay" id="goal-side-overlay-{gi}" onclick="toggleGoalSidePanel('goal-{gi}', false)"></div>
