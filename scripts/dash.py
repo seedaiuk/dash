@@ -2025,16 +2025,52 @@ def build_html(entries: list[dict], phase_info: dict,
         cursor: pointer;
     }}
     .stat-label {{ color: var(--muted); font-size: 0.7rem; font-weight: 600; margin: 0; }}
+    /* Stat detail popup overlay */
     .stat-detail {{
-        margin-top: 6px;
-        padding: 10px 14px;
-        background: var(--bg);
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 420px;
+        max-width: 90vw;
+        max-height: 80vh;
+        overflow-y: auto;
+        padding: 20px 24px;
+        background: var(--card);
         border: 1px solid var(--border);
-        border-top: 1px solid var(--border);
-        border-radius: 0 0 14px 14px;
-        font-size: 0.75rem;
+        border-radius: 16px;
+        box-shadow: var(--shadow-hover);
+        font-size: 0.85rem;
+        color: var(--text);
+        line-height: 1.5;
+        z-index: 100;
+        display: none;
+    }}
+    .stat-detail-body {{
+        margin: 0 0 12px 0;
+    }}
+    .stat-detail-close {{
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        cursor: pointer;
+        font-size: 1.2rem;
         color: var(--muted);
-        line-height: 1.4;
+        line-height: 1;
+        background: none;
+        border: none;
+        padding: 4px;
+    }}
+    .stat-detail-close:hover {{
+        color: var(--accent);
+    }}
+    .stat-detail-overlay {{
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.35);
+        backdrop-filter: blur(2px);
+        z-index: 90;
+        display: none;
     }}
     .stat-detail-body {{
         margin: 0;
@@ -2192,6 +2228,44 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--border);
         margin: 0 8px;
         align-self: center;
+    }}
+
+    /* Unified SVG icon styling - applied to all button-like icons */
+    .svg-icon {{
+        width: 24px;
+        height: 24px;
+        display: block;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }}
+
+    /* Unified SVG button wrapper - applied to nav-refresh, view-btn, sort-btn, etc. */
+    .svg-btn {{
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        text-decoration: none;
+    }}
+    .svg-btn:hover {{
+        background: var(--hover-bg);
+        color: var(--accent);
+        border-color: var(--accent);
+    }}
+    .svg-btn.active {{
+        background: rgba(29, 78, 216, 0.15);
+        color: var(--accent-dark);
+        border-color: var(--accent-dark);
     }}
 
     /* Goal panels grid */
