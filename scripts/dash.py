@@ -1678,7 +1678,7 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     @keyframes spin {{
         from {{ transform: rotate(0deg); }}
-        to {{ transform: rotate(-360deg); }}
+        to {{ transform: rotate(360deg); }}
     }}
     html {{ scroll-behavior: smooth; }}
     body {{
