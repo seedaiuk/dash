@@ -1421,6 +1421,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'<h2 class="stat-label">Success</h2>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
+        f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
         f'<div class="stat-detail-body">Probability of meeting goal targets within the selected time window. Based on recent vault log history and ARIMA trend forecasts.</div>'
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="entries" onclick="toggleStatDetail(this); toggleLogChanges();">'
@@ -1431,6 +1432,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'<h2 class="stat-label">Entries</h2>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-entries" style="display:none;">'
+        f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
         f'<div class="stat-detail-body">Total vault log entries recorded in the selected period. Compares against the same period in previous years where data is available.</div>'
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
@@ -1438,6 +1440,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'<h2 class="stat-label">Friction</h2>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
+        f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
         f'<div class="stat-detail-body">Average friction score (1–5 scale) across all entries in the selected period. Higher values indicate more operational difficulty.</div>'
         f'</div>'
     )
@@ -2193,11 +2196,6 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 0;
         cursor: pointer;
     }}
-    .view-btn svg {{
-        width: 24px;
-        height: 24px;
-        display: block;
-    }}
     .view-btn:hover {{
         background: var(--hover-bg);
         color: var(--accent);
@@ -2208,11 +2206,6 @@ def build_html(entries: list[dict], phase_info: dict,
         background: rgba(29, 78, 216, 0.15);
         color: var(--accent-dark);
         border-color: var(--accent-dark);
-    }}
-    .sort-btn svg {{
-        width: 24px;
-        height: 24px;
-        display: block;
     }}
     .sort-group {{
         display: inline-flex;
@@ -3429,7 +3422,7 @@ def build_html(entries: list[dict], phase_info: dict,
         <div class="nav-brand">
             <div class="logo-wrap" onclick="refreshDashboard()" style="cursor:pointer;">
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
-                <span class="logo-refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L17 4 L14 8 Z" fill="#3b82f6" stroke="none"/></svg></span>
+                <span class="logo-refresh svg-btn" aria-label="Refresh"><svg class="svg-icon refresh-icon" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L17 4 L14 8 Z" fill="#3b82f6" stroke="none"/></svg></span>
             </div>
             <div class="nav-title">
                 <div class="nav-title-main">7Agent <span style="color:var(--accent);">Darren</span></div>
@@ -3452,15 +3445,18 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
             </button>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
-            <div class="nav-theme" title="Toggle dark/light theme" id="nav-theme">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79" fill="#ffffff" stroke="none"/></svg>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="theme-sun" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <div class="nav-theme svg-btn" title="Toggle dark/light theme" id="nav-theme">
+                <svg class="svg-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79" fill="#ffffff" stroke="none"/></svg>
+                <svg class="svg-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </div>
-            <div class="nav-refresh" onclick="refreshDashboard()" title="Refresh dashboard">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="refresh-icon"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L17 4 L14 8 Z" fill="#3b82f6" stroke="none"/></svg>
+            <div class="nav-refresh svg-btn" onclick="refreshDashboard()" title="Refresh dashboard">
+                <svg class="svg-icon refresh-icon" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L17 4 L14 8 Z" fill="#3b82f6" stroke="none"/></svg>
             </div>
         </div>
     </nav>
+
+    <!-- Stat detail overlay (closes on click outside) -->
+    <div class="stat-detail-overlay" id="stat-detail-overlay" onclick="closeStatDetail()"></div>
 
     <!-- PWA install button (first load only) -->
     <button class="pwa-install-btn" id="pwa-install-btn" aria-label="Install app">
@@ -3658,27 +3654,27 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="agents-label">
-            <a href="#" class="agents-icon-link" title="Agents"><svg class="agents-icon" viewBox="0 0 24 24" width="26" height="26"><path d="M4 10 L12 6 L20 10 L12 18 L4 10" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/><circle cx="4" cy="10" r="1.5" fill="#f59e0b"/><circle cx="12" cy="6" r="1.5" fill="#f59e0b"/><circle cx="20" cy="10" r="1.5" fill="#f59e0b"/><circle cx="12" cy="18" r="1.5" fill="#f59e0b"/><circle cx="7" cy="13" r="1.5" fill="#3b82f6"/><circle cx="17" cy="13" r="1.5" fill="#3b82f6"/><circle cx="12" cy="10" r="1.5" fill="#ef4444"/></svg></a>
+            <a href="#" class="agents-icon-link svg-btn" title="Agents"><svg class="svg-icon agents-icon" viewBox="0 0 24 24" width="26" height="26"><path d="M4 10 L12 6 L20 10 L12 18 L4 10" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/><circle cx="4" cy="10" r="1.5" fill="#f59e0b"/><circle cx="12" cy="6" r="1.5" fill="#f59e0b"/><circle cx="20" cy="10" r="1.5" fill="#f59e0b"/><circle cx="12" cy="18" r="1.5" fill="#f59e0b"/><circle cx="7" cy="13" r="1.5" fill="#3b82f6"/><circle cx="17" cy="13" r="1.5" fill="#3b82f6"/><circle cx="12" cy="10" r="1.5" fill="#ef4444"/></svg></a>
             <span class="agents-title">Agents</span>
             <div class="view-group">
-                <button class="view-btn" id="view-agents-large" title="Large">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <button class="view-btn svg-btn" id="view-agents-large" title="Large">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" fill="#3b82f6"/>
                         <rect x="3" y="15" width="18" height="6" rx="2" fill="#22c55e"/>
                         <circle cx="12" cy="8" r="2" fill="#f59e0b"/>
                         <path d="M3 21l9-6 9 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
-                <button class="view-btn" id="view-agents-medium" title="Medium">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <button class="view-btn svg-btn" id="view-agents-medium" title="Medium">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="7" height="7" rx="2" fill="#3b82f6"/>
                         <rect x="14" y="3" width="7" height="7" rx="2" fill="#f59e0b"/>
                         <rect x="3" y="14" width="7" height="7" rx="2" fill="#22c55e"/>
                         <rect x="14" y="14" width="7" height="7" rx="2" fill="#ef4444"/>
                     </svg>
                 </button>
-                <button class="view-btn" id="view-agents-list" title="List">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <button class="view-btn svg-btn" id="view-agents-list" title="List">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="5" width="17" height="2" rx="1" fill="#3b82f6" stroke="none"/>
                         <rect x="3" y="11" width="17" height="2" rx="1" fill="#22c55e" stroke="none"/>
                         <rect x="3" y="17" width="17" height="2" rx="1" fill="#f59e0b" stroke="none"/>
@@ -3687,13 +3683,13 @@ def build_html(entries: list[dict], phase_info: dict,
             </div>
             <div class="agents-group-divider"></div>
             <div class="sort-group">
-                <button class="sort-btn" id="sort-agents-low" title="Lowest">
-                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+                <button class="sort-btn svg-btn" id="sort-agents-low" title="Lowest">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 19l7-7h-14z" fill="#3b82f6"/>
                     </svg>
                 </button>
-                <button class="sort-btn" id="sort-agents-high" title="Highest">
-                    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+                <button class="sort-btn svg-btn" id="sort-agents-high" title="Highest">
+                    <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 5l7 7h-14z" fill="#ef4444"/>
                     </svg>
                 </button>
@@ -4479,16 +4475,25 @@ function toggleStatDetail(card) {{
     var sid = card.getAttribute('data-stat-id');
     if (!sid) return;
     var detail = document.getElementById('stat-detail-' + sid);
-    if (!detail) return;
+    var overlay = document.getElementById('stat-detail-overlay');
+    if (!detail || !overlay) return;
     var isOpen = detail.style.display === 'block';
     // Close all other stat details first
     document.querySelectorAll('.stat-detail').forEach(function(d) {{ d.style.display = 'none'; }});
-    var expanded = document.querySelectorAll('.stat-card.expanded');
-    expanded.forEach(function(c) {{ c.classList.remove('expanded'); }});
+    document.querySelectorAll('.stat-card.expanded').forEach(function(c) {{ c.classList.remove('expanded'); }});
+    overlay.style.display = 'none';
     if (!isOpen) {{
         detail.style.display = 'block';
+        overlay.style.display = 'block';
         card.classList.add('expanded');
     }}
+}}
+
+function closeStatDetail() {{
+    document.querySelectorAll('.stat-detail').forEach(function(d) {{ d.style.display = 'none'; }});
+    document.querySelectorAll('.stat-card.expanded').forEach(function(c) {{ c.classList.remove('expanded'); }});
+    var overlay = document.getElementById('stat-detail-overlay');
+    if (overlay) overlay.style.display = 'none';
 }}
 
 // Auto-refresh the remote index.html so it picks up newly regenerated data
