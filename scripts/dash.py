@@ -1792,6 +1792,9 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--accent);
         border-color: var(--accent);
     }}
+    .nav-refresh:hover .refresh-icon {{
+        animation: spin 1.2s linear infinite;
+    }}
     .nav-refresh svg {{
         width: 24px;
         height: 24px;
@@ -1976,9 +1979,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* All stat panels same size as Success Rate — compact for small panel height */
     .stat-card--primary {{
-        padding: 6px 20px 6px 56px;
+        padding: 12px 20px 12px 64px;
         text-align: center;
-        min-height: 115px;
+        min-height: 150px;
         overflow: visible;
         position: relative;
     }}
@@ -3018,7 +3021,7 @@ def build_html(entries: list[dict], phase_info: dict,
         .grid {{
             grid-template-columns: repeat(2, 1fr);
         }}
-        .stat-card {{ padding: 8px 20px 8px 64px; }}
+        .stat-card {{ padding: 12px 20px 12px 64px; }}
         /* Reduce top/bottom padding on Success Rate / Entries panels on mobile */
         .stat-card--primary {{ padding: 2px 16px; }}
         .stat-value {{ font-size: 1.2rem; }}
