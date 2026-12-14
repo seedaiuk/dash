@@ -1419,6 +1419,7 @@ def build_html(entries: list[dict], phase_info: dict,
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)">'
         f'{_ring_svg}'
+        f'<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>'
         f'<h2 class="stat-label">Success</h2>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
@@ -1430,6 +1431,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'{_default_donut_svg}'
         f'<div class="donut-value">{_d["entries"]:,}</div>'
         f'</div>'
+        f'<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg>'
         f'<h2 class="stat-label">Entries</h2>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-entries" style="display:none;">'
@@ -1438,6 +1440,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
         f'{build_friction_svg(_d["avgFriction"])}'
+        f'<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>'
         f'<h2 class="stat-label">Friction</h2>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
@@ -1731,17 +1734,16 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
         background: var(--bg);
         border: 1px solid var(--border);
         color: var(--muted);
         border-radius: 6px;
-        padding: 0;
+        padding: 0 0.6em;
         font-size: inherit;
         line-height: inherit;
         vertical-align: middle;
         text-align: center;
+        white-space: nowrap;
         cursor: pointer;
         transition: all 0.2s;
     }}
@@ -2027,6 +2029,10 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-card.expanded {{
         background: var(--hover-bg);
         cursor: pointer;
+    }}
+    .stat-label-icon {{
+        margin: 0 auto 6px auto;
+        color: var(--muted);
     }}
     .stat-label {{ color: var(--muted); font-size: 0.7rem; font-weight: 600; margin: 0; }}
     /* Stat detail popup overlay */
@@ -3430,7 +3436,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
                 </div>
             <div class="nav-title">
-                <div class="nav-title-main"><span class="header-badge" style="margin-right:4px;">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
+                <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')}</div>
             </div>
         </div>
@@ -4012,6 +4018,15 @@ function renderLiveStats() {{
         var fcHtml = c.fc ? '<div class="stat-forecast">' + c.fc + '</div>' : '';
         var inner = '';
         // Label above the SVG ring so the panel reads top-down: name → value
+        var labelSvg = '';
+        if (c.label === 'Success') {{
+            labelSvg = '<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>';
+        }} else if (c.label === 'Entries') {{
+            labelSvg = '<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg>';
+        }} else if (c.label === 'Friction') {{
+            labelSvg = '<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+        }}
+        inner += labelSvg;
         inner += (c.label === 'Success' || c.label === 'Entries'
             ? '<h2 class="stat-label">' + c.label + '</h2>'
             : '<div class="stat-label">' + c.label + '</div>');
