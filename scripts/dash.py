@@ -1571,10 +1571,6 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)};cursor:pointer;" onclick="toggleGoalPanel('goal-{gi}')">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
-            <div class="panel-header" style="cursor:pointer;">
-                <div class="agent-label">{agent_icon} {agent_display_name}</div>
-                <span class="goal-arrow" id="goal-arrow-{gi}">▼</span>
-            </div>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
@@ -3546,6 +3542,12 @@ def build_html(entries: list[dict], phase_info: dict,
                             arrow.classList.add('open');
                             arrow.textContent = '▲';
                         }}
+                        // Also restore agent header arrow open state
+                        if (id === 'goal-body-') {{
+                            var panel = content.closest('.goal-panel');
+                            var agentArrow = panel?.querySelector('.agent-header-arrow');
+                            if (agentArrow) agentArrow.classList.add('open');
+                        }}
                     }}
                 }});
             }});
@@ -4625,13 +4627,16 @@ function toggleForecastSub(id) {{ togglePanel(id, id.replace('forecast-sub-', 'f
 
 // Goal panel toggle
 function toggleGoalPanel(id) {{
-    togglePanel(id.replace('goal-', 'goal-body-'), id.replace('goal-', 'goal-arrow-'));
-    // Also rotate the agent header arrow
-    const arrowEl = document.getElementById(id.replace('goal-', 'goal-arrow-'));
-    if (arrowEl) {{
-        const agentArrow = arrowEl.closest('.goal-panel')?.querySelector('.agent-header-arrow');
-        if (agentArrow) agentArrow.classList.toggle('open');
-    }}
+    const bodyId = id.replace('goal-', 'goal-body-');
+    const content = document.getElementById(bodyId);
+    if (!content) return;
+    const isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    // Rotate the agent header arrow
+    const panel = content.closest('.goal-panel');
+    const agentArrow = panel?.querySelector('.agent-header-arrow');
+    if (agentArrow) agentArrow.classList.toggle('open', isHidden);
+    savePanelState(bodyId, isHidden);
 }}
 
 // Stat card detail toggle — expand/collapse detail panel below a clicked stat card
