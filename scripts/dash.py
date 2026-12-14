@@ -2490,7 +2490,7 @@ def build_html(entries: list[dict], phase_info: dict,
         overflow: hidden;
         color: var(--text);
     }}
-    .goal-panel:hover {{ background: var(--hover-bg); box-shadow: var(--shadow-hover); cursor: pointer; }}
+    .goal-panel:hover {{ background: var(--card); box-shadow: var(--shadow); cursor: default; }}
     /* Goal panels use plain white background — no RAG gradient on agent name panels */
 
     .panel-header {{
