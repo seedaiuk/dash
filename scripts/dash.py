@@ -1729,8 +1729,8 @@ def build_html(entries: list[dict], phase_info: dict,
         color: #fff;
         border-radius: 4px;
         padding: 0 0.5em;
-        font-size: 0.88em;
-        line-height: 1;
+        font-size: inherit;
+        line-height: inherit;
         vertical-align: middle;
         min-width: 1.2em;
         text-align: center;
