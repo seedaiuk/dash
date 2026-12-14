@@ -1726,7 +1726,7 @@ def build_html(entries: list[dict], phase_info: dict,
         flex-direction: column;
         width: fit-content;
     }}
-    .nav-title-main {{ font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; margin-top: 4px; margin-bottom: 6px; letter-spacing: 0.06em; }}
+    .nav-title-main {{ display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; font-weight: 800; color: var(--text); white-space: nowrap; line-height: 1; margin: 0; letter-spacing: 0.06em; }}
     .header-badge {{
         display: inline-flex;
         align-items: center;
@@ -3479,7 +3479,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
                 </div>
             <div class="nav-title">
-                <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent);">Darren</span></div>
+                <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent-dark);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')}</div>
             </div>
         </div>
