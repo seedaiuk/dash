@@ -3661,8 +3661,8 @@ def build_html(entries: list[dict], phase_info: dict,
                     <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" fill="#3b82f6"/>
                         <rect x="3" y="15" width="18" height="6" rx="2" fill="#22c55e"/>
-                        <circle cx="12" cy="8" r="3" fill="#f59e0b"/>
-                        <path d="M3 21l9-6 9 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="8" r="3" fill="#f59e0b" stroke="#3b82f6" stroke-width="0.5"/>
+                        <path d="M3 21l9-6 9 6" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
                 <button class="view-btn svg-btn" id="view-agents-medium" title="Medium">
