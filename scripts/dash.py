@@ -1262,8 +1262,8 @@ def build_html(entries: list[dict], phase_info: dict,
         pc = friction_color(friction)
         _font_size = svg_ring_text_font_size(size, pct)
         return (
-            f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-            f'style="display:block;margin:0 auto 0 auto;">'
+            f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+            f'style="display:block;">'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
             f'fill="none" class="ring-bg"/>'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{pc}" '
@@ -1287,8 +1287,8 @@ def build_html(entries: list[dict], phase_info: dict,
         pc = p_color(pct / 100)
         _font_size = svg_ring_text_font_size(size, pct)
         return (
-            f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-            f'style="display:block;margin:0 auto 0 auto;">'
+            f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+            f'style="display:block;">'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
             f'fill="none" class="ring-bg"/>'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{pc}" '
@@ -1315,8 +1315,8 @@ def build_html(entries: list[dict], phase_info: dict,
         total = sum(values) if values else 0
         if total == 0 or not values:
             return (
-                f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-                f'style="display:block;margin:0 auto 0 auto;">'
+                f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+                f'style="display:block;">'
                 f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var(--svg-ring-bg)" '
                 f'stroke-width="{stroke_w}" fill="none"/>'
                 f'</svg>'
@@ -1347,8 +1347,8 @@ def build_html(entries: list[dict], phase_info: dict,
             start_angle = end_angle
 
         return (
-            f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
-            f'style="display:block;margin:0 auto 0 auto;">'
+            f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+            f'style="display:block;">'
             f'{"".join(parts)}'
             f'</svg>'
         )
@@ -1985,6 +1985,16 @@ def build_html(entries: list[dict], phase_info: dict,
         min-height: 150px;
         overflow: visible;
         position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }}
+    /* Stat ring SVG fills the full panel height (scales via viewBox) */
+    .stat-ring-svg {{
+        width: 100%;
+        height: 100%;
+        display: block;
     }}
     /* Distinct background tint per stat panel */
     .stat-card--primary[data-stat-id="success_rate"] {{
@@ -2015,13 +2025,14 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-agent-donut {{
         overflow: visible;
-        width: 64px;
+        width: 100%;
         margin: 0 auto 0 auto !important;
         position: relative;
+        height: 100%;
     }}
     .stat-agent-donut svg {{
-        width: 64px;
-        height: 64px;
+        width: 100%;
+        height: 100%;
         display: block;
         margin: 0 auto 0 auto;
     }}
@@ -3924,8 +3935,8 @@ function buildFrictionSvg(friction) {{
     var offset = circumference * (1 - pct / 100);
     var pc = frictionColor(friction);
     var _font_size = svgRingTextFontSize(size, pct);
-    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" ' +
-        'style="display:block;margin:0 auto 0 auto;">' +
+    return '<svg class="stat-ring-svg" viewBox="0 0 ' + size + ' ' + size + '" ' +
+        'style="display:block;">' +
         '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + stroke_w + '" ' +
         'fill="none" class="ring-bg"/>' +
         '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" ' +
@@ -4028,7 +4039,7 @@ function renderLiveStats() {{
     var circumference = 2 * Math.PI * r;
     var offset = circumference * (1 - pct / 100);
     var _font_size = svgRingTextFontSize(size, pct);
-    var ringSvg = '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;margin:0 auto 0 auto;">'
+    var ringSvg = '<svg class="stat-ring-svg" viewBox="0 0 ' + size + ' ' + size + '" style="display:block;">'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke-width="' + strokeW + '" fill="none" class="ring-bg"/>'
         + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" stroke="' + pc + '" stroke-width="' + strokeW + '" fill="none"'
         + ' stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" stroke-linecap="round"/>'
