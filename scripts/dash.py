@@ -1722,18 +1722,21 @@ def build_html(entries: list[dict], phase_info: dict,
     .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 1; }}
     .nav-theme {{
         cursor: pointer;
-        width: 33px;
-        height: 33px;
+        width: 28px;
+        height: 28px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border-radius: 8px;
-        background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
-        transition: background 0.2s ease, color 0.2s ease;
+        border-radius: 6px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        transition: all 0.2s;
     }}
     .nav-theme:hover {{
-        background: rgba(16, 185, 129, 0.2);
+        background: var(--hover-bg);
+        color: var(--accent);
+        border-color: var(--accent);
     }}
     .nav-theme svg {{
         width: 24px;
