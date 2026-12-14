@@ -1725,15 +1725,23 @@ def build_html(entries: list[dict], phase_info: dict,
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: #0f766e;
-        color: #fff;
-        border-radius: 4px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 6px;
         padding: 0 0.5em;
         font-size: inherit;
         line-height: inherit;
         vertical-align: middle;
         min-width: 1.2em;
         text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }}
+    .header-badge:hover {{
+        background: var(--hover-bg);
+        color: var(--accent);
+        border-color: var(--accent);
     }}
     .nav-title-main span {{ color: var(--accent); }}
     .nav-title-sub {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 1; }}
