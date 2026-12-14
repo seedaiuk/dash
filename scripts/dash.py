@@ -1602,6 +1602,35 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
             </div>
 
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{g['smoothed_success']:.0%}</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{g['n']}</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{g['successes']}</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{g['fails']}</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{g['partials']}</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="{g['name']}"></div>
+            </div>
+
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-{gi}" style="display:none;">
                 <div class="stats-side">
@@ -2616,6 +2645,28 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-item {{ text-align: center; }}
     .stat-value {{ font-size: 1.2rem; font-weight: 800; color: var(--text); }}
     .stat-label {{ font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }}
+    /* Stat summary row — visible on right side of agent panel */
+    .stat-summary {{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin: 10px 0 0 0;
+    }}
+    .stat-summary .stat-item {{
+        min-width: 70px;
+        text-align: center;
+    }}
+    .stat-summary .stat-value {{
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 2px;
+    }}
+    .stat-summary .stat-label {{
+        font-size: 0.55rem;
+        font-weight: 600;
+        color: var(--muted);
+    }}
 
     /* Tables */
     .table-wrap {{ background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }}

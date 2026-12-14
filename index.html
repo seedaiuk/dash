@@ -945,6 +945,28 @@
     .stat-item { text-align: center; }
     .stat-value { font-size: 1.2rem; font-weight: 800; color: var(--text); }
     .stat-label { font-size: 0.7rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+    /* Stat summary row — visible on right side of agent panel */
+    .stat-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin: 10px 0 0 0;
+    }
+    .stat-summary .stat-item {
+        min-width: 70px;
+        text-align: center;
+    }
+    .stat-summary .stat-value {
+        font-size: 1rem;
+        font-weight: 800;
+        margin-bottom: 2px;
+    }
+    .stat-summary .stat-label {
+        font-size: 0.55rem;
+        font-weight: 600;
+        color: var(--muted);
+    }
 
     /* Tables */
     .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
@@ -1965,7 +1987,7 @@
                 </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent-dark);">Darren</span></div>
-                <div class="nav-title-sub"><b>07:38</b> 14/12/2026</div>
+                <div class="nav-title-sub"><b>07:41</b> 14/12/2026</div>
             </div>
         </div>
         <div class="nav-right">
@@ -2266,6 +2288,35 @@
                 </div>
             </div>
 
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">0%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">70%</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="Compound Execution & Telemetry Velocity"></div>
+            </div>
+
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-0" style="display:none;">
                 <div class="stats-side">
@@ -2342,6 +2393,35 @@
                         <div class="stat-label">Time</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">27%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">54%</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">14</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="Boundary Containment & Institutional Audit"></div>
             </div>
 
             <!-- Expanded content (stats) revealed on toggle -->
@@ -2422,6 +2502,35 @@
                 </div>
             </div>
 
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">93%</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="Capital Generation"></div>
+            </div>
+
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-2" style="display:none;">
                 <div class="stats-side">
@@ -2498,6 +2607,35 @@
                         <div class="stat-label">Time</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">97%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">96%</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">97</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">94</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="Physical Substrate Optimisation"></div>
             </div>
 
             <!-- Expanded content (stats) revealed on toggle -->
@@ -2578,6 +2716,35 @@
                 </div>
             </div>
 
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">342</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">342</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="Exit Strategy & Jurisdiction Relocation"></div>
+            </div>
+
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-4" style="display:none;">
                 <div class="stats-side">
@@ -2656,6 +2823,35 @@
                 </div>
             </div>
 
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">84%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">84%</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">68</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">57</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">11</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="Systemic Architecture Automation"></div>
+            </div>
+
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-5" style="display:none;">
                 <div class="stats-side">
@@ -2732,6 +2928,35 @@
                         <div class="stat-label">Time</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Stat summary — visible on right side of agent panel -->
+            <div class="stat-summary">
+                <div class="stat-item">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">30d Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">98%</div>
+                    <div class="stat-label">Smoothed Success</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">46</div>
+                    <div class="stat-label">Entries</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">46</div>
+                    <div class="stat-label">Successes</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Fails</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Partials</div>
+                </div>
+                <div class="stat-item goal-forecast-stat" data-goal-name="Queue Elimination & Friction Stabilization"></div>
             </div>
 
             <!-- Expanded content (stats) revealed on toggle -->
