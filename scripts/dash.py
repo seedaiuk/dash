@@ -1792,7 +1792,8 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--accent);
         border-color: var(--accent);
     }}
-    .nav-refresh:hover .refresh-icon {{
+    .nav-refresh:hover .refresh-icon,
+    .nav-refresh:active .refresh-icon {{
         animation: spin 1.2s linear infinite;
     }}
     .nav-refresh svg {{
