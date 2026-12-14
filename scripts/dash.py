@@ -2629,10 +2629,11 @@ def build_html(entries: list[dict], phase_info: dict,
     .agent-header-row .agent-header-arrow {{
         margin-left: auto;
         color: #ffffff;
-        width: 16px;
-        height: 16px;
-        stroke-width: 2;
+        width: 24px;
+        height: 24px;
+        stroke-width: 2.5;
         transition: transform 0.2s ease;
+        flex-shrink: 0;
     }}
     .agent-header-row .agent-header-arrow.open {{
         transform: rotate(180deg);
