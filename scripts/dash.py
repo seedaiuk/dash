@@ -2143,19 +2143,21 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-header-row {{
         position: absolute;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        width: 52px;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%) rotate(-90deg);
+        transform-origin: left center;
         display: flex;
-        flex-direction: column;
         align-items: center;
-        justify-content: center;
-        gap: 4px;
-        padding: 8px 4px;
+        gap: 3px;
+        padding: 2px 6px;
         margin: 0;
+        white-space: nowrap;
         z-index: 3;
+        border-radius: 0 4px 4px 0;
         font-size: 0.65rem;
+        max-height: 80%;
+        overflow: hidden;
     }}
     .stat-header-row .stat-label-icon {{
         margin: 0;
@@ -2168,14 +2170,17 @@ def build_html(entries: list[dict], phase_info: dict,
         font-weight: 800;
         margin: 0;
     }}
-    /* Style line (colored border) after the svg icon + label */
+    /* Style line (colored border) after the svg icon + label — filled with stat colour */
     .stat-card--primary[data-stat-id="success_rate"] .stat-header-row {{
+        background: #10b981;
         border-right: 3px solid #10b981;
     }}
     .stat-card--primary[data-stat-id="entries"] .stat-header-row {{
+        background: #3b82f6;
         border-right: 3px solid #3b82f6;
     }}
     .stat-card--primary[data-stat-id="avg_friction"] .stat-header-row {{
+        background: #f59e0b;
         border-right: 3px solid #f59e0b;
     }}
     /* Stat detail popup overlay */
