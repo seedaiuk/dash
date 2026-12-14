@@ -750,9 +750,9 @@ def agent_header_svg(agent_name: str) -> str:
     # Distinct SVG path per agent name so each panel header is visually unique
     _svg_map = {
         'Horizon': '<circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/>',
-        'Environmental': '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2 2z"/><path d="M9 22V12l6-6 6 6V22"/>',
+        'Environmental': '<path d="M5 14 L12 6 L19 14 V22 H5 V14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><rect x="7" y="15" width="3" height="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="14" y="15" width="3" height="3" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M11 17 V22 H13 V17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
         'Biological': '<path d="M4 12 L6 12 Q7 4 8 12 L10 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-        'Cognitive': '<path d="M12.28 13.54A8 8 0 0 0 19.71 8.43a7.5 7.5 0 0 0-3.71-3.71A8 8 0 0 0 13.54 5.72a7.5 7.5 0 0 0-3.71-3.71 8 8 0 0 0-3.71 3.71A8 8 0 0 0 4.29 8.43a7.5 7.5 0 0 0-3.71 3.71 8 8 0 0 0 3.71 3.71c.96.96 2.17 1.48 3.71 1.48s2.75-.52 3.71-1.48a7.5 7.5 0 0 0 3.71-3.71 8 8 0 0 0 3.71 3.71"/><circle cx="12" cy="12" r="3"/>',
+        'Cognitive': '<path d="M12 2C8 2 5 5 5 10C5 14 8 17 12 17S19 14 19 10C19 5 16 2 12 2Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10C8 12 6 14 6 16M16 10C16 12 18 14 18 16M9 12C9 14 11 15 12 15M15 12C15 14 13 15 12 15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
         'Financial': '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
         'Pending': '<path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/>',
         'Social': '<circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -1611,7 +1611,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 </div>
                 <div class="stat-item">
                     <div class="stat-value">{g['smoothed_success']:.0%}</div>
-                    <div class="stat-label">Smoothed Success</div>
+                    <div class="stat-label">Smoothed</div>
                 </div>
                 <div class="stat-item">
                     <div class="stat-value">{g['n']}</div>
@@ -2610,6 +2610,23 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .agent-header-row .agent-header-arrow.open {{
         transform: rotate(180deg);
+    }}
+    /* Thin line extending from the end of the agent header to the right edge of the panel.
+       Kept vertically centred with the header; clipped by .goal-panel's overflow: hidden. */
+    .agent-header-row::after {{
+        content: "";
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3000px;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.30);
+        z-index: 1;
+    }}
+    /* Keep the side-trigger button on top of the header/line so it stays clickable. */
+    .agent-side-trigger {{
+        z-index: 6;
     }}
     .side-stats {{ display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }}
     .side-stats .stat-item.half {{ width: 56px; text-align: center; }}
@@ -3665,7 +3682,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
                 </div>
             <div class="nav-title">
-                <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent-dark);">Darren</span></div>
+                <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--text);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')}</div>
             </div>
         </div>
