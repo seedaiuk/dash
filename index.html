@@ -881,6 +881,17 @@
         color: #ffffff;
         margin: 0;
     }
+    .agent-header-row .agent-header-arrow {
+        margin-left: auto;
+        color: #ffffff;
+        width: 16px;
+        height: 16px;
+        stroke-width: 2;
+        transition: transform 0.2s ease;
+    }
+    .agent-header-row .agent-header-arrow.open {
+        transform: rotate(180deg);
+    }
     .side-stats { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .side-stats .stat-item.half { width: 56px; text-align: center; }
     .side-stats .stat-item.half .stat-value { font-size: 0.95rem; }
@@ -1908,7 +1919,7 @@
                 </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--accent-dark);">Darren</span></div>
-                <div class="nav-title-sub"><b>07:12</b> 14/12/2026</div>
+                <div class="nav-title-sub"><b>07:16</b> 14/12/2026</div>
             </div>
         </div>
         <div class="nav-right">
@@ -2178,8 +2189,8 @@
         <div class="goals-grid" style="visibility: hidden;">
             
         <article class="goal-panel" data-goal-name="Compound Execution & Telemetry Velocity">
-            <div class="agent-header-row" style="background:#f97316"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg><span class="agent-header-text">Temporal</span></div>
-            <div class="panel-header" onclick="toggleGoalPanel('goal-0')" style="cursor:pointer;">
+            <div class="agent-header-row" style="background:#f97316;cursor:pointer;" onclick="toggleGoalPanel('goal-0')"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg><span class="agent-header-text">Temporal</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="panel-header" style="cursor:pointer;">
                 <div class="agent-label">⏳ Temporal</div>
                 <span class="goal-arrow" id="goal-arrow-0">▼</span>
             </div>
@@ -2253,8 +2264,8 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Boundary Containment & Institutional Audit">
-            <div class="agent-header-row" style="background:#ec4899"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="agent-header-text">Social</span></div>
-            <div class="panel-header" onclick="toggleGoalPanel('goal-1')" style="cursor:pointer;">
+            <div class="agent-header-row" style="background:#ec4899;cursor:pointer;" onclick="toggleGoalPanel('goal-1')"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="agent-header-text">Social</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="panel-header" style="cursor:pointer;">
                 <div class="agent-label">🤝 Social</div>
                 <span class="goal-arrow" id="goal-arrow-1">▼</span>
             </div>
@@ -2328,8 +2339,8 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Capital Generation">
-            <div class="agent-header-row" style="background:#14b8a6"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 9v6M9 12l3 3 3-3"/></svg><span class="agent-header-text">Financial</span></div>
-            <div class="panel-header" onclick="toggleGoalPanel('goal-2')" style="cursor:pointer;">
+            <div class="agent-header-row" style="background:#14b8a6;cursor:pointer;" onclick="toggleGoalPanel('goal-2')"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 9v6M9 12l3 3 3-3"/></svg><span class="agent-header-text">Financial</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="panel-header" style="cursor:pointer;">
                 <div class="agent-label">💰 Financial</div>
                 <span class="goal-arrow" id="goal-arrow-2">▼</span>
             </div>
@@ -2403,8 +2414,8 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Physical Substrate Optimisation">
-            <div class="agent-header-row" style="background:#f59e0b"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5v5l3 3M12 19v-5l-3 3"/></svg><span class="agent-header-text">Biological</span></div>
-            <div class="panel-header" onclick="toggleGoalPanel('goal-3')" style="cursor:pointer;">
+            <div class="agent-header-row" style="background:#f59e0b;cursor:pointer;" onclick="toggleGoalPanel('goal-3')"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 5v5l3 3M12 19v-5l-3 3"/></svg><span class="agent-header-text">Biological</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="panel-header" style="cursor:pointer;">
                 <div class="agent-label">❤️ Biological</div>
                 <span class="goal-arrow" id="goal-arrow-3">▼</span>
             </div>
@@ -2478,8 +2489,8 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Exit Strategy & Jurisdiction Relocation">
-            <div class="agent-header-row" style="background:#3b82f6"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><path d="M12 2L12 22M2 12l20 0"/><path d="M5 12l3 5 7-7"/></svg><span class="agent-header-text">Environmental</span></div>
-            <div class="panel-header" onclick="toggleGoalPanel('goal-4')" style="cursor:pointer;">
+            <div class="agent-header-row" style="background:#3b82f6;cursor:pointer;" onclick="toggleGoalPanel('goal-4')"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><path d="M12 2L12 22M2 12l20 0"/><path d="M5 12l3 5 7-7"/></svg><span class="agent-header-text">Environmental</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="panel-header" style="cursor:pointer;">
                 <div class="agent-label">🏠 Environmental</div>
                 <span class="goal-arrow" id="goal-arrow-4">▼</span>
             </div>
@@ -2553,8 +2564,8 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Systemic Architecture Automation">
-            <div class="agent-header-row" style="background:#8b5cf6"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg><span class="agent-header-text">Cognitive</span></div>
-            <div class="panel-header" onclick="toggleGoalPanel('goal-5')" style="cursor:pointer;">
+            <div class="agent-header-row" style="background:#8b5cf6;cursor:pointer;" onclick="toggleGoalPanel('goal-5')"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></svg><span class="agent-header-text">Cognitive</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="panel-header" style="cursor:pointer;">
                 <div class="agent-label">🧠 Cognitive</div>
                 <span class="goal-arrow" id="goal-arrow-5">▼</span>
             </div>
@@ -2628,8 +2639,8 @@
         </article>
 
         <article class="goal-panel" data-goal-name="Queue Elimination & Friction Stabilization">
-            <div class="agent-header-row" style="background:#ef4444"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/></svg><span class="agent-header-text">Pending</span></div>
-            <div class="panel-header" onclick="toggleGoalPanel('goal-6')" style="cursor:pointer;">
+            <div class="agent-header-row" style="background:#ef4444;cursor:pointer;" onclick="toggleGoalPanel('goal-6')"><svg class="svg-icon agent-header-icon" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/></svg><span class="agent-header-text">Pending</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="panel-header" style="cursor:pointer;">
                 <div class="agent-label">📋 Pending</div>
                 <span class="goal-arrow" id="goal-arrow-6">▼</span>
             </div>
@@ -5252,7 +5263,15 @@ function toggleFcNode(id) {
 function toggleForecastSub(id) { togglePanel(id, id.replace('forecast-sub-', 'forecast-sub-arrow-')); }
 
 // Goal panel toggle
-function toggleGoalPanel(id) { togglePanel(id.replace('goal-', 'goal-body-'), id.replace('goal-', 'goal-arrow-')); }
+function toggleGoalPanel(id) {
+    togglePanel(id.replace('goal-', 'goal-body-'), id.replace('goal-', 'goal-arrow-'));
+    // Also rotate the agent header arrow
+    const arrowEl = document.getElementById(id.replace('goal-', 'goal-arrow-'));
+    if (arrowEl) {
+        const agentArrow = arrowEl.closest('.goal-panel')?.querySelector('.agent-header-arrow');
+        if (agentArrow) agentArrow.classList.toggle('open');
+    }
+}
 
 // Stat card detail toggle — expand/collapse detail panel below a clicked stat card
 function toggleStatDetail(card) {
