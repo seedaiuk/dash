@@ -633,6 +633,18 @@ def uk_date(date_str: str) -> str:
         pass
     return date_str
 
+def uk_datetime(dt_str: str) -> str:
+    """Convert YYYY-MM-DD HH:MM (possibly with trailing text) to DD/MM/YYYY HH:MM for UK display."""
+    try:
+        m = re.match(r"(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})", dt_str)
+        if m:
+            dt = datetime.strptime(m.group(1) + " " + m.group(2), "%Y-%m-%d %H:%M")
+            return dt.strftime("%d/%m/%Y %H:%M")
+    except Exception:
+        pass
+    return dt_str
+
+
 def uk_month(ym: str) -> str:
     """Convert YYYY-MM to Mon YYYY for UK display."""
     try:
@@ -801,7 +813,7 @@ def _log_entry_row(e: dict) -> str:
     return (
         f"<tr>"
         f"<td><code>{_html_escape(e['file'])}</code></td>"
-        f"<td>{_html_escape(e['datetime'])}</td>"
+        f"<td>{uk_datetime(e['datetime'])}</td>"
         f"<td>{_html_escape(e['agent_name'])}</td>"
         f"<td>{_html_escape(e['agent_node'])}</td>"
         f"<td>{_html_escape(e['status'])}</td>"
@@ -1040,7 +1052,7 @@ def _phase_transition_row(t: dict) -> str:
     """Render one table row for a phase transition."""
     return (
         f"<tr>"
-        f"<td>{t['date']}</td>"
+        f"<td>{uk_date(t['date'])}</td>"
         f"<td>{t['from_phase']}</td>"
         f"<td>{t['to_phase']}</td>"
         f"<td>{t['event'][:60]}{'…' if len(t['event']) > 60 else ''}</td>"
@@ -1596,7 +1608,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="meta-row"><strong>Node</strong> <span>{g['parent_node_display']}</span></div>
                     <div class="meta-row"><strong>Target Value</strong> <span>{g['target_value'] or '—'}</span></div>
                     <div class="meta-row"><strong>Status</strong> <span class="status-chip">{g['status'] or '—'}</span></div>
-                    <div class="meta-row"><strong>Start → Target End</strong> <span>{g['start_date'] or '—'} → {g['target_end_date'] or '—'}</span></div>
+                    <div class="meta-row"><strong>Start → Target End</strong> <span>{uk_date(g['start_date'] or '') or '—'} → {uk_date(g['target_end_date'] or '') or '—'}</span></div>
                     <div class="meta-row"><strong>Recent High Friction (≥4)</strong> <span class="{'friction-high' if g['recent_high_friction']>0 else 'friction-low'}" style="font-weight:800;">{g['recent_high_friction']}</span></div>
                 </div>
                 <div class="stats-side">
