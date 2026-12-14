@@ -1729,7 +1729,7 @@ def build_html(entries: list[dict], phase_info: dict,
         color: #fff;
         border-radius: 4px;
         padding: 0 0.5em;
-        font-size: 0.8em;
+        font-size: 0.88em;
         line-height: 1;
         vertical-align: middle;
         min-width: 1.2em;
@@ -3415,7 +3415,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
                 </div>
             <div class="nav-title">
-                <div class="nav-title-main"><span class="header-badge">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
+                <div class="nav-title-main"><span class="header-badge" style="margin-right:4px;">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
