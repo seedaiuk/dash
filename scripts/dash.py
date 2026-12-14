@@ -1370,7 +1370,7 @@ def build_html(entries: list[dict], phase_info: dict,
         if fc_next is not None:
             return (
                 f'<div class="stat-forecast">'
-                f'→ fc {round(fc_next)}</div>'
+                f'fc {round(fc_next)}</div>'
             )
         return ""
 
@@ -1980,9 +1980,9 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     /* All stat panels same size as Success Rate — compact for small panel height */
     .stat-card--primary {{
-        padding: 8px 20px 8px 61px;
+        padding: 9px 20px 9px 70px;
         text-align: center;
-        height: 103px;
+        height: 118px;
         overflow: hidden;
         position: relative;
         display: flex;
@@ -2011,14 +2011,17 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-forecast {{
         position: absolute;
-        bottom: 8px;
-        right: 10px;
-        font-size: 0.6rem;
+        bottom: 6px;
+        right: 6px;
+        font-size: 0.55rem;
         color: var(--muted);
         /* float inside panel, no box/padding so the ring can be bigger */
         pointer-events: none;
         white-space: nowrap;
         z-index: 2;
+        max-width: 40%;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }}
     .stat-card--primary .stat-value {{
         font-size: 1.2rem;
@@ -2143,14 +2146,17 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-forecast {{
         position: absolute;
-        bottom: 8px;
-        right: 10px;
-        font-size: 0.6rem;
+        bottom: 6px;
+        right: 6px;
+        font-size: 0.55rem;
         color: var(--muted);
         /* float inside panel, no box/padding so the ring can be bigger */
         pointer-events: none;
         white-space: nowrap;
         z-index: 2;
+        max-width: 40%;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }}
     .stat-value.danger {{ color: var(--danger); }}
     .stat-value.success {{ color: var(--success); }}
@@ -4051,7 +4057,7 @@ function renderLiveStats() {{
     // All four stat panels at the same size as Success Rate
     const cards = [
         {{ kind: 'primary', value: pct.toFixed(0) + '%', label: 'Success', cls: successCls(pct), html: ringSvg,
-          fc: fcNext ? '→ fc ' + Math.round(fcNext) : '' }},
+          fc: fcNext ? 'fc ' + Math.round(fcNext) : '' }},
         {{ kind: 'primary', value: d.entries.toLocaleString(), label: 'Entries', cls: '', fc: '',
           html: '<div class="stat-agent-donut" style="overflow:visible;position:relative;">' + (entriesDonutSvg[livePeriod] || '') + '<div class="donut-value">' + d.entries.toLocaleString() + '</div></div>' }},
         {{ kind: 'primary', value: d.avgFriction.toFixed(2), label: 'Friction', cls: frictionCls(d.avgFriction), fc: '',
