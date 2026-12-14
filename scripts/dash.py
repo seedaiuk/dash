@@ -1604,13 +1604,6 @@ def build_html(entries: list[dict], phase_info: dict,
 
             <!-- Expanded content (stats) revealed on toggle -->
             <div class="panel-body" id="goal-body-{gi}" style="display:none;">
-                <div class="panel-meta">
-                    <div class="meta-row"><strong>Node</strong> <span>{g['parent_node_display']}</span></div>
-                    <div class="meta-row"><strong>Target Value</strong> <span>{g['target_value'] or '—'}</span></div>
-                    <div class="meta-row"><strong>Status</strong> <span class="status-chip">{g['status'] or '—'}</span></div>
-                    <div class="meta-row"><strong>Start → Target End</strong> <span>{uk_date(g['start_date'] or '') or '—'} → {uk_date(g['target_end_date'] or '') or '—'}</span></div>
-                    <div class="meta-row"><strong>Recent High Friction (≥4)</strong> <span class="{'friction-high' if g['recent_high_friction']>0 else 'friction-low'}" style="font-weight:800;">{g['recent_high_friction']}</span></div>
-                </div>
                 <div class="stats-side">
                     <div class="stat-item">
                         <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
@@ -1637,6 +1630,20 @@ def build_html(entries: list[dict], phase_info: dict,
                         <div class="stat-label">Partials</div>
                     </div>
                     <div class="stat-item goal-forecast-stat" data-goal-name="{g['name']}"></div>
+                </div>
+            </div>
+
+            <!-- Goal side panel overlay — opens from right, fills 1/3 of screen -->
+            <div class="goal-side-panel-overlay" id="goal-side-overlay-{gi}" onclick="toggleGoalSidePanel('goal-{gi}', false)"></div>
+            <div class="goal-side-panel" id="goal-side-panel-{gi}" style="display:none;">
+                <button class="goal-side-close" onclick="toggleGoalSidePanel('goal-{gi}', false)">&times;</button>
+                <div class="goal-side-meta">
+                    <div class="meta-row"><strong>Node</strong> <span>{g['parent_node_display']}</span></div>
+                    <div class="meta-row"><strong>Target Value</strong> <span>{g['target_value'] or '—'}</span></div>
+                    <div class="meta-row"><strong>Status</strong> <span class="status-chip">{g['status'] or '—'}</span></div>
+                    <div class="meta-row"><strong>Start</strong> <span>{uk_date(g['start_date'] or '') or '—'}</span></div>
+                    <div class="meta-row"><strong>Target End</strong> <span>{uk_date(g['target_end_date'] or '') or '—'}</span></div>
+                    <div class="meta-row"><strong>Recent High Friction (≥4)</strong> <span class="{'friction-high' if g['recent_high_friction']>0 else 'friction-low'}" style="font-weight:800;">{g['recent_high_friction']}</span></div>
                 </div>
             </div>
         </article>
@@ -2192,6 +2199,46 @@ def build_html(entries: list[dict], phase_info: dict,
     .stat-detail-body {{
         margin: 0;
     }}
+    /* Goal side panel — opens from right, fills 1/3 of screen */
+    .goal-side-panel-overlay {{
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.35);
+        backdrop-filter: blur(2px);
+        z-index: 100;
+        display: none;
+    }}
+    .goal-side-panel {{
+        position: fixed;
+        top: 0; right: 0;
+        width: 33vw;
+        max-width: 420px;
+        height: 100%;
+        background: var(--card);
+        border-left: 1px solid var(--border);
+        box-shadow: var(--shadow-hover);
+        z-index: 110;
+        display: none;
+        overflow-y: auto;
+        padding: 16px;
+        font-size: 0.85rem;
+        color: var(--text);
+    }}
+    .goal-side-close {{
+        position: absolute;
+        top: 12px; right: 16px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        color: var(--muted);
+        background: none;
+        border: none;
+        padding: 4px;
+        line-height: 1;
+    }}
+    .goal-side-close:hover {{ color: var(--accent); }}
+    .goal-side-meta {{ margin-top: 40px; }}
+    .goal-side-meta .meta-row {{ font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; overflow-wrap: break-word; }}
+    .goal-side-meta .meta-row strong {{ color: var(--text); }}
     .stat-forecast {{
         position: absolute;
         bottom: 6px;
@@ -4649,6 +4696,29 @@ function toggleGoalPanel(id) {{
     const agentArrow = panel?.querySelector('.agent-header-arrow');
     if (agentArrow) agentArrow.classList.toggle('open', isHidden);
     savePanelState(bodyId, isHidden);
+    // Close any open goal side panel
+    document.querySelectorAll('.goal-side-panel').forEach(function(p) {{ p.style.display = 'none'; }});
+    document.querySelectorAll('.goal-side-panel-overlay').forEach(function(o) {{ o.style.display = 'none'; }});
+}}
+
+function toggleGoalSidePanel(goalId, forceOpen) {{
+    const sidePanelId = 'goal-side-panel-' + goalId;
+    const overlayId = 'goal-side-overlay-' + goalId;
+    const sidePanel = document.getElementById(sidePanelId);
+    const overlay = document.getElementById(overlayId);
+    if (!sidePanel || !overlay) return;
+    // Close all other side panels first
+    document.querySelectorAll('.goal-side-panel').forEach(function(p) {{ p.style.display = 'none'; }});
+    document.querySelectorAll('.goal-side-panel-overlay').forEach(function(o) {{ o.style.display = 'none'; }});
+    var isOpen = sidePanel.style.display === 'block';
+    if (forceOpen !== undefined) isOpen = !forceOpen;
+    if (!isOpen) {{
+        sidePanel.style.display = 'block';
+        overlay.style.display = 'block';
+    }} else {{
+        sidePanel.style.display = 'none';
+        overlay.style.display = 'none';
+    }}
 }}
 
 // Stat card detail toggle — expand/collapse detail panel below a clicked stat card
