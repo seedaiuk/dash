@@ -1419,8 +1419,7 @@ def build_html(entries: list[dict], phase_info: dict,
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)">'
         f'{_ring_svg}'
-        f'<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>'
-        f'<h2 class="stat-label">Success</h2>{_fc_html(_fc_next)}'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg><h2 class="stat-label">Success</h2></div>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -1431,8 +1430,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'{_default_donut_svg}'
         f'<div class="donut-value">{_d["entries"]:,}</div>'
         f'</div>'
-        f'<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg>'
-        f'<h2 class="stat-label">Entries</h2>'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg><h2 class="stat-label">Entries</h2></div>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-entries" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -1440,8 +1438,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
         f'{build_friction_svg(_d["avgFriction"])}'
-        f'<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>'
-        f'<h2 class="stat-label">Friction</h2>'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><h2 class="stat-label">Friction</h2></div>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -2030,8 +2027,15 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--hover-bg);
         cursor: pointer;
     }}
+    .stat-header-row {{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 6px;
+    }}
     .stat-label-icon {{
-        margin: 0 auto 6px auto;
+        margin: 0;
         color: var(--muted);
     }}
     .stat-label {{ color: var(--muted); font-size: 0.7rem; font-weight: 600; margin: 0; }}
@@ -4026,10 +4030,9 @@ function renderLiveStats() {{
         }} else if (c.label === 'Friction') {{
             labelSvg = '<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
         }}
-        inner += labelSvg;
-        inner += (c.label === 'Success' || c.label === 'Entries'
+        inner += '<div class="stat-header-row">' + labelSvg + (c.label === 'Success' || c.label === 'Entries'
             ? '<h2 class="stat-label">' + c.label + '</h2>'
-            : '<div class="stat-label">' + c.label + '</div>');
+            : '<div class="stat-label">' + c.label + '</div>') + '</div>';
         if (c.html) {{
             inner += c.html;
             // Success Rate / Entries / Friction cards: value is already inside
