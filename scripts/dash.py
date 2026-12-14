@@ -3415,7 +3415,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <img class="logo-img" src="media/logo.png" alt="7-Agent Logo">
                 </div>
             <div class="nav-title">
-                <div class="nav-title-main"><span class="header-badge" style="margin-right:10%;">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
+                <div class="nav-title-main"><span class="header-badge">7</span>Agent <span style="color:var(--accent);">Darren</span></div>
                 <div class="nav-title-sub"><b>{(build_timestamp or now_london).strftime('%H:%M')}</b> {(build_timestamp or now_london).strftime('%d/%m/%Y')} <span class="build-tz">🇬🇧</span></div>
             </div>
         </div>
