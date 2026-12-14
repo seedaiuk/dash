@@ -1733,11 +1733,11 @@ def build_html(entries: list[dict], phase_info: dict,
         justify-content: center;
         background: var(--bg);
         border: 1px solid var(--border);
-        color: var(--muted);
+        color: var(--accent-dark);
         border-radius: 6px;
-        padding: 0 0.6em;
+        padding: 0.05em 0.6em 0.22em 0.6em;
         font-size: inherit;
-        line-height: inherit;
+        line-height: 1.1;
         vertical-align: middle;
         text-align: center;
         white-space: nowrap;
