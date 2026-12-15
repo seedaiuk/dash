@@ -800,9 +800,9 @@ def multi_ring(successes: int, partials: int, fails: int, size: int = 44) -> str
     ]
     start_angle = -90.0
     segments = [
-        (successes, "#009933"),
-        (partials, "#cc6600"),
-        (fails, "#cc0000"),
+        (successes, "#10b981"),
+        (partials, "#f59e0b"),
+        (fails, "#ef4444"),
     ]
     for count, color in segments:
         if total <= 0 or count <= 0:
@@ -1666,17 +1666,9 @@ def build_html(entries: list[dict], phase_info: dict,
                     {multi_ring(g['successes'], g['partials'], g['fails'])}
                     <div class="stat-label">Entries</div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-value">{g['successes']}</div>
-                    <div class="stat-label">Successes</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">{g['fails']}</div>
-                    <div class="stat-label">Fails</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">{g['partials']}</div>
-                    <div class="stat-label">Partials</div>
+                <div class="stat-item half confidence-item">
+                    {multi_ring(g['successes'], g['partials'], g['fails'])}
+                    <div class="stat-label">Status</div>
                 </div>
                 <div class="stat-item goal-forecast-stat" data-goal-name="{g['name']}"></div>
             </div>
