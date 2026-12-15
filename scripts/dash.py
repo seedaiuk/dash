@@ -858,17 +858,17 @@ def _safe_id(s: str) -> str:
 
 
 def _log_entry_row(e: dict) -> str:
-    """Render one table row for a vault log entry, for SVG-number verification."""
+    """Render one div row for a vault log entry, for SVG-number verification."""
     return (
-        f"<tr>"
-        f"<td><code>{_html_escape(e['file'])}</code></td>"
-        f"<td>{uk_datetime(e['datetime'])}</td>"
-        f"<td>{_html_escape(e['agent_name'])}</td>"
-        f"<td>{_html_escape(e['agent_node'])}</td>"
-        f"<td>{_html_escape(e['status'])}</td>"
-        f"<td>{_html_escape(e['friction'])}</td>"
-        f"<td>{_html_escape(e['event'][:60])}{'…' if len(e['event']) > 60 else ''}</td>"
-        f"</tr>"
+        f'<div class="log-entry-row">'
+        f'<div class="log-entry-cell file"><code>{_html_escape(e["file"])}</code></div>'
+        f'<div class="log-entry-cell datetime">{uk_datetime(e["datetime"])}</div>'
+        f'<div class="log-entry-cell agent">{_html_escape(e["agent_name"])}</div>'
+        f'<div class="log-entry-cell node">{_html_escape(e["agent_node"])}</div>'
+        f'<div class="log-entry-cell status">{_html_escape(e["status"])}</div>'
+        f'<div class="log-entry-cell friction">{_html_escape(e["friction"])}</div>'
+        f'<div class="log-entry-cell event">{_html_escape(e["event"][:60])}{"…" if len(e["event"]) > 60 else ""}</div>'
+        f'</div>'
     )
 
 
@@ -977,19 +977,18 @@ def _log_tree_html(tree: dict) -> str:
             node_entries = node_info["entries"]
             entry_rows = ''.join(_log_entry_row(e) for e in node_entries)
             chunk = (
-                f'<table class="log-entry-table">'
-                f'<thead><tr>'
-                f'<th style="width:10%">File</th>'
-                f'<th style="width:14%">Datetime</th>'
-                f'<th style="width:14%">Agent</th>'
-                f'<th style="width:14%">Node</th>'
-                f'<th style="width:10%">Status</th>'
-                f'<th style="width:8%">Friction</th>'
-                f'<th style="width:30%">Event</th>'
-                f'</tr></thead>'
-                f'<tbody>'
+                f'<div class="log-entry-table">'
+                f'<div class="log-entry-row log-entry-header">'
+                f'<div class="log-entry-cell file">File</div>'
+                f'<div class="log-entry-cell datetime">Datetime</div>'
+                f'<div class="log-entry-cell agent">Agent</div>'
+                f'<div class="log-entry-cell node">Node</div>'
+                f'<div class="log-entry-cell status">Status</div>'
+                f'<div class="log-entry-cell friction">Friction</div>'
+                f'<div class="log-entry-cell event">Event</div>'
+                f'</div>'
                 f'{entry_rows}'
-                f'</tbody></table>'
+                f'</div>'
             )
             dir_tree[agent_name][node_name] = [chunk]
 
@@ -3034,6 +3033,50 @@ def build_html(entries: list[dict], phase_info: dict,
         padding: 1px 4px;
         border-radius: 3px;
         color: var(--accent);
+    }}
+    .log-entry-table {{
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.78rem;
+        width: 100%;
+    }}
+    .log-entry-row {{
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 6px;
+        border-bottom: 1px solid var(--border);
+    }}
+    .log-entry-row.log-entry-header {{
+        background: var(--bg);
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        font-size: 0.68rem;
+        letter-spacing: 0.03em;
+        border-bottom: 2px solid var(--border);
+    }}
+    .log-entry-cell {{
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+    }}
+    .log-entry-cell.file {{ width: 10%; }}
+    .log-entry-cell.datetime {{ width: 14%; }}
+    .log-entry-cell.agent {{ width: 14%; }}
+    .log-entry-cell.node {{ width: 14%; }}
+    .log-entry-cell.status {{ width: 10%; }}
+    .log-entry-cell.friction {{ width: 8%; }}
+    .log-entry-cell.event {{ width: 30%; overflow-wrap: break-word; white-space: normal; }}
+    .log-entry-cell file code,
+    .log-entry-cell.file code {{
+        font-size: 0.68rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }}
     .change-added {{
         color: var(--success);
