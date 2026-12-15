@@ -2954,7 +2954,7 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--card);
         box-shadow: var(--shadow);
         overflow: hidden;
-        margin: 32px 0;
+        margin: 16px 0;
     }}
     .chart-toggle {{
         display: flex;
@@ -2989,7 +2989,7 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--accent);
     }}
     .chart-content {{
-        padding: 22px;
+        padding: 11px;
         border-top: 1px solid var(--border);
         background: var(--card);
         overflow-x: auto;
