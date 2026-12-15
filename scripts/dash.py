@@ -785,6 +785,55 @@ def mini_ring(pct: float, size: int = 44) -> str:
     )
 
 
+def multi_ring(successes: int, partials: int, fails: int, size: int = 44) -> str:
+    """Multi-colored donut ring (successes green, partials orange, fails red)
+    based on the stats panel Entries donut format. Center text = total count."""
+    import math
+    r = size * 0.37
+    stroke_w = size * 0.16
+    cx = cy = size / 2
+    total = successes + partials + fails
+    svg_parts = [
+        f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
+        f'style="display:block; margin:0 auto 4px auto;">'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" fill="none" class="ring-bg"/>'
+    ]
+    start_angle = -90.0
+    segments = [
+        (successes, "#009933"),
+        (partials, "#cc6600"),
+        (fails, "#cc0000"),
+    ]
+    for count, color in segments:
+        if total <= 0 or count <= 0:
+            continue
+        sweep = count / total * 360.0
+        end_angle = start_angle + sweep
+        large_arc = 1 if sweep > 180 else 0
+        x1 = cx + r * math.cos(math.radians(start_angle))
+        y1 = cy + r * math.sin(math.radians(start_angle))
+        x2 = cx + r * math.cos(math.radians(end_angle))
+        y2 = cy + r * math.sin(math.radians(end_angle))
+        svg_parts.append(
+            f'<path d="M {x1:.1f},{y1:.1f} A {r:.1f},{r:.1f} 0 {large_arc} 1 {x2:.1f},{y2:.1f}" '
+            f'stroke="{color}" stroke-width="{stroke_w}" fill="none" stroke-linecap="round"/>'
+        )
+        start_angle = end_angle
+    if not svg_parts or len(svg_parts) == 1:
+        svg_parts.append(
+            f'<path d="M {cx},{cy-r} A {r},{r} 0 0 1 {cx},{cy-r}" stroke="var(--svg-ring-bg)" '
+            f'stroke-width="{stroke_w}" fill="none" stroke-linecap="round"/>'
+        )
+    _font_size = svg_ring_text_font_size(size, total)
+    center_text = f'{total}' if total > 0 else '0'
+    svg_parts.append(
+        f'<text x="{cx}" y="{cy}" text-anchor="middle" dy="0.35em" font-family="Inter,sans-serif"'
+        f' font-size="{_font_size}" font-weight="800" class="ring-text">{center_text}</text>'
+    )
+    svg_parts.append('</svg>')
+    return "".join(svg_parts)
+
+
 # ---------------------------------------------------------------------------
 # Log entry rows for the verification panel below the forecast
 # ---------------------------------------------------------------------------
@@ -1614,7 +1663,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="stat-label">Smoothed</div>
                 </div>
                 <div class="stat-item half confidence-item">
-                    <div class="stat-value">{g['n']}</div>
+                    {multi_ring(g['successes'], g['partials'], g['fails'])}
                     <div class="stat-label">Entries</div>
                 </div>
                 <div class="stat-item">
