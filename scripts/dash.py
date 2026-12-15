@@ -1614,7 +1614,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     <div class="stat-label">Smoothed</div>
                 </div>
                 <div class="stat-item half confidence-item">
-                    {mini_ring((g['successes'] / g['n'] * 100) if g['n'] > 0 else 0)}
+                    <div class="stat-value">{g['n']}</div>
                     <div class="stat-label">Entries</div>
                 </div>
                 <div class="stat-item">
