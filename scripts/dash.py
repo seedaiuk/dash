@@ -936,7 +936,7 @@ def _render_directory_tree_html(tree: dict[str, dict[str, list[str]]],
         parts.append(
             f'<div class="log-tree-agent" id="{agent_prefix}-{agent_id}">'
             f'<div class="log-tree-agent-header" onclick="{agent_toggle_fn}(this)">'
-            f'<span class="log-tree-arrow" id="{agent_prefix}-arrow-{agent_id}">▶</span>'
+            f'<span class="log-tree-arrow" id="{agent_prefix}-arrow-{agent_id}"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="11" x2="11" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>'
             f'<span class="log-tree-agent-icon">{agent_icon}</span>'
             f'<span class="log-tree-agent-name">{_html_escape(agent_name)}</span>'
             f'<span class="log-tree-agent-count">{total_series}</span>'
@@ -950,7 +950,7 @@ def _render_directory_tree_html(tree: dict[str, dict[str, list[str]]],
             parts.append(
                 f'<div class="log-tree-node" id="{node_prefix}-{node_id}">'
                 f'<div class="log-tree-node-header" onclick="{node_toggle_fn}(this)">'
-                f'<span class="log-tree-arrow" id="{node_prefix}-arrow-{node_id}">▶</span>'
+                f'<span class="log-tree-arrow" id="{node_prefix}-arrow-{node_id}"><svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="11" x2="11" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>'
                 f'<span class="log-tree-node-icon">{node_icon}</span>'
                 f'<span class="log-tree-node-name">{_html_escape(node_name)}</span>'
                 f'<span class="log-tree-node-count">{len(chunks_list)}</span>'
@@ -3477,8 +3477,8 @@ def build_html(entries: list[dict], phase_info: dict,
     .log-tree-agent-header {{
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 10px 14px;
+        gap: 6px;
+        padding: 6px 10px;
         cursor: pointer;
         background: var(--bg);
         border-bottom: 1px solid var(--border);
@@ -3519,8 +3519,8 @@ def build_html(entries: list[dict], phase_info: dict,
     .log-tree-node-header {{
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 14px 8px 24px;
+        gap: 6px;
+        padding: 6px 10px 6px 20px;
         cursor: pointer;
         background: transparent;
         font-size: 0.8rem;
@@ -4749,6 +4749,10 @@ function togglePhasePanel() {{
 // Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
 // Log tree toggles — agent/node level collapsible panels (directory tree style)
 // Uses DOM traversal from clicked element to avoid duplicate-ID issues across day panels
+// SVG arrow markup: underscore for collapsed (_), minus for expanded (-)
+var ARROW_COLLAPSED = '<svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="11" x2="11" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+var ARROW_EXPANDED = '<svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
 function toggleLogAgent(el) {{
     var agentDiv = el.parentElement;
     var content = agentDiv.querySelector('.log-tree-agent-content');
@@ -4757,7 +4761,7 @@ function toggleLogAgent(el) {{
     var isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▶';
+    arrow.innerHTML = isHidden ? ARROW_EXPANDED : ARROW_COLLAPSED;
 }}
 function toggleLogNode(el) {{
     var nodeDiv = el.parentElement;
@@ -4767,7 +4771,7 @@ function toggleLogNode(el) {{
     var isHidden = content.style.display === 'none' || content.style.display === '';
     content.style.display = isHidden ? 'block' : 'none';
     arrow.classList.toggle('open', isHidden);
-    arrow.textContent = isHidden ? '▲' : '▶';
+    arrow.innerHTML = isHidden ? ARROW_EXPANDED : ARROW_COLLAPSED;
 }}
 
 // Forecast tree toggles — agent and node level collapsible panels (directory tree style)
