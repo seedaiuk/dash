@@ -4721,6 +4721,9 @@ function toggleLogChanges() {{
 
 // Switch log day view — yesterday / today / tomorrow
 function switchLogDay(day) {{
+    var contentEl = document.getElementById('log-day-content-' + day);
+    var btnEl = document.getElementById('log-day-btn-' + day);
+    if (!contentEl || !btnEl) return;
     document.querySelectorAll('.log-day-content').forEach(function(c) {{
         c.style.display = 'none';
         c.classList.remove('active');
@@ -4728,9 +4731,9 @@ function switchLogDay(day) {{
     document.querySelectorAll('.log-day-btn').forEach(function(b) {{
         b.classList.remove('active');
     }});
-    document.getElementById('log-day-content-' + day).style.display = 'block';
-    document.getElementById('log-day-content-' + day).classList.add('active');
-    document.getElementById('log-day-btn-' + day).classList.add('active');
+    contentEl.style.display = 'block';
+    contentEl.classList.add('active');
+    btnEl.classList.add('active');
     sessionStorage.setItem('log_day', day);
 }}
 
