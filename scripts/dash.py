@@ -1605,12 +1605,12 @@ def build_html(entries: list[dict], phase_info: dict,
 
             <!-- Stat summary — visible on right side of agent panel -->
             <div class="stat-summary">
-                <div class="stat-item">
-                    <div class="stat-value">{g['recent_success_rate']*100:.0f}%</div>
+                <div class="stat-item half confidence-item">
+                    {mini_ring(g['recent_success_rate']*100)}
                     <div class="stat-label">30d Success</div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-value">{g['smoothed_success']:.0%}</div>
+                <div class="stat-item half confidence-item">
+                    {mini_ring(g['smoothed_success']*100)}
                     <div class="stat-label">Smoothed</div>
                 </div>
                 <div class="stat-item">
