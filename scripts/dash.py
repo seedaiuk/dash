@@ -2954,13 +2954,13 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--card);
         box-shadow: var(--shadow);
         overflow: hidden;
-        margin: 16px 0;
+        margin: 8px 0;
     }}
     .chart-toggle {{
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 18px 22px;
+        gap: 8px;
+        padding: 10px 14px;
         cursor: pointer;
         background: var(--bg);
         border-bottom: 1px solid var(--border);
@@ -2989,7 +2989,7 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--accent);
     }}
     .chart-content {{
-        padding: 11px;
+        padding: 8px 8px 8px 4px;
         border-top: 1px solid var(--border);
         background: var(--card);
         overflow-x: auto;
@@ -4749,10 +4749,10 @@ function togglePhasePanel() {{
 // Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
 // Log tree toggles — agent/node level collapsible panels (directory tree style)
 // Uses DOM traversal from clicked element to avoid duplicate-ID issues across day panels
-// SVG arrow markup: plus for collapsed (+), minus for expanded (-)
+// SVG arrow markup: plus for collapsed (+), nothing for expanded (no dashes)
 // Both centered vertically at y=7 to avoid any jump when toggling
 var ARROW_COLLAPSED = '<svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="7" y1="3" x2="7" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-var ARROW_EXPANDED = '<svg width="14" height="14" viewBox="0 0 14 14"><line x1="3" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+var ARROW_EXPANDED = '';
 
 function toggleLogAgent(el) {{
     var agentDiv = el.parentElement;
