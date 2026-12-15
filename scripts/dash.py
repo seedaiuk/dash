@@ -979,7 +979,13 @@ def _log_tree_html(tree: dict) -> str:
             chunk = (
                 f'<table class="log-entry-table">'
                 f'<thead><tr>'
-                f'<th>Datetime</th><th>Status</th><th>Friction</th><th>Event</th>'
+                f'<th style="width:10%">File</th>'
+                f'<th style="width:14%">Datetime</th>'
+                f'<th style="width:14%">Agent</th>'
+                f'<th style="width:14%">Node</th>'
+                f'<th style="width:10%">Status</th>'
+                f'<th style="width:8%">Friction</th>'
+                f'<th style="width:30%">Event</th>'
                 f'</tr></thead>'
                 f'<tbody>'
                 f'{entry_rows}'
@@ -2996,10 +3002,10 @@ def build_html(entries: list[dict], phase_info: dict,
         max-width: 100%;
     }}
     .chart-content table {{
-        min-width: 600px;
+        width: 100%;
         border-collapse: collapse;
         font-size: 0.8rem;
-        table-layout: auto;
+        table-layout: fixed;
         border: 1px solid var(--border);
     }}
     .chart-content th {{
@@ -3007,17 +3013,17 @@ def build_html(entries: list[dict], phase_info: dict,
         color: var(--muted);
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        padding: 8px 12px;
+        padding: 6px 10px;
         text-align: left;
         font-weight: 600;
         border: 1px solid var(--border);
-        white-space: nowrap;
     }}
     .chart-content td {{
-        padding: 8px 12px;
+        padding: 6px 10px;
         border: 1px solid var(--border);
         font-size: 0.8rem;
-        white-space: nowrap;
+        white-space: normal;
+        overflow-wrap: break-word;
     }}
     .chart-content tr:hover {{
         background: var(--bg);
