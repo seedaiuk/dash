@@ -859,9 +859,20 @@ def _safe_id(s: str) -> str:
 
 def _log_entry_row(e: dict) -> str:
     """Render one div row for a vault log entry, for SVG-number verification."""
+    file_path = e["file"]
+    # Strip the "logs/" or "logs\" prefix for display, keep full path for hover tooltip
+    display_file = file_path
+    if file_path.startswith("logs/"):
+        display_file = file_path[5:]
+    elif file_path.startswith("logs\\"):
+        display_file = file_path[5:]
+    elif file_path.startswith("Logs/"):
+        display_file = file_path[5:]
+    elif file_path.startswith("Logs\\"):
+        display_file = file_path[5:]
     return (
         f'<div class="log-entry-row">'
-        f'<div class="log-entry-cell file"><code>{_html_escape(e["file"])}</code></div>'
+        f'<div class="log-entry-cell file" title="{_html_escape(file_path)}"><code>{_html_escape(display_file)}</code></div>'
         f'<div class="log-entry-cell datetime">{uk_datetime(e["datetime"])}</div>'
         f'<div class="log-entry-cell agent">{_html_escape(e["agent_name"])}</div>'
         f'<div class="log-entry-cell node">{_html_escape(e["agent_node"])}</div>'
