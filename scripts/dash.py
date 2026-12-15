@@ -935,7 +935,7 @@ def _render_directory_tree_html(tree: dict[str, dict[str, list[str]]],
 
         parts.append(
             f'<div class="log-tree-agent" id="{agent_prefix}-{agent_id}">'
-            f'<div class="log-tree-agent-header" onclick="{agent_toggle_fn}(\'{agent_prefix}-{agent_id}\')">'
+            f'<div class="log-tree-agent-header" onclick="{agent_toggle_fn}(this)">'
             f'<span class="log-tree-arrow" id="{agent_prefix}-arrow-{agent_id}">▶</span>'
             f'<span class="log-tree-agent-icon">{agent_icon}</span>'
             f'<span class="log-tree-agent-name">{_html_escape(agent_name)}</span>'
@@ -949,7 +949,7 @@ def _render_directory_tree_html(tree: dict[str, dict[str, list[str]]],
             node_id = _safe_id(f"{agent_name}-{node_name}")
             parts.append(
                 f'<div class="log-tree-node" id="{node_prefix}-{node_id}">'
-                f'<div class="log-tree-node-header" onclick="{node_toggle_fn}(\'{node_prefix}-{node_id}\')">'
+                f'<div class="log-tree-node-header" onclick="{node_toggle_fn}(this)">'
                 f'<span class="log-tree-arrow" id="{node_prefix}-arrow-{node_id}">▶</span>'
                 f'<span class="log-tree-node-icon">{node_icon}</span>'
                 f'<span class="log-tree-node-name">{_html_escape(node_name)}</span>'
@@ -4747,15 +4747,27 @@ function togglePhasePanel() {{
 // Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
 // Directory tree toggles — agent and node level collapsible panels (directory tree style)
 // Closed: ▶ (right = collapsed), Open: ▲ (up = expanded)
-function toggleLogAgent(id) {{
-    togglePanel(id.replace('log-agent-', 'log-agent-content-'), id.replace('log-agent-', 'log-agent-arrow-'));
-    const arrow = document.getElementById(id.replace('log-agent-', 'log-agent-arrow-'));
-    if (arrow) arrow.textContent = document.getElementById(id.replace('log-agent-', 'log-agent-content-')).style.display === 'none' ? '▶' : '▲';
+// Log tree toggles — agent/node level collapsible panels (directory tree style)
+// Uses DOM traversal from clicked element to avoid duplicate-ID issues across day panels
+function toggleLogAgent(el) {{
+    var agentDiv = el.parentElement;
+    var content = agentDiv.querySelector('.log-tree-agent-content');
+    var arrow = el.querySelector('.log-tree-arrow');
+    if (!content || !arrow) return;
+    var isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▶';
 }}
-function toggleLogNode(id) {{
-    togglePanel(id.replace('log-node-', 'log-node-content-'), id.replace('log-node-', 'log-node-arrow-'));
-    const arrow = document.getElementById(id.replace('log-node-', 'log-node-arrow-'));
-    if (arrow) arrow.textContent = document.getElementById(id.replace('log-node-', 'log-node-content-')).style.display === 'none' ? '▶' : '▲';
+function toggleLogNode(el) {{
+    var nodeDiv = el.parentElement;
+    var content = nodeDiv.querySelector('.log-tree-node-content');
+    var arrow = el.querySelector('.log-tree-arrow');
+    if (!content || !arrow) return;
+    var isHidden = content.style.display === 'none' || content.style.display === '';
+    content.style.display = isHidden ? 'block' : 'none';
+    arrow.classList.toggle('open', isHidden);
+    arrow.textContent = isHidden ? '▲' : '▶';
 }}
 
 // Forecast tree toggles — agent and node level collapsible panels (directory tree style)
