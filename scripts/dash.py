@@ -1534,7 +1534,7 @@ def build_html(entries: list[dict], phase_info: dict,
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)">'
         f'{_ring_svg}'
-        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg><h2 class="stat-label">Success</h2></div>{_fc_html(_fc_next)}'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg><h2 class="stat-label">Success</h2></div>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -1545,7 +1545,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'{_default_donut_svg}'
         f'<div class="donut-value">{_d["entries"]:,}</div>'
         f'</div>'
-        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg><h2 class="stat-label">Entries</h2></div>'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg><h2 class="stat-label">Entries</h2></div>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-entries" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -1553,7 +1553,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
         f'{build_friction_svg(_d["avgFriction"])}'
-        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><h2 class="stat-label">Friction</h2></div>'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24" width="24" height="24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><h2 class="stat-label">Friction</h2></div>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -1648,7 +1648,7 @@ def build_html(entries: list[dict], phase_info: dict,
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
             <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" width="24" height="24" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
-            <button class="svg-btn agent-side-trigger" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="position:absolute;right:8px;top:6px;"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="8" x2="12" y2="14"/><circle cx="12" cy="16" r="1"/></svg></button>
+            <button class="svg-btn agent-side-trigger" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="position:absolute;right:8px;top:6px;"><svg class="svg-icon" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="8" x2="12" y2="14"/><circle cx="12" cy="16" r="1"/></svg></button>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
                  and Confidence / Time in Window stacked half-size to its right -->
