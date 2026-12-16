@@ -760,7 +760,7 @@ def agent_header_svg(agent_name: str) -> str:
         'Default': '<circle cx="12" cy="12" r="10"/><path d="M8 8l4 4 6-6"/>',
     }
     path = _svg_map.get(agent_name, _svg_map['Default'])
-    return f'<svg class="svg-icon agent-header-icon" viewBox="0 0 24 24">{path}</svg>'
+    return f'<svg class="svg-icon agent-header-icon" width="24" height="24" viewBox="0 0 24 24">{path}</svg>'
 
 
 def mini_ring(pct: float, size: int = 44) -> str:
@@ -1647,7 +1647,7 @@ def build_html(entries: list[dict], phase_info: dict,
 
         html = f"""
         <article class="goal-panel" data-goal-name="{g['name']}">
-            <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+            <div class="agent-header-row" style="background:{agent_header_color(agent_display_name)}">{agent_header_svg(agent_display_name)}<span class="agent-header-text">{agent_display_name}</span><svg class="svg-icon agent-header-arrow" width="24" height="24" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
             <button class="svg-btn agent-side-trigger" onclick="toggleGoalSidePanel('goal-{gi}', true)" style="position:absolute;right:8px;top:6px;"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="8" x2="12" y2="14"/><circle cx="12" cy="16" r="1"/></svg></button>
 
             <!-- Probability ring (large SVG, left-aligned) with its label below,
@@ -3808,11 +3808,11 @@ def build_html(entries: list[dict], phase_info: dict,
             </button>
             <span class="msg-badge" id="msg-badge" style="display:none;">0</span>
             <div class="nav-theme svg-btn" title="Toggle dark/light theme" id="nav-theme">
-                <svg class="svg-icon theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79" fill="#ffffff" stroke="none"/></svg>
-                <svg class="svg-icon theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                <svg class="svg-icon theme-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79" fill="#ffffff" stroke="none"/></svg>
+                <svg class="svg-icon theme-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </div>
             <div class="nav-refresh svg-btn" onclick="refreshDashboard()" title="Refresh dashboard">
-                <svg class="svg-icon refresh-icon" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L13 4 L13 12.5 Z" fill="var(--accent)" stroke="none"/></svg>
+                <svg class="svg-icon refresh-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L13 4 L13 12.5 Z" fill="var(--accent)" stroke="none"/></svg>
             </div>
         </div>
     </nav>
@@ -4014,11 +4014,11 @@ def build_html(entries: list[dict], phase_info: dict,
     <!-- GOALS - self-contained predictive panels -->
     <div class="section">
         <div class="agents-label">
-            <a href="#" class="agents-icon-link svg-btn" title="Agents"><svg class="svg-icon agents-icon" viewBox="0 0 24 24" ><path d="M4 10 L12 4 L20 10 L12 16 L4 10" fill="none" stroke="#3b82f6" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="10" r="3" fill="#f59e0b"/><circle cx="12" cy="4" r="3" fill="#f59e0b"/><circle cx="20" cy="10" r="3" fill="#f59e0b"/><circle cx="12" cy="16" r="3" fill="#f59e0b"/><circle cx="7" cy="13" r="3" fill="#3b82f6"/><circle cx="17" cy="13" r="3" fill="#3b82f6"/><circle cx="12" cy="10" r="3" fill="#ef4444"/></svg></a>
+            <a href="#" class="agents-icon-link svg-btn" title="Agents"><svg class="svg-icon agents-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10 L12 4 L20 10 L12 16 L4 10" fill="none" stroke="#3b82f6" stroke-width="0.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="10" r="3" fill="#f59e0b"/><circle cx="12" cy="4" r="3" fill="#f59e0b"/><circle cx="20" cy="10" r="3" fill="#f59e0b"/><circle cx="12" cy="16" r="3" fill="#f59e0b"/><circle cx="7" cy="13" r="3" fill="#3b82f6"/><circle cx="17" cy="13" r="3" fill="#3b82f6"/><circle cx="12" cy="10" r="3" fill="#ef4444"/></svg></a>
             <span class="agents-title">Agents</span>
             <div class="view-group">
                 <button class="view-btn svg-btn" id="view-agents-large" title="Large">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="svg-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" fill="#3b82f6"/>
                         <rect x="3" y="15" width="18" height="6" rx="2" fill="#22c55e"/>
                         <circle cx="12" cy="8" r="3" fill="#f59e0b" stroke="#3b82f6" stroke-width="0.5"/>
@@ -4026,7 +4026,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     </svg>
                 </button>
                 <button class="view-btn svg-btn" id="view-agents-medium" title="Medium">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="svg-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="7" height="7" rx="2" fill="#3b82f6"/>
                         <rect x="14" y="3" width="7" height="7" rx="2" fill="#f59e0b"/>
                         <rect x="3" y="14" width="7" height="7" rx="2" fill="#22c55e"/>
@@ -4034,7 +4034,7 @@ def build_html(entries: list[dict], phase_info: dict,
                     </svg>
                 </button>
                 <button class="view-btn svg-btn" id="view-agents-list" title="List">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="svg-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="5" width="17" height="2" rx="1" fill="#3b82f6" stroke="none"/>
                         <rect x="3" y="11" width="17" height="2" rx="1" fill="#22c55e" stroke="none"/>
                         <rect x="3" y="17" width="17" height="2" rx="1" fill="#f59e0b" stroke="none"/>
@@ -4044,12 +4044,12 @@ def build_html(entries: list[dict], phase_info: dict,
             <div class="agents-group-divider"></div>
             <div class="sort-group">
                 <button class="sort-btn svg-btn" id="sort-agents-low" title="Lowest">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="svg-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 19l7-7h-14z" fill="#3b82f6"/>
                     </svg>
                 </button>
                 <button class="sort-btn svg-btn" id="sort-agents-high" title="Highest">
-                    <svg class="svg-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="svg-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 5l7 7h-14z" fill="#3b82f6"/>
                     </svg>
                 </button>
@@ -4371,11 +4371,11 @@ function renderLiveStats() {{
         // Label above the SVG ring so the panel reads top-down: name → value
         var labelSvg = '';
         if (c.label === 'Success') {{
-            labelSvg = '<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>';
+            labelSvg = '<svg class="svg-icon stat-label-icon" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>';
         }} else if (c.label === 'Entries') {{
-            labelSvg = '<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg>';
+            labelSvg = '<svg class="svg-icon stat-label-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg>';
         }} else if (c.label === 'Friction') {{
-            labelSvg = '<svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+            labelSvg = '<svg class="svg-icon stat-label-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
         }}
         inner += '<div class="stat-header-row">' + labelSvg + (c.label === 'Success' || c.label === 'Entries'
             ? '<h2 class="stat-label">' + c.label + '</h2>'
