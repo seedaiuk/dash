@@ -3744,17 +3744,26 @@ def build_html(entries: list[dict], phase_info: dict,
                     if (sessionStorage.getItem('panel_open_' + content.id) === '1') {{
                         content.style.display = 'block';
                         var suffix = content.id.substring(id.length);
-                        var arrow = document.getElementById(
-                            (id === 'goal-body-' ? 'goal-arrow-' :
-                             id === 'forecast-sub-' ? 'forecast-sub-arrow-' :
-                             id === 'chart-content-' ? 'chart-arrow-' :
-                             id.replace('-content', '-arrow')) + suffix);
+                        var arrow;
+                        var arrow;
+                        var arrow;
+                        if (id === 'stat-detail-') {{
+                            // Arrow is inside parent stat-card header, not a separate element
+                            var statCard = content.parentElement;
+                            arrow = statCard ? statCard.querySelector('.svg-icon') : null;
+                        }} else {{
+                            arrow = document.getElementById(
+                                (id === 'goal-body-' ? 'goal-arrow-' :
+                                 id === 'forecast-sub-' ? 'forecast-sub-arrow-' :
+                                 id === 'chart-content-' ? 'chart-arrow-' :
+                                 id.replace('-content', '-arrow')) + suffix);
+                        }}
                         if (arrow) {{
                             arrow.classList.add('open');
                             arrow.textContent = '▲';
                         }}
                         // Also restore agent header arrow open state
-                        if (id === 'goal-body-') {{
+                        if (id === 'goal-body-') {{}}
                             var panel = content.closest('.goal-panel');
                             var agentArrow = panel?.querySelector('.agent-header-arrow');
                             if (agentArrow) agentArrow.classList.add('open');
@@ -4905,11 +4914,12 @@ function toggleStatDetail(card) {{
     document.querySelectorAll('.stat-detail').forEach(function(d) {{ d.style.display = 'none'; }});
     document.querySelectorAll('.stat-card.expanded').forEach(function(c) {{ c.classList.remove('expanded'); }});
     overlay.style.display = 'none';
-    if (!isOpen) {{
+    if (!isOpen) {
         detail.style.display = 'block';
         overlay.style.display = 'block';
         card.classList.add('expanded');
     }}
+    savePanelState('stat-detail-' + sid, !isOpen);
 }}
 
 function closeStatDetail() {{
