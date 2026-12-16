@@ -2986,9 +2986,18 @@ def build_html(entries: list[dict], phase_info: dict,
         background: var(--card);
     }}
     .chart-icon {{
-        font-size: clamp(32px, 10vw, 64px);
+        font-size: clamp(16px, 5vw, 24px);
         line-height: 1;
-        display: block;
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
+    }}
+    .forecast-icon {{
+        font-size: clamp(16px, 5vw, 24px);
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
     }}
     .chart-label {{
         font-weight: 700;
@@ -3129,11 +3138,6 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .forecast-toggle:hover {{
         background: var(--card);
-    }}
-    .forecast-icon {{
-        font-size: clamp(32px, 10vw, 64px);
-        line-height: 1;
-        display: block;
     }}
     .forecast-label {{
         font-weight: 700;
