@@ -1377,7 +1377,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pc = friction_color(friction)
         _font_size = svg_ring_text_font_size(size, pct)
         return (
-            f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+            f'<svg class="stat-ring-svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
             f'style="display:block;">'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
             f'fill="none" class="ring-bg"/>'
@@ -1402,7 +1402,7 @@ def build_html(entries: list[dict], phase_info: dict,
         pc = p_color(pct / 100)
         _font_size = svg_ring_text_font_size(size, pct)
         return (
-            f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+            f'<svg class="stat-ring-svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
             f'style="display:block;">'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke-width="{stroke_w}" '
             f'fill="none" class="ring-bg"/>'
@@ -1430,7 +1430,7 @@ def build_html(entries: list[dict], phase_info: dict,
         total = sum(values) if values else 0
         if total == 0 or not values:
             return (
-                f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+                f'<svg class="stat-ring-svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
                 f'style="display:block;">'
                 f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="var(--svg-ring-bg)" '
                 f'stroke-width="{stroke_w}" fill="none"/>'
@@ -1462,7 +1462,7 @@ def build_html(entries: list[dict], phase_info: dict,
             start_angle = end_angle
 
         return (
-            f'<svg class="stat-ring-svg" viewBox="0 0 {size} {size}" '
+            f'<svg class="stat-ring-svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}" '
             f'style="display:block;">'
             f'{"".join(parts)}'
             f'</svg>'
@@ -1534,7 +1534,7 @@ def build_html(entries: list[dict], phase_info: dict,
     stat_cards_html = (
         f'<div class="stat-card stat-card--primary" data-stat-id="success_rate" onclick="toggleStatDetail(this)">'
         f'{_ring_svg}'
-        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg><h2 class="stat-label">Success</h2></div>{_fc_html(_fc_next)}'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg><h2 class="stat-label">Success</h2></div>{_fc_html(_fc_next)}'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-success_rate" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -1545,7 +1545,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'{_default_donut_svg}'
         f'<div class="donut-value">{_d["entries"]:,}</div>'
         f'</div>'
-        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg><h2 class="stat-label">Entries</h2></div>'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M16 9H8"/></svg><h2 class="stat-label">Entries</h2></div>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-entries" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -1553,7 +1553,7 @@ def build_html(entries: list[dict], phase_info: dict,
         f'</div>'
         f'<div class="stat-card stat-card--primary" data-stat-id="avg_friction" onclick="toggleStatDetail(this)">'
         f'{build_friction_svg(_d["avgFriction"])}'
-        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><h2 class="stat-label">Friction</h2></div>'
+        f'<div class="stat-header-row"><svg class="svg-icon stat-label-icon" width="24" height="24" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><h2 class="stat-label">Friction</h2></div>'
         f'</div>'
         f'<div class="stat-detail" id="stat-detail-avg_friction" style="display:none;">'
         f'<button class="stat-detail-close" onclick="closeStatDetail()">&times;</button>'
@@ -4914,7 +4914,7 @@ function toggleStatDetail(card) {{
     document.querySelectorAll('.stat-detail').forEach(function(d) {{ d.style.display = 'none'; }});
     document.querySelectorAll('.stat-card.expanded').forEach(function(c) {{ c.classList.remove('expanded'); }});
     overlay.style.display = 'none';
-    if (!isOpen) {
+    if (!isOpen) {{{
         detail.style.display = 'block';
         overlay.style.display = 'block';
         card.classList.add('expanded');
