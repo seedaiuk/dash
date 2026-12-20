@@ -1,13 +1,13 @@
 {
-  "last_computed": "2026-12-13T01:28:11.245442+00:00",
+  "last_computed": "2026-12-20T01:28:47.778775+00:00",
   "transitions": [
     {
-      "date": "2026-03-03",
-      "datetime": "2026-03-03 00:00:00+00:00",
+      "date": "2026-03-15",
+      "datetime": "2026-03-15 00:00:00+00:00",
       "from_phase": "Phase 0",
       "to_phase": "Phase 1",
-      "event": "Full moon 11:38am",
-      "agent_node": "Procurement"
+      "event": "Recovery Reset",
+      "agent_node": "System Heat"
     },
     {
       "date": "2026-09-01",
