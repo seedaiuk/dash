@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python \"C:\\\\Users\\\\vivobook\\\\Projects\\\\Obsidian Vault\\\\scripts\\\\dash.py\")",
+      "Bash(rtk grep *)"
+    ]
+  }
+}
