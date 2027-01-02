@@ -2173,21 +2173,24 @@ def build_html(entries: list[dict], phase_info: dict,
     }}
     .stat-header-row {{
         position: absolute;
-        left: 8px;
+        left: 6px;
         top: 50%;
-        transform: translateY(-50%) rotate(-90deg);
-        transform-origin: left center;
+        transform: translateY(-50%);
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
         display: flex;
+        flex-direction: column;
         align-items: center;
+        justify-content: center;
         gap: 3px;
         padding: 2px 6px;
         margin: 0;
-        white-space: nowrap;
         z-index: 3;
         border-radius: 0 4px 4px 0;
         font-size: 0.65rem;
-        max-height: 80%;
+        max-height: 85%;
         overflow: hidden;
+        min-width: 44px;
     }}
     .stat-header-row .stat-label-icon {{
         margin: 0;
