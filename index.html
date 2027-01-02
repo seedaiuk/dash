@@ -445,13 +445,11 @@
         position: absolute;
         left: 6px;
         top: 50%;
-        transform: translateY(-50%);
-        writing-mode: vertical-rl;
-        text-orientation: mixed;
+        transform: translateY(-50%) rotate(180deg);
+        transform-origin: left center;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
         gap: 3px;
         padding: 2px 6px;
         margin: 0;
@@ -460,7 +458,7 @@
         font-size: 0.65rem;
         max-height: 85%;
         overflow: hidden;
-        min-width: 44px;
+        white-space: nowrap;
     }
     .stat-header-row .stat-label-icon {
         margin: 0;
@@ -2079,7 +2077,7 @@
                 </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--text);">Darren</span></div>
-                <div class="nav-title-sub"><b>03:55</b> 02/01/2027</div>
+                <div class="nav-title-sub"><b>03:57</b> 02/01/2027</div>
             </div>
         </div>
         <div class="nav-right">
