@@ -1745,7 +1745,7 @@ def build_html(entries: list[dict], phase_info: dict,
 <link rel="apple-touch-icon" href="media/apple-touch-icon.png">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=optional');
 
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
 
