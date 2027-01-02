@@ -755,7 +755,7 @@ def agent_header_svg(agent_name: str) -> str:
         'Cognitive': '<path d="M17 16a7 7 0 0 1-7 7H4a7 7 0 0 1-7-7c0-2 1-4 3-6a7 7 0 0 1 4-3 7 7 0 0 1 7-7h2a7 7 0 0 1 7 7c0 2-1 4-3 6a7 7 0 0 1-4 3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 17v-2a4 4 0 0 0-4-4H4a4 4 0 0 1 4 4z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="9" r="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
         'Financial': '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
         'Pending': '<path d="M5 12l4 4 7-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="2.5" fill="none" opacity="0.3"/>',
-        'Social': '<line x1="6" y1="12" x2="18" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="12" r="2.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="12" r="2.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+        'Social': '<circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',
         'Temporal': '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
         'Default': '<circle cx="12" cy="12" r="10"/><path d="M8 8l4 4 6-6"/>',
     }
