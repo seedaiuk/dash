@@ -2175,13 +2175,11 @@ def build_html(entries: list[dict], phase_info: dict,
         position: absolute;
         left: 6px;
         top: 50%;
-        transform: translateY(-50%);
-        writing-mode: vertical-rl;
-        text-orientation: mixed;
+        transform: translateY(-50%) rotate(180deg);
+        transform-origin: left center;
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
         align-items: center;
-        justify-content: center;
         gap: 3px;
         padding: 2px 6px;
         margin: 0;
@@ -2190,7 +2188,7 @@ def build_html(entries: list[dict], phase_info: dict,
         font-size: 0.65rem;
         max-height: 85%;
         overflow: hidden;
-        min-width: 44px;
+        white-space: nowrap;
     }}
     .stat-header-row .stat-label-icon {{
         margin: 0;
