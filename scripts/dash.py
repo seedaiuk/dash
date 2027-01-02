@@ -4684,8 +4684,8 @@ function setLivePeriod(period) {{
     renderGoalForecasts(period);
     animateRefreshIn();
     // Re-apply saved sort if any
-    var savedSort = sessionStorage.getItem('dash_agents_sort');
-    if (savedSort) sortGoalPanels(savedSort);
+    var savedSort = sessionStorage.getItem('dash_agents_sort') || 'low';
+    sortGoalPanels(savedSort);
 }}
 
 function updateLiveNav() {{

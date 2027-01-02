@@ -2076,7 +2076,7 @@
                 </div>
             <div class="nav-title">
                 <div class="nav-title-main"><span class="header-badge">7 Agent</span> <span style="color:var(--text);">Darren</span></div>
-                <div class="nav-title-sub"><b>03:38</b> 02/01/2027</div>
+                <div class="nav-title-sub"><b>03:40</b> 02/01/2027</div>
             </div>
         </div>
         <div class="nav-right">
@@ -5459,8 +5459,8 @@ function setLivePeriod(period) {
     renderGoalForecasts(period);
     animateRefreshIn();
     // Re-apply saved sort if any
-    var savedSort = sessionStorage.getItem('dash_agents_sort');
-    if (savedSort) sortGoalPanels(savedSort);
+    var savedSort = sessionStorage.getItem('dash_agents_sort') || 'low';
+    sortGoalPanels(savedSort);
 }
 
 function updateLiveNav() {
