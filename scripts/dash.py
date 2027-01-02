@@ -754,7 +754,7 @@ def agent_header_svg(agent_name: str) -> str:
         'Biological': '<path d="M4 12 L6 12 Q7 4 8 12 L10 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
         'Cognitive': '<path d="M12 2C8 2 5 5 5 10C5 14 8 17 12 17S19 14 19 10C19 5 16 2 12 2Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10C8 12 6 14 6 16M16 10C16 12 18 14 18 16M9 12C9 14 11 15 12 15M15 12C15 14 13 15 12 15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
         'Financial': '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-        'Pending': '<path d="M12 2v20M2 12h20"/><path d="M8 12l4 4 6-6"/>',
+        'Pending': '<path d="M5 12l4 4 7-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 2v20M2 12h20" stroke="currentColor" stroke-width="2.5" fill="none" opacity="0.3"/>',
         'Social': '<circle cx="12" cy="12" r="4"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>',
         'Temporal': '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/>',
         'Default': '<circle cx="12" cy="12" r="10"/><path d="M8 8l4 4 6-6"/>',
@@ -3830,7 +3830,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <svg class="svg-icon theme-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </div>
             <div class="nav-refresh svg-btn" onclick="refreshDashboard()" title="Refresh dashboard">
-                <svg class="svg-icon refresh-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L13 4 L13 12.5 Z" fill="var(--accent)" stroke="none"/></svg>
+                <svg class="svg-icon refresh-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L24 4 L24 12.5 Z" fill="var(--accent)" stroke="none"/></svg>
             </div>
         </div>
     </nav>
@@ -4083,7 +4083,7 @@ def build_html(entries: list[dict], phase_info: dict,
         // never flash in the default (large) view before medium/list takes effect.
         (function(){{
             try {{
-                var saved = sessionStorage.getItem('dash_agents_sort') || 'high';
+                var saved = sessionStorage.getItem('dash_agents_sort') || 'low';
                 var grid = document.querySelector('.goals-grid');
                 if (!grid) return;
                 var panels = Array.from(grid.querySelectorAll('.goal-panel'));
