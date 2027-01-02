@@ -3830,7 +3830,7 @@ def build_html(entries: list[dict], phase_info: dict,
                 <svg class="svg-icon theme-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
             </div>
             <div class="nav-refresh svg-btn" onclick="refreshDashboard()" title="Refresh dashboard">
-                <svg class="svg-icon refresh-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L24 4 L24 12.5 Z" fill="var(--accent)" stroke="none"/></svg>
+                <svg class="svg-icon refresh-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.75 18.5 A7.5 7.5 0 1 1 18.5 8.25"/><path d="M18.5 8.25 L13 12.5 L18.5 4 Z" fill="var(--accent)" stroke="none"/></svg>
             </div>
         </div>
     </nav>
